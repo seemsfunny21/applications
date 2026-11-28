@@ -26,7 +26,12 @@ for(const folder of ['chessfunny','tavlifunny','solitairefunny','minesweeperfunn
  assert.ok(!html.includes("url:'./"+folder+"/"),'No old local game reference '+folder);
 assert.ok(!/willtheycome|will-they-come/.test(html),'No duplicate arrival game in launcher');
 assert.equal((html.match(/data-game="/g)||[]).length,25,'25 game choices');
-assert.equal((html.match(/data-app="/g)||[]).length,11,'Eleven home application tiles');
+assert.equal((html.match(/data-app="/g)||[]).length,12,'Twelve home application tiles');
+assert.match(html,/id="tab-admin"[^>]*data-app="admin"/);
+assert.match(html,/admin:\{name:'Διαχείριση συστήματος',url:'https:\/\/seemsfunny21\.github\.io\/admin\/'\}/);
+assert.equal((html.match(/data-app="admin"/g)||[]).length,1,'One Admin tile');
+assert.match(html,/<strong>Admin<\/strong>/);
+console.log('PASS standalone Admin tile');
 assert.match(html,/id="tab-predictions"[^>]*data-app="predictions"/);
 assert.match(html,/predictions:\{name:'Προβλέψεις',url:'https:\/\/seemsfunny21\.github\.io\/predictions\/'\}/);
 assert.ok(!/data-game="predictions"/.test(html),'Predictions is not a duplicate game');
