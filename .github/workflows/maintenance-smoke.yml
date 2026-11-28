@@ -1,0 +1,85 @@
+name: Published apps health
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 6 * * 1'
+  push:
+    paths:
+      - '.github/workflows/maintenance-smoke.yml'
+permissions:
+  contents: read
+concurrency:
+  group: published-apps-health
+  cancel-in-progress: false
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check launcher and public applications
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, re, time, urllib.request, urllib.parse, sys
+          from html.parser import HTMLParser
+          ROOT = "https://seemsfunny21.github.io/"
+          ORIGIN = urllib.parse.urlsplit(ROOT).netloc
+          def get(url):
+              last = None
+              for attempt in range(3):
+                  try:
+                      req = urllib.request.Request(url, headers={"User-Agent":"ProjectMaintenanceSmoke/1.0", "Cache-Control":"no-cache"})
+                      with urllib.request.urlopen(req, timeout=15) as response:
+                          if response.status != 200: raise RuntimeError(f"HTTP {response.status}")
+                          if urllib.parse.urlsplit(response.geturl()).netloc != ORIGIN: raise RuntimeError("Unexpected redirect")
+                          return response.read(4000000), response.geturl()
+                  except Exception as e:
+                      last = e
+                      if attempt < 2: time.sleep(2**attempt)
+              raise RuntimeError(str(last))
+          class Assets(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.urls = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'script' and a.get('src'): self.urls.append(a['src'])
+                  if tag == 'link' and a.get('href') and set(a.get('rel','').split()) & {'stylesheet','manifest'}: self.urls.append(a['href'])
+          def local_url(base, path):
+              url = urllib.parse.urljoin(base,path)
+              p = urllib.parse.urlsplit(url)
+              if p.scheme == "https" and p.netloc == ORIGIN:
+                  return urllib.parse.urlunsplit((p.scheme,p.netloc,p.path,p.query,""))
+          seeds = [ROOT+'applications/',ROOT+'apps/',ROOT+'games/']
+          pages = set(seeds)
+          errors = []
+          for url in seeds[:2]:
+              try:
+                  body, _ = get(url)
+                  for raw in re.findall(r"https://seemsfunny21\.github\.io/[A-Za-z0-9_./-]+/",body.decode('utf-8','replace')):
+                      pages.add(raw)
+              except Exception as e: errors.append(f"{url}: {e}")
+          # Public availability only; no sign-in, application writes, or private data.
+          def check_page(url):
+              body, final = get(url)
+              html = body.decode('utf-8','replace')
+              if not re.search(r'<(?:html|!doctype)\b',html,re.I): raise RuntimeError("Not HTML")
+              parser = Assets(); parser.feed(html)
+              return {x for p in parser.urls if (x:=local_url(final,p))}
+          assets=set()
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+              futures={ex.submit(check_page,u):u for u in sorted(pages)}
+              for f in concurrent.futures.as_completed(futures):
+                  u=futures[f]
+                  try: assets.update(f.result()); print("OK",u)
+                  except Exception as e: errors.append(f"{u}: {e}")
+              futures={ex.submit(get,u):u for u in sorted(assets)}
+              for f in concurrent.futures.as_completed(futures):
+                  u=futures[f]
+                  try: f.result(); print("OK asset",u)
+                  except Exception as e: errors.append(f"{u}: {e}")
+          print(f"Checked {len(pages)} pages and {len(assets)} same-origin script/style/manifest assets")
+          if errors:
+              for e in errors: print("ERROR",e)
+              sys.exit(1)
+          PY
