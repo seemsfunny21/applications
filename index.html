@@ -118,7 +118,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
           <button class="app-choice" type="button" id="tab-adeies" data-app="adeies" aria-label="Άνοιγμα Άδειες"><span class="app-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4M17 3v4M3 10h18M8 14h2M14 14h2M8 18h2"/></svg></span><strong>Άδειες</strong></button>
           <button class="app-choice" type="button" id="tab-staff" data-app="staff" aria-label="Άνοιγμα Προσωπικό"><span class="app-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.2a4 4 0 0 1 0 7.6"/></svg></span><strong>Προσωπικό</strong></button>
           <button class="app-choice" type="button" id="tab-games" data-app="games" aria-label="Άνοιγμα Παιχνίδια"><span class="app-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10a4 4 0 0 1 4 4l1 6a3 3 0 0 1-5 2l-3-3h-4l-3 3a3 3 0 0 1-5-2l1-6a4 4 0 0 1 4-4ZM7 10v5m-2.5-2.5h5M16 11h.01M19 14h.01"/></svg></span><strong>Παιχνίδια</strong></button>
-        </div><footer class="launcher-credit"><span>© 2026</span> <strong>seemsfunny</strong></footer></div></section>
+        </div><footer class="launcher-credit"><span>© <span data-credit-year>2026</span></span> <strong>seemsfunny</strong></footer></div></section>
     <section class="games-hub" id="gamesHub" aria-label="Επιλογή παιχνιδιού" hidden>
       <div class="games-shell">
         <img class="games-hero-art" src="./games-hero.svg" width="900" height="300" alt="Παιχνίδια — μπλε φωτεινή συλλογή με σκάκι, κάρτες και ζάρια" decoding="async">
@@ -225,7 +225,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
             <strong>Memory Match</strong><span>Μνήμη</span><small>Βρες τα ζευγάρια</small>
           </button>
         </div>
-        <p class="games-tip">Για να αλλάξεις παιχνίδι, πάτησε ξανά την καρτέλα «Παιχνίδια».</p>
+        <p class="games-tip">Για να αλλάξεις παιχνίδι, πάτησε ξανά την καρτέλα «Παιχνίδια».</p><div class="seemsfunny-credit" style="display:block;text-align:center;margin:14px 0 2px;padding:4px 0;color:inherit;opacity:.65;font-size:12px;line-height:1.4;letter-spacing:.025em">© <span data-credit-year>2026</span> <strong>seemsfunny</strong></div>
       </div>
     </section>
     <div class="loading" id="loading" role="status" aria-live="polite" hidden><div><span aria-hidden="true"></span>Άνοιγμα Ποδηλασίας…</div></div>
@@ -490,5 +490,5 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
   },{once:true});
 })();
 </script>
-</body>
+<script>document.querySelectorAll("[data-credit-year]").forEach(n=>n.textContent=String(Math.max(2026,new Date().getFullYear())));</script></body>
 </html>
