@@ -41,6 +41,9 @@ assert.match(html,/class="app-grid"/);
 assert.match(html,/repeat\(3,minmax\(0,1fr\)\)/);
 assert.match(html,/let current='home'/);
 assert.match(html,/id="homeBack"/);
+assert.match(html,/id="homeBack"[^>]*aria-label="Άνοιγμα μενού εφαρμογών"/);
+assert.match(html,/<rect x="16" y="16" width="5" height="5" rx="1"\/>/);
+console.log('PASS persistent nine-dot app switcher control');
 assert.match(html,/addEventListener\('popstate'/);
 
 assert.match(html,/id="tab-apothiki"[^>]*data-app="apothiki"/);
