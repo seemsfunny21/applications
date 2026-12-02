@@ -2,8 +2,9 @@ package gr.seemsfunny.activitybridge
 
 import android.content.Intent
 import android.graphics.Color
-import android.net.Uri
 import android.os.Bundle
+import android.view.View
+import android.widget.FrameLayout
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -17,25 +18,46 @@ import androidx.core.view.WindowInsetsCompat
 
 class HomeActivity : ComponentActivity() {
     private lateinit var web: WebView
+    private lateinit var root: FrameLayout
     private val homeUrl = "https://seemsfunny21.github.io/applications/"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.rgb(7, 20, 38)
         window.navigationBarColor = Color.rgb(7, 20, 38)
-        // Draw edge-to-edge, then reserve the real system-bar area inside the WebView.
-        // This keeps fixed-bottom controls in every embedded app above Android navigation.
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+            window.isStatusBarContrastEnforced = false
+        }
 
-        web = WebView(this)
-        web.setBackgroundColor(Color.rgb(7, 20, 38))
-        ViewCompat.setOnApplyWindowInsetsListener(web) { view, insets ->
-            val safeInsets = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        root = FrameLayout(this).apply { setBackgroundColor(Color.rgb(7, 20, 38)) }
+        web = WebView(this).apply {
+            setBackgroundColor(Color.rgb(7, 20, 38))
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
             )
-            view.setPadding(safeInsets.left, safeInsets.top, safeInsets.right, safeInsets.bottom)
+        }
+
+        // Apply insets to the WebView's OUTER layout bounds, not its internal padding.
+        // This reduces the actual web viewport, so fixed-bottom page buttons cannot
+        // render underneath Android's gesture/three-button navigation area.
+        root.addView(web)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val safe = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout()
+            )
+            val lp = web.layoutParams as FrameLayout.LayoutParams
+            if (lp.leftMargin != safe.left || lp.topMargin != safe.top ||
+                lp.rightMargin != safe.right || lp.bottomMargin != safe.bottom) {
+                lp.setMargins(safe.left, safe.top, safe.right, safe.bottom)
+                web.layoutParams = lp
+            }
             insets
         }
+
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.databaseEnabled = true
@@ -90,8 +112,8 @@ class HomeActivity : ComponentActivity() {
             }
         }
 
-        setContentView(web)
-        ViewCompat.requestApplyInsets(web)
+        setContentView(root)
+        ViewCompat.requestApplyInsets(root)
         if (savedInstanceState == null) web.loadUrl(homeUrl) else web.restoreState(savedInstanceState)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
