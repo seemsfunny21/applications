@@ -6,6 +6,7 @@ android {
         applicationId = "gr.seemsfunny.applications"
         minSdk = 26
         targetSdk = 35
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = 2
         versionName = "0.2.0"
     }
@@ -18,6 +19,8 @@ dependencies {
     implementation("androidx.health.connect:connect-client:1.1.0")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("androidx.webkit:webkit:1.12.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }
 val copyActivityDashboard by tasks.registering(Sync::class) {
     from(rootProject.projectDir.resolve("activity-assets")) {
