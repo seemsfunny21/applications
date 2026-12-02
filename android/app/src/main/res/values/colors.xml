@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Launcher adaptive icon background -->
     <color name="activity_background">#0B1628</color>
     <color name="activity_surface">#182B45</color>
     <color name="activity_surface_pressed">#2356A5</color>
