@@ -1,4 +1,5 @@
 name: Build and publish Applications APK
+# Rebuild with corrected Android system-bar insets
 
 on:
   push:
