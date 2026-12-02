@@ -28,8 +28,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
-      - name: Build unified Applications APK
-        run: gradle -p android :app:assembleDebug --no-daemon
+      - name: Run Android 15 UI tests in three-button and gesture navigation modes
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            adb shell cmd overlay enable-exclusive --category --user 0 com.android.internal.systemui.navbar.threebutton
+            adb shell am force-stop com.android.systemui || true
+            sleep 3
+            gradle -p android :app:connectedDebugAndroidTest --no-daemon
+            adb shell cmd overlay enable-exclusive --category --user 0 com.android.internal.systemui.navbar.gestural
+            adb shell am force-stop com.android.systemui || true
+            sleep 3
+            gradle -p android :app:connectedDebugAndroidTest --no-daemon
       - name: Verify APK package, launcher icon and Health Connect permissions
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
