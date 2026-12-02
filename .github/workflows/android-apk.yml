@@ -1,5 +1,5 @@
-name: Build and publish Applications APK
-# Rebuild with corrected Android system-bar insets
+name: Build Applications APK for chat delivery
+# Build and test the unified APK; deliver the successful artifact in chat
 
 on:
   push:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -63,16 +63,3 @@ jobs:
           path: dist/applications.apk
           if-no-files-found: error
           retention-days: 30
-      - name: Publish latest APK download
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: Applications — latest Android APK
-          body: |
-            Ενιαίο Android APK του seemsfunny Applications με τις υπάρχουσες εφαρμογές και την ενσωματωμένη Δραστηριότητα / Health Connect.
-            Το αρχείο applications.apk ενημερώνεται σε κάθε επιτυχημένο Android build.
-          files: dist/applications.apk
-          overwrite_files: true
-          make_latest: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
