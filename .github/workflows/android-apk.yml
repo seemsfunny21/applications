@@ -37,11 +37,11 @@ jobs:
           profile: pixel_2
           disable-animations: true
           script: |
-            adb shell cmd overlay enable-exclusive --category --user 0 com.android.internal.systemui.navbar.threebutton
+            adb shell cmd overlay enable-exclusive com.android.internal.systemui.navbar.threebutton
             adb shell am force-stop com.android.systemui || true
             sleep 3
             gradle -p android :app:connectedDebugAndroidTest --no-daemon
-            adb shell cmd overlay enable-exclusive --category --user 0 com.android.internal.systemui.navbar.gestural
+            adb shell cmd overlay enable-exclusive com.android.internal.systemui.navbar.gestural
             adb shell am force-stop com.android.systemui || true
             sleep 3
             gradle -p android :app:connectedDebugAndroidTest --no-daemon
