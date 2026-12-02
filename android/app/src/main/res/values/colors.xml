@@ -8,4 +8,5 @@
     <color name="activity_text_secondary">#B4C4DB</color>
     <color name="activity_accent">#7DBAFF</color>
     <color name="activity_ripple">#557DBAFF</color>
+    <color name="app_icon_background">#071426</color>
 </resources>
