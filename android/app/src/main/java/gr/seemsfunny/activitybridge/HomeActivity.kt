@@ -11,8 +11,9 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
-import androidx.webkit.WebViewFeature
-import androidx.webkit.WebSettingsCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 
 class HomeActivity : ComponentActivity() {
     private lateinit var web: WebView
@@ -22,10 +23,19 @@ class HomeActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.rgb(7, 20, 38)
         window.navigationBarColor = Color.rgb(7, 20, 38)
-        window.decorView.systemUiVisibility = 0
+        // Draw edge-to-edge, then reserve the real system-bar area inside the WebView.
+        // This keeps fixed-bottom controls in every embedded app above Android navigation.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
 
         web = WebView(this)
         web.setBackgroundColor(Color.rgb(7, 20, 38))
+        ViewCompat.setOnApplyWindowInsetsListener(web) { view, insets ->
+            val safeInsets = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(safeInsets.left, safeInsets.top, safeInsets.right, safeInsets.bottom)
+            insets
+        }
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.databaseEnabled = true
@@ -81,6 +91,7 @@ class HomeActivity : ComponentActivity() {
         }
 
         setContentView(web)
+        ViewCompat.requestApplyInsets(web)
         if (savedInstanceState == null) web.loadUrl(homeUrl) else web.restoreState(savedInstanceState)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
