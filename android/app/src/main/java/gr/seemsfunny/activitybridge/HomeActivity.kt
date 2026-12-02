@@ -48,6 +48,10 @@ class HomeActivity : ComponentActivity() {
                     startActivity(Intent(this@HomeActivity, ActivitySettingsActivity::class.java))
                     return true
                 }
+                if (uri.scheme == "seemsfunnyactivity" && uri.host == "connect") {
+                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    return true
+                }
                 if (uri.scheme == "https" || uri.scheme == "http") return false
                 if (uri.scheme == "mailto" || uri.scheme == "tel") {
                     runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
