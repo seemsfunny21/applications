@@ -58,7 +58,7 @@ class HomeActivity : ComponentActivity() {
 
             override fun onPageFinished(view: WebView, url: String) {
                 super.onPageFinished(view, url)
-                if (url.substringBefore("?") != homeUrl.trimEnd('/')) return
+                if (url.substringBefore("?").trimEnd('/') != homeUrl.trimEnd('/')) return
                 view.evaluateJavascript(
                     """(function(){
                         if(window.__seemsfunnyNativeActivityHook)return;
