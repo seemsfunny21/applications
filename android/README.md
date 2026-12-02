@@ -1,15 +1,26 @@
-# seemsfunny Android (private test)
+# seemsfunny Android Applications
 
-This project wraps the existing Applications website without modifying the browser/PWA projects.
-The Activity tile is routed to the native Health Connect module copied from the Activity Android project.
+Το Android APK είναι η ενιαία εφαρμογή του οικοσυστήματος Applications. Ανοίγει την υπάρχουσα σελίδα Applications μέσα σε Android WebView και δρομολογεί την καρτέλα «Δραστηριότητα» στην ενσωματωμένη native λειτουργία Health Connect.
+
+Οι υπάρχουσες εφαρμογές browser/PWA παραμένουν ανεξάρτητες και δεν τροποποιούνται από το Android wrapper.
+
+## Περιλαμβάνει
+- Τις εφαρμογές που εμφανίζονται στο Applications hub.
+- Ενσωματωμένη Δραστηριότητα με Health Connect.
+- Ασφαλή σύνδεση Activity με το ήδη συνδεδεμένο προφίλ Ποδηλασίας μέσω προσωρινού κωδικού μίας χρήσης.
+- Τοπικό ιστορικό μετρήσεων και προγραμματισμένο βραδινό συγχρονισμό.
+- Αποστολή ημερήσιων βημάτων στην Ποδηλασία για τις ανταμοιβές.
 
 ## Build
-Run `gradle :app:assembleDebug` from this directory with JDK 17 and Android SDK 36.
+Από αυτόν τον φάκελο με JDK 17 και Android SDK 36:
+```sh
+gradle :app:assembleDebug
+```
 
-The APK is a private test build. Do not publish it on the Applications website until the full device test plan passes.
+Το GitHub Actions δημιουργεί και δημοσιεύει το ενιαίο APK στο Release `latest` με όνομα `applications.apk`.
 
-## Known test requirements
-- Sign in to each existing web application inside the APK once; Android WebView has its own cookies/storage and does not inherit Chrome's logged-in sessions.
-- Verify every iframe-based app, forms, uploads, navigation, external links, and persistent login.
-- Verify Health Connect permissions, Activity pairing from Voltes, and WorkManager background sync.
-- Android WebView does not provide Chrome's Web Push implementation. Existing browser push notifications must be validated separately; native push parity is not claimed by this first build.
+## Έλεγχοι πραγματικής συσκευής
+- Σύνδεση σε κάθε web εφαρμογή μέσα στο APK. Το Android WebView έχει δικό του cookie/storage και δεν κληρονομεί τις συνδέσεις του Chrome.
+- Έλεγχος iframe εφαρμογών, φορμών, uploads, εξωτερικών συνδέσμων και διατήρησης σύνδεσης.
+- Έλεγχος αδειών Health Connect, σύνδεσης Activity από την Ποδηλασία και αυτόματου συγχρονισμού WorkManager.
+- Το WebView δεν παρέχει την υλοποίηση Web Push του Chrome· οι ειδοποιήσεις browser πρέπει να ελεγχθούν ξεχωριστά.
