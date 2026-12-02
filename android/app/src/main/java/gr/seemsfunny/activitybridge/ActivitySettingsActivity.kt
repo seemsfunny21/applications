@@ -8,6 +8,9 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
@@ -77,7 +80,8 @@ class ActivitySettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.rgb(7, 17, 31)
         window.navigationBarColor = Color.rgb(7, 17, 31)
-        window.decorView.systemUiVisibility = 0
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
         fun panelBackground() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(20,45,75), Color.rgb(10,27,47))).apply { cornerRadius = dp(20).toFloat(); setStroke(dp(1), Color.rgb(48,91,135)) }
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18),dp(22),dp(18),dp(28)); setBackgroundColor(Color.rgb(7,17,31)) }
@@ -108,7 +112,21 @@ class ActivitySettingsActivity : ComponentActivity() {
         button("Τοπικό ιστορικό") { showHistory() }
         button("Κρυπτογραφημένο αντίγραφο") { backup() }
         button("Διαγραφή ιστορικού") { AlertDialog.Builder(this).setMessage("Να διαγραφούν οι τοπικές μετρήσεις και να σταματήσει ο αυτόματος συγχρονισμός;").setNegativeButton("Άκυρο",null).setPositiveButton("Διαγραφή"){_,_->WorkManager.getInstance(this).cancelUniqueWork("activity-night-sync");lifecycleScope.launch { withContext(Dispatchers.IO){PrivateStore.clear(this@ActivitySettingsActivity)};status.text="Διαγράφηκε το ιστορικό και απενεργοποιήθηκε ο αυτόματος συγχρονισμός." }}.show() }
-        setContentView(android.widget.ScrollView(this).apply { isFillViewport = true; setBackgroundColor(Color.rgb(7,17,31)); clipToPadding = false; addView(root) })
+        val scroll = android.widget.ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(Color.rgb(7,17,31))
+            clipToPadding = false
+            addView(root)
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(scroll) { view, insets ->
+            val safe = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(safe.left, safe.top, safe.right, safe.bottom)
+            insets
+        }
+        setContentView(scroll)
+        ViewCompat.requestApplyInsets(scroll)
         if (HealthConnectClient.getSdkStatus(this) == HealthConnectClient.SDK_AVAILABLE) {
             client = HealthConnectClient.getOrCreate(this)
             status.text = if (ActivityCloud.hasToken(this)) {
