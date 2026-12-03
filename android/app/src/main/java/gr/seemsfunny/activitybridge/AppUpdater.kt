@@ -74,7 +74,7 @@ internal object AppUpdater {
     private fun apkFile(context: Context) =
         File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), APK_NAME)
 
-    private suspend fun downloadAndInstall(context: Context, url: String, expectedSha256: String) =
+    private suspend fun downloadAndInstall(context: HomeActivity, url: String, expectedSha256: String) =
         withContext(Dispatchers.IO) {
             runCatching {
                 val request = DownloadManager.Request(Uri.parse(url))
