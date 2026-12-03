@@ -46,7 +46,7 @@ internal object AppUpdater {
             withContext(Dispatchers.Main) {
                 if (!context.isFinishing && !context.isDestroyed) {
                     AlertDialog.Builder(context)
-                        .setTitle("Νέα έκδοση διαθέσιμη")
+                        .setTitle("Αναβάθμιση Applications")
                         .setMessage("Υπάρχει διαθέσιμη η έκδοση $versionName. Θέλεις να ενημερώσεις το Applications;")
                         .setNegativeButton("Αργότερα", null)
                         .setPositiveButton("Ενημέρωση") { _, _ ->
@@ -74,7 +74,7 @@ internal object AppUpdater {
     private fun apkFile(context: Context) =
         File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), APK_NAME)
 
-    private suspend fun downloadAndInstall(context: HomeActivity, url: String, expectedSha256: String) =
+    private suspend fun downloadAndInstall(context: Context, url: String, expectedSha256: String) =
         withContext(Dispatchers.IO) {
             runCatching {
                 val request = DownloadManager.Request(Uri.parse(url))
