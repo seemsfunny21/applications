@@ -6,7 +6,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Environment
 import android.provider.Settings
-import androidx.appcompat.app.AlertDialog
+import android.app.AlertDialog
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -32,7 +34,8 @@ internal object AppUpdater {
             val latestCode = metadata.optInt("versionCode", 0)
             if (latestCode <= CURRENT_VERSION_CODE) return@runCatching
             val apkUrl = metadata.optString("apkUrl")
-            if (!apkUrl.startsWith("https://github.com/$OWNER/$REPO/releases/download/")) return@runCatching
+            val expectedSha256 = metadata.optString("sha256").lowercase()
+            if (!apkUrl.startsWith("https://github.com/$OWNER/$REPO/releases/download/") || !expectedSha256.matches(Regex("[a-f0-9]{64}"))) return@runCatching
             withContext(Dispatchers.Main) {
                 if (!context.isFinishing && !context.isDestroyed) {
                     AlertDialog.Builder(context)
@@ -40,7 +43,7 @@ internal object AppUpdater {
                         .setMessage("Υπάρχει διαθέσιμη η έκδοση ${metadata.optString("versionName", "")}. Θέλεις να ενημερώσεις το Applications;")
                         .setNegativeButton("Αργότερα", null)
                         .setPositiveButton("Ενημέρωση") { _, _ ->
-                            context.lifecycleScope.launchWhenStarted {
+                            context.lifecycleScope.launch {
                                 downloadAndInstall(context, apkUrl)
                             }
                         }
@@ -74,7 +77,7 @@ internal object AppUpdater {
             val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
             val id = manager.enqueue(request)
             var fileUri: Uri? = null
-            repeat(600) {
+            for (attempt in 0 until 600) {
                 delay(1000)
                 val cursor = manager.query(DownloadManager.Query().setFilterById(id))
                 cursor.use {
@@ -83,7 +86,7 @@ internal object AppUpdater {
                             DownloadManager.STATUS_SUCCESSFUL -> {
                                 val file = java.io.File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "applications-update.apk")
                                 fileUri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
-                                return@repeat
+                                break
                             }
                             DownloadManager.STATUS_FAILED -> error("Η λήψη της ενημέρωσης απέτυχε")
                         }
