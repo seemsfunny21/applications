@@ -1,4 +1,5 @@
 name: Build and publish Applications Android APK
+# Rebuild Android APK when native WebView permission handling changes.
 
 on:
   push:
