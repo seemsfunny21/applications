@@ -80,8 +80,6 @@ jobs:
           echo "ANDROID_KEYSTORE_PATH=$GITHUB_WORKSPACE/android/keystore/applications-release.jks" >> "$GITHUB_ENV"
       - name: Build permanently signed release APK
         if: env.ANDROID_KEYSTORE_BASE64 != ''
-        env:
-          ANDROID_KEYSTORE_PATH: ${{ env.ANDROID_KEYSTORE_PATH }}
         run: |
           gradle -p android :app:assembleRelease --no-daemon
           APK="android/app/build/outputs/apk/release/app-release.apk"
