@@ -11,6 +11,9 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -116,11 +119,21 @@ class HomeActivity : ComponentActivity() {
         ViewCompat.requestApplyInsets(root)
         if (savedInstanceState == null) web.loadUrl(homeUrl) else web.restoreState(savedInstanceState)
 
+        lifecycleScope.launch {
+            delay(2200)
+            AppUpdater.check(this@HomeActivity)
+        }
+
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (::web.isInitialized && web.canGoBack()) web.goBack() else moveTaskToBack(true)
             }
         })
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AppUpdater.installPending(this)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
