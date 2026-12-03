@@ -20,6 +20,8 @@ jobs:
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
+      ANDROID_VERSION_NAME: 1.0.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -88,7 +90,7 @@ jobs:
           mkdir -p dist
           cp "$APK" dist/applications.apk
           SHA256=$(sha256sum dist/applications.apk | awk '{print $1}')
-          printf '{"versionCode":4,"versionName":"1.0.0","apkUrl":"https://github.com/seemsfunny21/applications/releases/download/latest/applications.apk","sha256":"%s"}\n' "$SHA256" > dist/app-update.json
+          printf '{"versionCode":%s,"versionName":"%s","apkUrl":"https://github.com/seemsfunny21/applications/releases/download/latest/applications.apk","sha256":"%s"}\n' "$ANDROID_VERSION_CODE" "$ANDROID_VERSION_NAME" "$SHA256" > dist/app-update.json
       - name: Publish latest signed APK release
         if: env.ANDROID_KEYSTORE_BASE64 != ''
         uses: softprops/action-gh-release@v2
