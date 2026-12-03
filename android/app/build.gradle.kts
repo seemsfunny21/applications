@@ -7,8 +7,8 @@ android {
         minSdk = 26
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 4
-        versionName = "1.0.0"
+        versionCode = (System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 4)
+        versionName = System.getenv("ANDROID_VERSION_NAME") ?: "1.0.0"
     }
     signingConfigs {
         create("release") {
