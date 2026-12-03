@@ -1,16 +1,22 @@
 package gr.seemsfunny.activitybridge
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
 import android.webkit.CookieManager
+import android.webkit.GeolocationPermissions
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -23,6 +29,13 @@ class HomeActivity : ComponentActivity() {
     private lateinit var web: WebView
     private lateinit var root: FrameLayout
     private val homeUrl = "https://seemsfunny21.github.io/applications/"
+    private var pendingGeoCallback: GeolocationPermissions.Callback? = null
+    private var pendingGeoOrigin: String? = null
+
+    companion object {
+        private const val GEOLOCATION_REQUEST_CODE = 7314
+        private const val TRUSTED_GEO_HOST = "seemsfunny21.github.io"
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -72,10 +85,49 @@ class HomeActivity : ComponentActivity() {
         web.settings.mediaPlaybackRequiresUserGesture = true
         web.settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
         web.settings.safeBrowsingEnabled = true
+        web.settings.setGeolocationEnabled(true)
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
 
-        web.webChromeClient = WebChromeClient()
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onGeolocationPermissionsShowPrompt(
+                origin: String,
+                callback: GeolocationPermissions.Callback
+            ) {
+                val uri = runCatching { Uri.parse(origin) }.getOrNull()
+                if (uri?.scheme != "https" || uri.host != TRUSTED_GEO_HOST) {
+                    callback.invoke(origin, false, false)
+                    return
+                }
+
+                val fineGranted = ContextCompat.checkSelfPermission(
+                    this@HomeActivity, Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+                val coarseGranted = ContextCompat.checkSelfPermission(
+                    this@HomeActivity, Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+
+                if (fineGranted || coarseGranted) {
+                    callback.invoke(origin, true, true)
+                    return
+                }
+
+                // WebView geolocation needs both an Android runtime permission and
+                // an explicit WebChromeClient grant for the requesting HTTPS origin.
+                pendingGeoCallback?.invoke(pendingGeoOrigin.orEmpty(), false, false)
+                pendingGeoOrigin = origin
+                pendingGeoCallback = callback
+                ActivityCompat.requestPermissions(
+                    this@HomeActivity,
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    ),
+                    GEOLOCATION_REQUEST_CODE
+                )
+            }
+        }
+
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url
@@ -131,6 +183,25 @@ class HomeActivity : ComponentActivity() {
         })
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != GEOLOCATION_REQUEST_CODE) return
+
+        val granted = grantResults.indices.any {
+            grantResults[it] == PackageManager.PERMISSION_GRANTED &&
+                (permissions[it] == Manifest.permission.ACCESS_FINE_LOCATION ||
+                    permissions[it] == Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+        pendingGeoCallback?.invoke(pendingGeoOrigin.orEmpty(), granted, granted)
+        pendingGeoCallback = null
+        pendingGeoOrigin = null
+    }
+
     override fun onResume() {
         super.onResume()
         AppUpdater.installPending(this)
@@ -142,6 +213,9 @@ class HomeActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        pendingGeoCallback?.invoke(pendingGeoOrigin.orEmpty(), false, false)
+        pendingGeoCallback = null
+        pendingGeoOrigin = null
         if (::web.isInitialized) {
             web.stopLoading()
             web.loadUrl("about:blank")
