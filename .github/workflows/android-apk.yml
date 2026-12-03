@@ -14,9 +14,9 @@ permissions:
 
 jobs:
   build:
-    # Linux hosted runners in this repository have no KVM acceleration and the
-    # Android 15 emulator never boots. Use the macOS ARM runner for real UI tests.
-    runs-on: macos-15
+    # ARM macOS hosted runners cannot provide nested virtualization for Android.
+    # Intel macOS provides the accelerated x86_64 Android emulator required here.
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -38,10 +38,10 @@ jobs:
         with:
           api-level: 35
           target: google_apis
-          arch: arm64-v8a
+          arch: x86_64
           profile: pixel_2
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
           script: |
             adb shell cmd overlay enable-exclusive com.android.internal.systemui.navbar.threebutton
