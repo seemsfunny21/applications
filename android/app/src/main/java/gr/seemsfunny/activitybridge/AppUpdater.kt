@@ -9,6 +9,7 @@ import android.os.Environment
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -186,8 +187,6 @@ internal object AppUpdater {
             manager.remove(id)
             tempFile.delete()
             throw e
-        } finally {
-            if (completed) manager.remove(id)
         }
     }
 
@@ -245,6 +244,9 @@ internal object AppUpdater {
                     }
                 }
                 return@withContext
+            } catch (e: CancellationException) {
+                downloaded?.delete()
+                throw e
             } catch (e: Exception) {
                 lastError = e
                 downloaded?.delete()
