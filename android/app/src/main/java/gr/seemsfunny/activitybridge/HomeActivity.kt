@@ -86,6 +86,9 @@ class HomeActivity : ComponentActivity() {
         web.settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
         web.settings.safeBrowsingEnabled = true
         web.settings.setGeolocationEnabled(true)
+        // Clear any stale per-origin WebView denial left by an earlier APK version.
+        // The trusted HTTPS origin will be re-authorized below using Android runtime permission.
+        GeolocationPermissions.getInstance().clear("https://seemsfunny21.github.io")
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
 
