@@ -22,7 +22,6 @@ import java.security.MessageDigest
 internal object AppUpdater {
     private const val OWNER = "seemsfunny21"
     private const val REPO = "applications"
-    private const val CURRENT_VERSION_CODE = 4
     private const val API = "https://api.github.com/repos/$OWNER/$REPO/releases/tags/latest"
     private const val APK_NAME = "applications-update.apk"
     private const val PREFS = "app_updater"
@@ -36,7 +35,9 @@ internal object AppUpdater {
                 .firstOrNull { it.optString("name") == "app-update.json" } ?: return@runCatching
             val metadata = getJson(metadataAsset.getString("browser_download_url"))
             val versionCode = metadata.optInt("versionCode", 0)
-            if (versionCode <= CURRENT_VERSION_CODE) return@runCatching
+            val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            val installedCode = if (android.os.Build.VERSION.SDK_INT >= 28) packageInfo.longVersionCode else packageInfo.versionCode.toLong()
+            if (versionCode <= installedCode) return@runCatching
             val versionName = metadata.optString("versionName", "")
             val apkUrl = metadata.optString("apkUrl")
             val sha256 = metadata.optString("sha256").lowercase()
