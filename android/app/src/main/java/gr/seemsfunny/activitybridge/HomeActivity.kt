@@ -75,6 +75,7 @@ class HomeActivity : ComponentActivity() {
         }
 
         web.settings.javaScriptEnabled = true
+        web.settings.userAgentString = web.settings.userAgentString + " SeemsFunnyAndroidApp/1"
         web.settings.domStorageEnabled = true
         web.settings.databaseEnabled = true
         web.settings.allowFileAccess = false
@@ -138,7 +139,7 @@ class HomeActivity : ComponentActivity() {
                     startActivity(Intent(this@HomeActivity, ActivitySettingsActivity::class.java))
                     return true
                 }
-                if (uri.scheme == "seemsfunnyactivity" && uri.host == "connect") {
+                if (uri.scheme == "seemsfunnyactivity" && (uri.host == "connect" || uri.host == "sync")) {
                     startActivity(Intent(Intent.ACTION_VIEW, uri))
                     return true
                 }
