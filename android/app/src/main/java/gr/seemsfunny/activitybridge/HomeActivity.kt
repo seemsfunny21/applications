@@ -14,6 +14,12 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.JavascriptInterface
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.StepsRecord
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.activity.ComponentActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -31,6 +37,7 @@ class HomeActivity : ComponentActivity() {
     private val homeUrl = "https://seemsfunny21.github.io/applications/"
     private var pendingGeoCallback: GeolocationPermissions.Callback? = null
     private var pendingGeoOrigin: String? = null
+    @Volatile private var profileStepsSyncRunning = false
 
     companion object {
         private const val GEOLOCATION_REQUEST_CODE = 7314
@@ -75,6 +82,7 @@ class HomeActivity : ComponentActivity() {
         }
 
         web.settings.javaScriptEnabled = true
+        web.addJavascriptInterface(ProfileActivityBridge(), "SeemsFunnyActivity")
         web.settings.userAgentString = web.settings.userAgentString + " SeemsFunnyAndroidApp/1"
         web.settings.domStorageEnabled = true
         web.settings.databaseEnabled = true
@@ -158,6 +166,20 @@ class HomeActivity : ComponentActivity() {
                     """(function(){
                         if(window.__seemsfunnyNativeActivityHook)return;
                         window.__seemsfunnyNativeActivityHook=true;
+                        // Trigger a silent Health Connect refresh when the member profile appears.
+                        (function(){
+                          var requested=false;
+                          var observer=new MutationObserver(function(){
+                            var profile=!!document.querySelector('.member-profile');
+                            if(!profile){requested=false;return;}
+                            if(!requested){requested=true;try{window.SeemsFunnyActivity.syncProfileSteps();}catch(e){}}
+                          });
+                          observer.observe(document.documentElement,{childList:true,subtree:true});
+                          if(document.querySelector('.member-profile')){requested=true;try{window.SeemsFunnyActivity.syncProfileSteps();}catch(e){}}
+                        })();
+                        window.__seemsFunnyStepsSynced=function(){
+                          try{if(typeof gameCall==='function')gameCall('state').then(function(){if(document.querySelector('.member-profile')&&typeof render==='function')render();});}catch(e){}
+                        };
                         document.addEventListener('click',function(event){
                           var tile=event.target&&event.target.closest?event.target.closest('#tab-activity'):null;
                           if(!tile)return;
@@ -185,6 +207,38 @@ class HomeActivity : ComponentActivity() {
                 if (::web.isInitialized && web.canGoBack()) web.goBack() else moveTaskToBack(true)
             }
         })
+    }
+
+    private inner class ProfileActivityBridge {
+        @JavascriptInterface
+        fun syncProfileSteps() {
+            if (profileStepsSyncRunning) return
+            profileStepsSyncRunning = true
+            lifecycleScope.launch {
+                try {
+                    val prefs = getSharedPreferences("profile-step-sync", MODE_PRIVATE)
+                    val last = prefs.getLong("last_success", 0L)
+                    if (System.currentTimeMillis() - last < 45_000L) return@launch
+                    if (HealthConnectClient.getSdkStatus(this@HomeActivity) != HealthConnectClient.SDK_AVAILABLE) return@launch
+                    if (!ActivityCloud.hasToken(this@HomeActivity)) return@launch
+                    val hc = HealthConnectClient.getOrCreate(this@HomeActivity)
+                    val granted = hc.permissionController.getGrantedPermissions()
+                    val stepsPermission = HealthPermission.getReadPermission(StepsRecord::class)
+                    if (stepsPermission !in granted) return@launch
+                    withContext(Dispatchers.IO) {
+                        ActivityCloud.syncDailySteps(this@HomeActivity, hc, 7)
+                    }
+                    prefs.edit().putLong("last_success", System.currentTimeMillis()).apply()
+                    web.post {
+                        if (::web.isInitialized) web.evaluateJavascript("window.__seemsFunnyStepsSynced&&window.__seemsFunnyStepsSynced()", null)
+                    }
+                } catch (_: Exception) {
+                    // A failed optional refresh must not interrupt profile navigation.
+                } finally {
+                    profileStepsSyncRunning = false
+                }
+            }
+        }
     }
 
     @Deprecated("Deprecated in Java")
