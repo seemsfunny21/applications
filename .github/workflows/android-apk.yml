@@ -45,7 +45,9 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           test -e /dev/kvm
-      - name: Run Android 15 UI tests in three-button and gesture navigation modes
+      # Run each navigation mode on a fresh emulator. Switching SystemUI navigation
+      # overlays while instrumentation is active can hang Android 15's input dispatcher.
+      - name: Run Android 15 UI tests with three-button navigation
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -58,11 +60,22 @@ jobs:
           script: |
             adb shell cmd overlay enable-exclusive com.android.internal.systemui.navbar.threebutton
             adb shell am force-stop com.android.systemui || true
-            sleep 3
+            sleep 5
             gradle -p android :app:connectedDebugAndroidTest --no-daemon
+      - name: Run Android 15 UI tests with gesture navigation
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: |
             adb shell cmd overlay enable-exclusive com.android.internal.systemui.navbar.gestural
             adb shell am force-stop com.android.systemui || true
-            sleep 3
+            sleep 5
             gradle -p android :app:connectedDebugAndroidTest --no-daemon
       - name: Verify debug APK package and Health Connect permissions
         run: |
