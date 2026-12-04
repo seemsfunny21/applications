@@ -44,7 +44,7 @@ class HomeActivity : ComponentActivity() {
     private val requestProfileStepsPermission = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
         val retry = pendingProfileStepsPermission
         pendingProfileStepsPermission = false
-        if (retry && stepsPermission in granted) syncProfileSteps()
+        if (retry && stepsPermission in granted) ProfileActivityBridge().syncProfileSteps()
     }
 
     companion object {
