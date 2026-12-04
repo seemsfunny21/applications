@@ -49,6 +49,8 @@ class ActivitySettingsActivity : ComponentActivity() {
     private lateinit var status: TextView
     private var client: HealthConnectClient? = null
     private var pending: String? = null
+    private var pendingCloudSync = false
+    private var autoCloseAfterSync = false
     private val types = setOf(StepsRecord::class, HeartRateRecord::class, RestingHeartRateRecord::class, OxygenSaturationRecord::class, SleepSessionRecord::class, ActiveCaloriesBurnedRecord::class, ExerciseSessionRecord::class, DistanceRecord::class)
     private val permissions = types.map { HealthPermission.getReadPermission(it) }.toSet()
     private val requestPermissions = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
@@ -57,8 +59,16 @@ class ActivitySettingsActivity : ComponentActivity() {
     private val backgroundPermission = "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
     private val stepsPermission = HealthPermission.getReadPermission(StepsRecord::class)
     private val requestCloudSteps = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
-        if (stepsPermission in granted) enableCloudBackground()
-        else status.text = "Χρειάζεται άδεια ανάγνωσης βημάτων από το Health Connect."
+        if (stepsPermission in granted) {
+            if (pendingCloudSync) {
+                pendingCloudSync = false
+                syncVoltesSteps(autoCloseAfterSync)
+            } else enableCloudBackground()
+        } else {
+            pendingCloudSync = false
+            status.text = "Δεν δόθηκε άδεια ανάγνωσης βημάτων."
+            if (autoCloseAfterSync) finish()
+        }
     }
     private val requestBackground = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
         if(backgroundPermission in granted) scheduleSync() else status.text = "Δεν δόθηκε άδεια αυτόματου συγχρονισμού."
@@ -135,12 +145,23 @@ class ActivitySettingsActivity : ComponentActivity() {
                 "Για να συνδεθείς αυτόματα, άνοιξε την Ποδηλασία και πάτησε «Σύνδεση Activity με το προφίλ μου»."
             }
         } else status.text = "Απαιτείται διαθέσιμο και ενημερωμένο Health Connect."
-        handleConnectIntent(intent)
+        handleIncomingIntent(intent)
     }
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleConnectIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    private fun handleIncomingIntent(incoming: Intent?) {
+        val uri = incoming?.data ?: return
+        if (uri.scheme == "seemsfunnyactivity" && uri.host == "sync") {
+            incoming.data = null
+            autoCloseAfterSync = true
+            syncVoltesSteps(true)
+            return
+        }
+        handleConnectIntent(incoming)
     }
 
     private fun handleConnectIntent(incoming: Intent?) {
@@ -195,22 +216,26 @@ class ActivitySettingsActivity : ComponentActivity() {
             else requestBackground.launch(setOf(backgroundPermission))
         }
     }
-    private fun syncVoltesSteps() {
+    private fun syncVoltesSteps(closeWhenDone: Boolean = false) {
         val hc = client
-        if (hc == null) { status.text = "Το Health Connect δεν είναι διαθέσιμο."; return }
-        if (!ActivityCloud.hasToken(this)) { connectVoltes(); return }
+        if (hc == null) { status.text = "Το Health Connect δεν είναι διαθέσιμο."; if (closeWhenDone) finish(); return }
+        if (!ActivityCloud.hasToken(this)) { if (closeWhenDone) finish() else connectVoltes(); return }
+        autoCloseAfterSync = closeWhenDone
         lifecycleScope.launch {
             try {
                 val granted = hc.permissionController.getGrantedPermissions()
                 if (stepsPermission !in granted) {
+                    pendingCloudSync = true
                     requestCloudSteps.launch(setOf(stepsPermission))
                     return@launch
                 }
                 status.text = "Συγχρονισμός ημερήσιων βημάτων με την Ποδηλασία..."
                 val saved = withContext(Dispatchers.IO) { ActivityCloud.syncDailySteps(this@ActivitySettingsActivity, hc, 7) }
                 status.text = "✓ Συγχρονίστηκαν $saved ημερήσια σύνολα βημάτων."
+                if (autoCloseAfterSync) finish()
             } catch (e: Exception) {
                 status.text = e.message ?: "Αποτυχία συγχρονισμού βημάτων."
+                if (autoCloseAfterSync) finish()
             }
         }
     }
