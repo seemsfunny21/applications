@@ -10,7 +10,7 @@ The APK must eventually provide the same user-facing projects, accounts, data, r
 
 - The Android launcher currently loads https://seemsfunny21.github.io/applications/ in HomeActivity.
 - The Applications web launcher dynamically creates remote iframes for projects and games.
-- The launcher has 13 standalone application tiles and 25 games.
+- The launcher has 12 standalone project entries plus the Games hub, which contains 25 games.
 - The Android code already contains a native Health Connect implementation, encrypted Activity member token storage, a local measurement store, WorkManager sync, and an Android APK updater.
 - DashboardActivity displays the separate local Activity dashboard from bundled HTML assets, but it is still a WebView.
 - The current Android project therefore provides a native host and selected Android integrations; it is not yet a native implementation of the Applications projects.
