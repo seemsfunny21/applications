@@ -16,6 +16,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.JavascriptInterface
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.StepsRecord
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +39,13 @@ class HomeActivity : ComponentActivity() {
     private var pendingGeoCallback: GeolocationPermissions.Callback? = null
     private var pendingGeoOrigin: String? = null
     @Volatile private var profileStepsSyncRunning = false
+    private var pendingProfileStepsPermission = false
+    private val stepsPermission = HealthPermission.getReadPermission(StepsRecord::class)
+    private val requestProfileStepsPermission = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
+        val retry = pendingProfileStepsPermission
+        pendingProfileStepsPermission = false
+        if (retry && stepsPermission in granted) syncProfileSteps()
+    }
 
     companion object {
         private const val GEOLOCATION_REQUEST_CODE = 7314
@@ -166,17 +174,15 @@ class HomeActivity : ComponentActivity() {
                     """(function(){
                         if(window.__seemsfunnyNativeActivityHook)return;
                         window.__seemsfunnyNativeActivityHook=true;
-                        // Trigger a silent Health Connect refresh when the member profile appears.
-                        (function(){
-                          var requested=false;
-                          var observer=new MutationObserver(function(){
-                            var profile=!!document.querySelector('.member-profile');
-                            if(!profile){requested=false;return;}
-                            if(!requested){requested=true;try{window.SeemsFunnyActivity.syncProfileSteps();}catch(e){}}
-                          });
-                          observer.observe(document.documentElement,{childList:true,subtree:true});
-                          if(document.querySelector('.member-profile')){requested=true;try{window.SeemsFunnyActivity.syncProfileSteps();}catch(e){}}
-                        })();
+                        // The cycling app is rendered inside the same-origin Voltes iframe.
+                        // Its profile screen notifies this host explicitly; observing the
+                        // top-level document cannot see DOM changes inside that iframe.
+                        window.addEventListener('message',function(event){
+                          var frame=document.getElementById('frame-voltes');
+                          if(event.origin!=='https://seemsfunny21.github.io'||!frame||event.source!==frame.contentWindow)return;
+                          if(!event.data||event.data.type!=='voltes:profile-open')return;
+                          try{window.SeemsFunnyActivity.syncProfileSteps();}catch(e){}
+                        });
                         window.__seemsFunnyStepsSynced=function(){
                           try{if(typeof gameCall==='function')gameCall('state').then(function(){if(document.querySelector('.member-profile')&&typeof render==='function')render();});}catch(e){}
                         };
@@ -216,15 +222,15 @@ class HomeActivity : ComponentActivity() {
             profileStepsSyncRunning = true
             lifecycleScope.launch {
                 try {
-                    val prefs = getSharedPreferences("profile-step-sync", MODE_PRIVATE)
-                    val last = prefs.getLong("last_success", 0L)
-                    if (System.currentTimeMillis() - last < 45_000L) return@launch
                     if (HealthConnectClient.getSdkStatus(this@HomeActivity) != HealthConnectClient.SDK_AVAILABLE) return@launch
                     if (!ActivityCloud.hasToken(this@HomeActivity)) return@launch
                     val hc = HealthConnectClient.getOrCreate(this@HomeActivity)
                     val granted = hc.permissionController.getGrantedPermissions()
-                    val stepsPermission = HealthPermission.getReadPermission(StepsRecord::class)
-                    if (stepsPermission !in granted) return@launch
+                    if (stepsPermission !in granted) {
+                        pendingProfileStepsPermission = true
+                        requestProfileStepsPermission.launch(setOf(stepsPermission))
+                        return@launch
+                    }
                     withContext(Dispatchers.IO) {
                         val context = this@HomeActivity
                         val generation = PrivateStore.generation(context)
@@ -232,7 +238,6 @@ class HomeActivity : ComponentActivity() {
                         PrivateStore.merge(context, records, generation)
                         ActivityCloud.syncDailySteps(context, hc, 7)
                     }
-                    prefs.edit().putLong("last_success", System.currentTimeMillis()).apply()
                     web.post {
                         if (::web.isInitialized) web.evaluateJavascript("window.__seemsFunnyStepsSynced&&window.__seemsFunnyStepsSynced()", null)
                     }
