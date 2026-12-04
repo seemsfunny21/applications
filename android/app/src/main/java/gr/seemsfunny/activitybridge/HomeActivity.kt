@@ -226,7 +226,11 @@ class HomeActivity : ComponentActivity() {
                     val stepsPermission = HealthPermission.getReadPermission(StepsRecord::class)
                     if (stepsPermission !in granted) return@launch
                     withContext(Dispatchers.IO) {
-                        ActivityCloud.syncDailySteps(this@HomeActivity, hc, 7)
+                        val context = this@HomeActivity
+                        val generation = PrivateStore.generation(context)
+                        val records = HealthReader.collect(hc, 7)
+                        PrivateStore.merge(context, records, generation)
+                        ActivityCloud.syncDailySteps(context, hc, 7)
                     }
                     prefs.edit().putLong("last_success", System.currentTimeMillis()).apply()
                     web.post {
