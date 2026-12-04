@@ -157,8 +157,10 @@ class ActivitySettingsActivity : ComponentActivity() {
         val uri = incoming?.data ?: return
         if (uri.scheme == "seemsfunnyactivity" && uri.host == "sync") {
             incoming.data = null
-            autoCloseAfterSync = true
-            syncVoltesSteps(true)
+            // Keep the native sync screen open so the user can see the result.
+            // Finishing this activity here made the Android app appear to close.
+            autoCloseAfterSync = false
+            syncVoltesSteps(false)
             return
         }
         handleConnectIntent(incoming)
