@@ -231,9 +231,15 @@ class ActivitySettingsActivity : ComponentActivity() {
                     requestCloudSteps.launch(setOf(stepsPermission))
                     return@launch
                 }
-                status.text = "Συγχρονισμός ημερήσιων βημάτων με την Ποδηλασία..."
-                val saved = withContext(Dispatchers.IO) { ActivityCloud.syncDailySteps(this@ActivitySettingsActivity, hc, 7) }
-                status.text = "✓ Συγχρονίστηκαν $saved ημερήσια σύνολα βημάτων."
+                status.text = "Συγχρονισμός βημάτων και ενημέρωση τοπικού ιστορικού..."
+                val syncResult = withContext(Dispatchers.IO) {
+                    val context = this@ActivitySettingsActivity
+                    val generation = PrivateStore.generation(context)
+                    val local = PrivateStore.merge(context, HealthReader.collect(hc, 7), generation)
+                    val saved = ActivityCloud.syncDailySteps(context, hc, 7)
+                    local.getJSONArray("records").length() to saved
+                }
+                status.text = "✓ Συγχρονίστηκαν ${syncResult.second} ημερήσια σύνολα βημάτων. Τοπικό ιστορικό: ${syncResult.first} μετρήσεις."
                 if (autoCloseAfterSync) finish()
             } catch (e: Exception) {
                 status.text = e.message ?: "Αποτυχία συγχρονισμού βημάτων."
