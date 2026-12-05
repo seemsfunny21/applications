@@ -1,0 +1,24 @@
+name: Native migration preflight
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/app/src/main/**"
+      - "tests/native-module-catalog.cjs"
+      - ".github/workflows/native-preflight.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify native launcher, module routing and notification targets
+        run: node tests/native-module-catalog.cjs
