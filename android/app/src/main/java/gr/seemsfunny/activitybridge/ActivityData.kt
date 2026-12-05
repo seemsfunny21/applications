@@ -19,6 +19,8 @@ data class ActivityRecord(
 )
 
 data class ActivityImportResult(val records: List<ActivityRecord>, val skipped: Int)
+data class ActivitySummary(val value: Double?, val count: Int, val overlap: Boolean, val minimum: Double?, val maximum: Double?)
+data class ActivityRideSummary(val count: Int, val mean: Double?, val minimum: Double?, val maximum: Double?)
 
 object ActivityData {
     private val bounds = mapOf(
@@ -33,14 +35,16 @@ object ActivityData {
     private val totals = setOf("steps", "sleep", "active_calories", "cycling_distance")
 
     fun normalize(record: ActivityRecord): ActivityRecord {
-        require(record.source.isNotBlank() && record.source.length <= 180) { "Invalid source" }
+        require(record.source.isNotBlank() && record.source.length <= 120) { "Invalid source" }
         require(record.type in bounds) { "Unsupported measurement type" }
         val start = Instant.parse(record.start)
         val end = Instant.parse(record.end)
         require(!end.isBefore(start)) { "Invalid measurement interval" }
+        if (record.type in totals) require(end.isAfter(start)) { "Invalid interval" }
+        if (record.type == "sleep") require(record.value <= java.time.Duration.between(start, end).toMillis() / 60000.0 + 0.001) { "Invalid sleep duration" }
         require(record.value.isFinite() && record.value in bounds.getValue(record.type)) { "Invalid measurement value" }
         if (record.type == "steps") require(record.value % 1.0 == 0.0) { "Steps must be an integer" }
-        require(record.id.length <= 240) { "Invalid measurement id" }
+        require(record.id.length <= 200) { "Invalid measurement id" }
         return record.copy(source = record.source.trim(), id = record.id.ifBlank { "interval:${record.start}:${record.end}" })
     }
 
@@ -176,20 +180,48 @@ object ActivityData {
         }
     }
 
-    fun summary(records: List<ActivityRecord>, from: Instant, to: Instant): Map<String, Double> {
-        val selected = records.filter {
-            val start = runCatching { Instant.parse(it.start) }.getOrNull() ?: return@filter false
-            !start.isBefore(from) && start.isBefore(to)
+    fun summarize(records: List<ActivityRecord>): Map<String, ActivitySummary> =
+        bounds.keys.associateWith { type ->
+            val rows = records.filter { it.type == type }.sortedBy { it.start }
+            if (rows.isEmpty()) return@associateWith ActivitySummary(null, 0, false, null, null)
+            var latestEnd = ""
+            var overlap = false
+            rows.forEach { row ->
+                if (row.start < latestEnd) overlap = true
+                if (row.end > latestEnd) latestEnd = row.end
+            }
+            val values = rows.map { it.value }
+            val value = when {
+                type in totals && overlap -> null
+                type in totals -> values.sum()
+                else -> values.average()
+            }
+            ActivitySummary(value, rows.size, type in totals && overlap, values.minOrNull(), values.maxOrNull())
         }
-        return bounds.keys.associateWith { type ->
-            val values = selected.filter { it.type == type }.map { it.value }
-            if (values.isEmpty()) 0.0 else if (type in totals) values.sum() else values.average()
+
+    fun select(records: List<ActivityRecord>, source: String?, from: LocalDate, to: LocalDate): List<ActivityRecord> =
+        records.filter { row ->
+            (source.isNullOrBlank() || row.source == source) &&
+                runCatching {
+                    val date = dateOf(row)
+                    !date.isBefore(from) && !date.isAfter(to)
+                }.getOrDefault(false)
         }
+
+    fun rideSummary(records: List<ActivityRecord>, source: String, start: String, end: String): ActivityRideSummary {
+        val startInstant = Instant.parse(start)
+        val endInstant = Instant.parse(end)
+        require(startInstant < endInstant) { "Invalid ride interval" }
+        val samples = records.filter { row ->
+            row.source == source && row.type == "heart_rate" &&
+                Instant.parse(row.start) >= startInstant && Instant.parse(row.start) <= endInstant
+        }.map { it.value }
+        return ActivityRideSummary(samples.size, samples.average().takeIf { samples.isNotEmpty() }, samples.minOrNull(), samples.maxOrNull())
     }
 
     fun latestByType(records: List<ActivityRecord>): Map<String, ActivityRecord> =
         records.groupBy { it.type }.mapValues { (_, rows) -> rows.maxBy { it.end } }
 
-    fun dateOf(record: ActivityRecord, zone: ZoneId = ZoneId.systemDefault()) =
-        Instant.parse(record.start).atZone(zone).toLocalDate()
+    fun dateOf(record: ActivityRecord, zone: ZoneId = ZoneId.of("Europe/Athens")) =
+        Instant.parse(if (record.type == "sleep") record.end else record.start).atZone(zone).toLocalDate()
 }
