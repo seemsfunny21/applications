@@ -1,11 +1,13 @@
 package gr.seemsfunny.activitybridge
 
 import android.content.Context
+import android.app.DatePickerDialog
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +20,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -66,6 +70,16 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
     var error by remember { mutableStateOf("") }
     var tab by rememberSaveable { mutableStateOf("today") }
     var filterType by rememberSaveable { mutableStateOf("all") }
+    var sourceFilter by rememberSaveable { mutableStateOf("all") }
+    var sourceMenu by remember { mutableStateOf(false) }
+    var fromDate by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(29).toString()) }
+    var toDate by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
+    var selectedRideId by rememberSaveable { mutableStateOf("") }
+    var heartRateSource by rememberSaveable { mutableStateOf("") }
+    var heartRateSourceMenu by remember { mutableStateOf(false) }
+    var rideStart by rememberSaveable { mutableStateOf("") }
+    var rideEnd by rememberSaveable { mutableStateOf("") }
+    var rideResult by remember { mutableStateOf<ActivityRideSummary?>(null) }
     var showClearConfirm by remember { mutableStateOf(false) }
     var pendingEncrypted by remember { mutableStateOf<String?>(null) }
     var password by remember { mutableStateOf("") }
@@ -233,13 +247,26 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
     }
 
     val today = LocalDate.now()
-    val todayRows = records.filter { runCatching { ActivityData.dateOf(it) == today }.getOrDefault(false) }
+    val from = runCatching { LocalDate.parse(fromDate) }.getOrDefault(today.minusDays(29))
+    val to = runCatching { LocalDate.parse(toDate) }.getOrDefault(today)
+    val rangeValid = !from.isAfter(to)
+    val sourceOptions = records.map { it.source }.distinct().sorted()
+    val sourceSelected = sourceFilter.takeIf { it != "all" }
+    val selectedRecords = if (rangeValid) ActivityData.select(records, sourceSelected, from, to) else emptyList()
+    val todayRows = records.filter {
+        runCatching { ActivityData.dateOf(it) == today }.getOrDefault(false) &&
+            (sourceSelected == null || it.source == sourceSelected)
+    }
     val latest = ActivityData.latestByType(todayRows)
-    val todaySteps = dailySteps.firstOrNull { it.first == today.toString() }?.second
+    val todaySteps = if (sourceSelected == null) dailySteps.firstOrNull { it.first == today.toString() }?.second
         ?: todayRows.filter { it.type == "steps" }.sumOf { it.value }.toLong()
+        else todayRows.filter { it.type == "steps" }.sumOf { it.value }.toLong()
     val stepRows = dailySteps.takeLast(7)
     val maxSteps = stepRows.maxOfOrNull { it.second }?.coerceAtLeast(1L) ?: 1L
-    val filteredRecords = records.filter { filterType == "all" || it.type == filterType }.take(100)
+    val filteredRecords = selectedRecords.filter { filterType == "all" || it.type == filterType }.take(100)
+    val summaries = ActivityData.summarize(selectedRecords)
+    val cyclingRecords = records.filter { it.type == "cycling_distance" && it.id.startsWith("ride:") }.sortedByDescending { it.start }
+    val heartRateSources = records.filter { it.type == "heart_rate" }.map { it.source }.distinct().sorted()
 
     Column(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
