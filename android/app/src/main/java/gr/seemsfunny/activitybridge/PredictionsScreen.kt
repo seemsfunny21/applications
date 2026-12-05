@@ -51,6 +51,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -184,9 +185,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
         chatBusy = true
         scope.launch {
             try {
-                val known = JSONArray()
-                for (i in 0 until chatMessages.length()) known.put(chatMessages.optJSONObject(i)?.optString("id"))
-                val fields = JSONObject().put("peer", if (chatPrivate) chatPeer else JSONObject.NULL).put("known", known)
+                val fields = JSONObject().put("peer", if (chatPrivate) chatPeer else JSONObject.NULL)
                 val result = withContext(Dispatchers.IO) { PredictionsRepository.action(context, "chat_list", fields) }
                 chatMessages = result.optJSONArray("messages") ?: JSONArray()
                 error = ""
@@ -237,6 +236,14 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     }
 
     LaunchedEffect(Unit) { refresh() }
+    LaunchedEffect(tab, moreTab, chatPrivate, chatPeer) {
+        if (tab == "more" && moreTab == "chat") {
+            while (true) {
+                delay(60_000)
+                loadChat()
+            }
+        }
+    }
 
     val player = state.optJSONObject("player") ?: JSONObject()
     val game = state.optJSONObject("game") ?: JSONObject()
