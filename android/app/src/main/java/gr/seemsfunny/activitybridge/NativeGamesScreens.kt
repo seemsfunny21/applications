@@ -46,6 +46,11 @@ private fun JSONArray?.nativeIntList(expected: Int): List<Int>? {
     return (0 until length()).map { optInt(it, -1) }.takeIf { values -> values.all { it >= 0 } }
 }
 
+private fun JSONArray?.nativeSignedIntList(expected: Int, minimum: Int, maximum: Int): List<Int>? {
+    if (this == null || length() != expected) return null
+    return (0 until length()).map { optInt(it, minimum - 1) }.takeIf { values -> values.all { it in minimum..maximum } }
+}
+
 private object NativeSudokuEngine {
     private const val FULL = 0x3FE
     private fun shuffle(values: List<Int>): List<Int> = values.shuffled()
@@ -400,7 +405,7 @@ private fun reversiMove(board: List<Int>, at: Int, player: Int): List<Int> {
 fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
     val saved = remember { NativeGameStore.load(context, "reversi") }
     val opening = List(64){0}.toMutableList().also { it[27]=-1;it[36]=-1;it[28]=1;it[35]=1 }
-    var board by remember { mutableStateOf(saved?.optJSONArray("board")?.nativeIntList(64)?.takeIf { it.all { v -> v in -1..1 } } ?: opening) }
+    var board by remember { mutableStateOf(saved?.optJSONArray("board")?.nativeSignedIntList(64, -1, 1) ?: opening) }
     var player by rememberSaveable { mutableIntStateOf(saved?.optInt("player", 1)?.takeIf { it == 1 || it == -1 } ?: 1) }
     var mode by rememberSaveable { mutableStateOf(saved?.optString("mode")?.takeIf { it in setOf("Υπολογιστής", "2 παίκτες") } ?: "Υπολογιστής") }
     var difficulty by rememberSaveable { mutableStateOf(saved?.optString("difficulty")?.takeIf { it in setOf("Εύκολο", "Κανονικό", "Δύσκολο") } ?: "Κανονικό") }
@@ -409,7 +414,7 @@ fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
             val rows = saved?.optJSONArray("history") ?: JSONArray()
             for (i in 0 until rows.length()) {
                 val row = rows.optJSONObject(i) ?: continue
-                val prior = row.optJSONArray("board")?.nativeIntList(64)?.takeIf { it.all { v -> v in -1..1 } } ?: continue
+                val prior = row.optJSONArray("board")?.nativeSignedIntList(64, -1, 1) ?: continue
                 val priorPlayer = row.optInt("player", 0)
                 if (priorPlayer == 1 || priorPlayer == -1) add(prior to priorPlayer)
             }
