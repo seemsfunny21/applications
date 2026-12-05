@@ -21,6 +21,8 @@ jobs:
       ANDROID_VERSION_NAME: 1.0.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
+      - name: Verify native launcher and module routing
+        run: node tests/native-module-catalog.cjs
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
