@@ -617,6 +617,24 @@ private fun activityTypeName(type: String) = when (type) {
     else -> type
 }
 
+private fun formatActivitySummary(type: String, value: Double?): String {
+    if (value == null) return "—"
+    return when (type) {
+        "steps" -> "${value.toLong()} βήματα"
+        "heart_rate", "resting_heart_rate" -> "${value.toInt()} bpm"
+        "spo2" -> "${String.format(Locale.US, "%.1f", value)}%"
+        "sleep" -> "${(value / 60.0).formatOne()} ώρες"
+        "active_calories" -> "${value.toInt()} kcal"
+        "cycling_distance" -> "${value.formatOne()} km"
+        else -> value.toString()
+    }
+}
+
+private fun localDateTimeValue(iso: String): String = runCatching {
+    Instant.parse(iso).atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"))
+}.getOrDefault("")
+
 private fun formatActivityValue(record: ActivityRecord): String = when (record.type) {
     "steps" -> "${record.value.toLong()} βήματα"
     "heart_rate", "resting_heart_rate" -> "${record.value.toInt()} bpm"
