@@ -13,6 +13,7 @@ const fcm = read("android/app/src/main/java/gr/seemsfunny/activitybridge/VoltesF
 const reminder = read("android/app/src/main/java/gr/seemsfunny/activitybridge/ReminderScheduler.kt");
 const admin = read("android/app/src/main/java/gr/seemsfunny/activitybridge/AdminScreen.kt");
 const adminRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeAdminRepository.kt");
+const voltes = read("android/app/src/main/java/gr/seemsfunny/activitybridge/VoltesScreen.kt");
 
 const modules = [
   "ADMIN", "VOLTES", "ACTIVITY", "DOULEIA", "REMINDER", "PARKING", "KAIROS",
@@ -50,4 +51,7 @@ assert.ok(activity.includes('intent.getStringExtra("open_module")') && activity.
 assert.ok(fcm.includes("NativeApplicationActivity::class.java") && fcm.includes('putExtra("open_module", "voltes")'), "Voltes notifications do not open native Voltes");
 assert.ok(reminder.includes("NativeApplicationActivity::class.java") && reminder.includes('putExtra("open_module", "reminder")'), "Reminder notifications do not open native Reminder");
 assert.ok(admin.includes("checkApps()") && admin.includes("loadVersions()") && adminRepository.includes("checkPublishedApps") && adminRepository.includes("latestVersions"), "Native Admin diagnostics are incomplete");
+assert.ok(admin.includes("backupSql && backupFiles && backupCode"), "Native Admin backup confirmation checklist is missing");
+assert.ok(voltes.includes('"routes" ->') && voltes.includes('"trash" ->') && voltes.includes('"stats" ->') && voltes.includes('"history" ->'), "Native Voltes Admin routes, trash, statistics or historical entry is missing");
+assert.ok(voltes.includes('rideAction("addHistoricalRide"') && voltes.includes('rideAction(if (routeEditId.isBlank()) "saveRoute" else "editRoute"'), "Native Voltes route and historical ride actions are missing");
 console.log("Native module catalog, launcher manifest and screen routing checks passed.");
