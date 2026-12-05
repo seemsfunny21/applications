@@ -178,6 +178,8 @@ private fun NativeModuleCard(item: NativeModule, onClick: () -> Unit) {
 @Composable
 private fun NativeModuleHost(module: NativeModule, onBack: () -> Unit) {
     val context = LocalContext.current
+    if (module == NativeModule.SUDOKU) { NativeSudokuScreen(context, onBack); return }
+    if (module == NativeModule.REVERSI) { NativeReversiScreen(context, onBack); return }
     if (module == NativeModule.ADMIN) {
         AdminScreen(context = context, onBack = onBack)
         return
