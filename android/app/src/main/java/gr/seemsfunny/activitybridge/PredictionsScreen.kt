@@ -213,6 +213,8 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                     if (name == "admin_economy" && !fields.has("weekly")) { adminWeekly = result.optString("current_weekly", adminWeekly); adminPace = result.optString("current_pace", adminPace) }
                     if (name == "admin_game_season" && !fields.optBoolean("apply")) adminGameExpected = result.optJSONObject("current")?.optInt("season_no") ?: 0
                     if ((name == "admin_economy" || name == "admin_game_season") && fields.optBoolean("apply")) {
+                        if (name == "admin_economy") adminExpected = ""
+                        if (name == "admin_game_season") adminGameExpected = 0
                         state = withContext(Dispatchers.IO) { PredictionsRepository.state(context) }
                     }
                 }
