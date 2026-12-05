@@ -12,9 +12,13 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(AndroidJUnit4::class)
 class SystemBarsInsetsTest {
@@ -100,6 +104,44 @@ class SystemBarsInsetsTest {
             Thread.sleep(900)
             instrumentation.waitForIdleSync()
             scenario.onActivity { assertHomeSafeArea(it) }
+        } finally {
+            scenario.close()
+        }
+    }
+
+    @Test
+    fun nativeDashboardBridgePersistsAndClearsImportedRecords() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val scenario = ActivityScenario.launch(DashboardActivity::class.java)
+        try {
+            instrumentation.waitForIdleSync()
+            Thread.sleep(700)
+            instrumentation.waitForIdleSync()
+            val result = AtomicReference<String>()
+            val completed = CountDownLatch(1)
+            scenario.onActivity { activity ->
+                val content = activity.findViewById<ViewGroup>(android.R.id.content)
+                val web = findWebView(content)
+                assertNotNull("Native dashboard must contain its WebView", web)
+                web!!.evaluateJavascript(
+                    """(function(){
+                        if(typeof window.loadNativeSnapshot!=="function")return "missing-loader";
+                        if(typeof NativeActivity==="undefined")return "missing-bridge";
+                        var record={source:"Instrumentation test",type:"steps",
+                          start:"2026-12-05T00:00:00.000Z",end:"2026-12-05T00:00:00.000Z",
+                          value:5,id:"instrumentation:test"};
+                        var saved=JSON.parse(NativeActivity.saveSnapshot(JSON.stringify({version:1,records:[record]})));
+                        if(!saved.ok)return "save-failed";
+                        var count=JSON.parse(saved.snapshot).records.length;
+                        var cleared=JSON.parse(NativeActivity.clearSnapshot());
+                        if(!cleared.ok)return "clear-failed";
+                        return "saved:"+count+",cleared:"+JSON.parse(cleared.snapshot).records.length;
+                    })()""",
+                    { value -> result.set(value); completed.countDown() }
+                )
+            }
+            assertTrue("Native dashboard bridge did not respond", completed.await(15, TimeUnit.SECONDS))
+            assertEquals("\"saved:1,cleared:0\"", result.get())
         } finally {
             scenario.close()
         }
