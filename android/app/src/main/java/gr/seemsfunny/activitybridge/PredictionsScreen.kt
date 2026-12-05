@@ -84,6 +84,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     val picks = remember { mutableStateMapOf<String, String>() }
     var ticketStake by rememberSaveable { mutableStateOf("10") }
     var bankAmount by rememberSaveable { mutableStateOf("100") }
+    var repayAmount by rememberSaveable { mutableStateOf("100") }
     var ticketCount by rememberSaveable { mutableStateOf(1) }
     val ticketGroups = remember { mutableStateMapOf<String, Int>() }
     val ticketStakes = remember { mutableStateListOf(10, 10, 10) }
@@ -510,17 +511,18 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                     "Δανεισμός εβδομάδας" to "${bank.optInt("lent")} / 300",
                     "Επόμενη πίστωση" to bank.optString("due_date")
                 ).forEach { (label, value) -> PredictionRow(label, value) }
+                val maxBorrow = (300 - bank.optInt("borrowed")).coerceAtLeast(0)
                 val myRequest = jsonObjects(bank.optJSONArray("requests")).firstOrNull { it.optString("borrower") == player.optString("id") }
                 if (myRequest != null) {
                     Text("Αίτημα δανείου: ${formatCoins(myRequest.optLong("principal"))} 🪙 · Αναμονή", color = Color(0xFFFFD28A))
                     Button(onClick = { action("bank", JSONObject().put("operation", "cancel").put("id", myRequest.optString("id")), "Το αίτημα ακυρώθηκε.") }) { Text("Ακύρωση αιτήματος") }
                 } else {
-                    OutlinedTextField(value = bankAmount, onValueChange = { bankAmount = it.filter(Char::isDigit).take(3) }, label = { Text("Ποσό δανείου 50–300") }, singleLine = true)
+                    OutlinedTextField(value = bankAmount, onValueChange = { bankAmount = it.filter(Char::isDigit).take(3) }, label = { Text("Ποσό δανείου 50–${maxBorrow}") }, singleLine = true)
                     Button(onClick = {
                         val n = bankAmount.toIntOrNull() ?: 0
-                        if (n !in 50..300) error = "Το ποσό πρέπει να είναι 50–300."
+                        if (n !in 50..maxBorrow) error = "Το ποσό πρέπει να είναι 50–${maxBorrow}."
                         else action("bank", JSONObject().put("operation", "request").put("amount", n), "Το αίτημα δημοσιεύθηκε.")
-                    }, enabled = !busy && bank.optBoolean("borrow_available")) { Text("Ζήτησε δάνειο") }
+                    }, enabled = !busy && bank.optBoolean("borrow_available") && maxBorrow >= 50) { Text("Ζήτησε δάνειο") }
                 }
                 Text("Αιτήματα παικτών", color = Color(0xFFE7F3FF), fontWeight = FontWeight.Bold)
                 jsonObjects(bank.optJSONArray("requests")).filter { it.optString("borrower") != player.optString("id") }.forEach { request ->
@@ -542,7 +544,15 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                             Text(if (borrowing) "Οφείλεις στον ${loan.optString("lender_name")}" else "Δάνεισες στον ${loan.optString("borrower_name")}", color = Color.White)
                             Text("Υπόλοιπο ${formatCoins(loan.optLong("outstanding"))} · ${loan.optString("status")}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
                             if (borrowing && loan.optString("status") == "active") {
-                                Button(onClick = { action("bank", JSONObject().put("operation", "repay").put("id", loan.optString("id")).put("amount", loan.optLong("outstanding")), "Η εξόφληση καταχωρίστηκε.") }, enabled = !busy && available >= loan.optLong("outstanding")) { Text("Εξόφληση") }
+                                val maxRepay = minOf(loan.optLong("outstanding"), available).coerceAtLeast(0L)
+                                OutlinedTextField(value = repayAmount, onValueChange = { repayAmount = it.filter(Char::isDigit).take(7) }, label = { Text("Ποσό εξόφλησης έως ${formatCoins(maxRepay)}") }, singleLine = true)
+                                Button(onClick = {
+                                    val amount = repayAmount.toLongOrNull() ?: 0L
+                                    if (amount !in 1..maxRepay) error = "Μη έγκυρο ποσό εξόφλησης."
+                                    else confirm("Εξόφληση ${formatCoins(amount)} μαρκών χωρίς τόκο;") {
+                                        action("bank", JSONObject().put("operation", "repay").put("id", loan.optString("id")).put("amount", amount), "Η εξόφληση καταχωρίστηκε.")
+                                    }
+                                }, enabled = !busy && maxRepay > 0) { Text("Εξόφληση") }
                             }
                         }
                     }
