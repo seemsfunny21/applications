@@ -128,7 +128,7 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
     val saved = remember { NativeGameStore.load(context, "sudoku") }
     var puzzleNo by rememberSaveable { mutableIntStateOf(0) }
     var difficulty by rememberSaveable {
-        mutableStateOf(saved?.optString("difficulty")?.takeIf { it in setOf("Εύκολο", "Μέτριο", "Δύσκολο", "Ειδικός") } ?: "Κανονικό")
+        mutableStateOf(saved?.optString("difficulty")?.takeIf { it in setOf("Εύκολο", "Κανονικό", "Μέτριο", "Δύσκολο", "Ειδικός") } ?: "Κανονικό")
     }
     var puzzle by remember {
         mutableStateOf(
