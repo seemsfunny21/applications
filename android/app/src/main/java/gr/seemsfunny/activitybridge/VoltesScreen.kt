@@ -144,10 +144,23 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
     var pairCode by remember { mutableStateOf("") }
     var adminPanel by rememberSaveable { mutableStateOf("overview") }
     var adminAccounts by remember { mutableStateOf(JSONObject()) }
+    var trashItems by remember { mutableStateOf(emptyList<JSONObject>()) }
     var showConfirm by remember { mutableStateOf(false) }
     var confirmMessage by remember { mutableStateOf("") }
     var confirmAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val scope = rememberCoroutineScope()
+
+    fun loadTrash() {
+        if (busy || NativeVoltesRepository.adminToken(context).isNullOrBlank()) return
+        busy = true
+        scope.launch {
+            try {
+                trashItems = withContext(Dispatchers.IO) { jsonObjects(NativeVoltesRepository.trashList(context)) }
+                error = ""
+            } catch (e: Exception) { error = e.message ?: "Δεν φορτώθηκε ο κάδος." }
+            finally { busy = false }
+        }
+    }
 
     fun refresh() {
         if (loading) return
@@ -865,7 +878,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                             OutlinedTextField(value = adminPin, onValueChange = { adminPin = it.take(10) }, label = { Text("PIN Admin") }, visualTransformation = PasswordVisualTransformation())
                             Button(onClick = { scope.launch { busy = true; try { withContext(Dispatchers.IO) { NativeVoltesRepository.adminLogin(context, adminPin) }; refresh(); moreTab = "admin" } catch (e: Exception) { error = e.message ?: "Η είσοδος απέτυχε." } finally { busy = false } } }, enabled = !busy) { Text("Σύνδεση Admin") }
                         } else {
-                            Row { TextButton(onClick = { adminPanel = "overview" }) { Text("Επισκόπηση") }; TextButton(onClick = { adminPanel = "members" }) { Text("Μέλη") }; TextButton(onClick = { adminPanel = "backup" }) { Text("Backup") } }
+                            Row { TextButton(onClick = { adminPanel = "overview" }) { Text("Επισκόπηση") }; TextButton(onClick = { adminPanel = "members" }) { Text("Μέλη") }; TextButton(onClick = { adminPanel = "backup" }) { Text("Backup") }; TextButton(onClick = { adminPanel = "trash"; loadTrash() }) { Text("Κάδος") } }
                             when (adminPanel) {
                                 "overview" -> {
                                     Text("${upcomingRides.size} προσεχείς · ${pastRides.size} ολοκληρωμένες · ${riders.size} ποδηλάτες", color = Color(0xFFB5CDE6))
@@ -890,6 +903,36 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                                 "backup" -> {
                                     Button(onClick = { backupExportLauncher.launch("voltes-backup.json") }) { Text("Εξαγωγή backup") }
                                     Button(onClick = { backupImportLauncher.launch("*/*") }) { Text("Επαναφορά backup") }
+                                }
+                                "trash" -> {
+                                    Text("Τα διαγραμμένα στοιχεία διατηρούνται για 30 ημέρες. Η επαναφορά δεν στέλνει Push.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                                    Button(onClick = { loadTrash() }, enabled = !busy) { Text("Ανανέωση κάδου") }
+                                    if (trashItems.isEmpty() && !busy) Text("Ο κάδος είναι άδειος.", color = Color(0xFFB5CDE6))
+                                    trashItems.forEach { item ->
+                                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+                                            Row(Modifier.fillMaxWidth().padding(9.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                                Column(Modifier.weight(1f)) {
+                                                    Text(item.optString("label", "Χωρίς τίτλο"), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                                                    Text(item.optString("kind") + " · " + item.optString("deleted_at").take(16).replace("T", " "), color = Color(0xFFB5CDE6), fontSize = 9.sp)
+                                                }
+                                                TextButton(onClick = {
+                                                    val id = item.optString("id")
+                                                    confirm("Να επαναφερθεί η καταχώριση «${item.optString("label")}»;") {
+                                                        scope.launch {
+                                                            busy = true
+                                                            try {
+                                                                withContext(Dispatchers.IO) { NativeVoltesRepository.trashRestore(context, id) }
+                                                                refresh()
+                                                                loadTrash()
+                                                                status = "Η καταχώριση επανήλθε."
+                                                            } catch (e: Exception) { error = e.message ?: "Αδυναμία επαναφοράς." }
+                                                            finally { busy = false }
+                                                        }
+                                                    }
+                                                }) { Text("Επαναφορά") }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
