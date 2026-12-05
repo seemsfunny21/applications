@@ -1,22 +1,40 @@
-# Applications — Οι εφαρμογές μου
+# Applications — seemsfunny
 
-Μια συγκεντρωτική εφαρμογή PWA με έξι καρτέλες στο επάνω μέρος. Οι πρώτες πέντε καρτέλες ανοίγουν ανεξάρτητες εφαρμογές, ενώ η έκτη συγκεντρώνει δύο παιχνίδια:
+Η κεντρική εφαρμογή συγκεντρώνει τις εφαρμογές του οικοσυστήματος σε ένα σημείο. Το Android APK ανοίγει το ίδιο hub μέσα σε ασφαλές WebView και προσθέτει την ενσωματωμένη native λειτουργία «Δραστηριότητα» με Health Connect.
 
-- [Ποδηλασία](https://seemsfunny21.github.io/voltes/)
-- [Δρομολόγια](https://seemsfunny21.github.io/douleia/)
-- [Υπενθυμίσεις](https://seemsfunny21.github.io/reminder/)
-- [Pegasus](https://seemsfunny21.github.io/seemsfunny/)
-- [Parking](https://seemsfunny21.github.io/Parking/)
-- **Παιχνίδια**
-  - [SudokuFunny](https://seemsfunny21.github.io/sudokufunny/)
-  - [ReversiFunny](https://seemsfunny21.github.io/reversifunny/)
+## Ενότητες
 
-## GitHub Pages
-Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: main, Folder: / (root) → Save.
+1. Admin
+2. Ποδηλασία
+3. Δραστηριότητα
+4. Δρομολόγια
+5. Υπενθυμίσεις
+6. Πάρκινγκ
+7. Καιρός
+8. Πρόγραμμα τηλεόρασης
+9. Προβλέψεις
+10. Αποθήκη
+11. Άδειες
+12. Προσωπικό
+13. Παιχνίδια — προς το παρόν μόνο SudokuFunny και ReversiFunny
 
-Website: https://seemsfunny21.github.io/applications/
+Οι εφαρμογές web/PWA παραμένουν ανεξάρτητες. Η ενσωμάτωση στο Applications δεν μεταφέρει ούτε αλλάζει τους λογαριασμούς ή τα δεδομένα τους.
 
-## Εγκατάσταση σε Android
-Άνοιξε τη διεύθυνση στο Chrome και επέλεξε ⋮ → Προσθήκη στην αρχική οθόνη / Εγκατάσταση.
+## Website
 
-Οι έξι εφαρμογές παραμένουν ανεξάρτητες. Τα SudokuFunny και ReversiFunny αποθηκεύουν τις παρτίδες τοπικά και λαμβάνουν εντολή παύσης όταν αλλάζεις καρτέλα ή παιχνίδι στο Applications. Αν ένα παιχνίδι είναι ανοιχτό, πάτησε ξανά «Παιχνίδια» για να επιλέξεις άλλο. Μη διαγράψεις την εγκατάσταση των Υπενθυμίσεων χωρίς να ελέγξεις πρώτα τις push ειδοποιήσεις.
+https://seemsfunny21.github.io/applications/
+
+## Android APK
+
+Το APK περιλαμβάνει:
+- Όλες τις 13 ενότητες του κεντρικού hub.
+- Native Δραστηριότητα με Health Connect.
+- Ασφαλή σύνδεση Activity με το προφίλ Ποδηλασίας μέσω προσωρινού κωδικού μίας χρήσης.
+- Τοπικό ιστορικό μετρήσεων και προγραμματισμένο συγχρονισμό.
+- Αποστολή ημερήσιων βημάτων στην Ποδηλασία για τις ανταμοιβές.
+
+## Build και έλεγχοι
+
+Το GitHub Actions δημιουργεί το υπογεγραμμένο APK στο Release `latest` με όνομα `applications.apk`.
+
+Οι αυτοματοποιημένοι Android UI έλεγχοι καλύπτουν τρεις-κουμπιών και gesture navigation, καθώς και περιστροφή σε landscape. Απαιτείται επιπλέον τελικός έλεγχος σε πραγματικό κινητό για συνδέσεις, Health Connect, συγχρονισμό, ειδοποιήσεις και λειτουργίες που εξαρτώνται από τη συσκευή.
