@@ -6,8 +6,8 @@
 
 - Το launcher activity είναι το `NativeApplicationActivity` με Jetpack Compose και native πλοήγηση.
 - Οι 12 ενότητες Applications έχουν native Compose οθόνες και repositories: Admin, Ποδηλασία, Δραστηριότητα, Δρομολόγια, Υπενθυμίσεις, Πάρκινγκ, Καιρός, Πρόγραμμα TV, Προβλέψεις, Αποθήκη, Άδειες και Προσωπικό.
-- Στα παιχνίδια περιλαμβάνονται μόνο Sudoku και Reversi. Οι native οθόνες τους προστέθηκαν, αλλά απαιτούν ακόμη αντιπαραβολή με τις αρχικές εκδόσεις και αυτοματοποιημένες δοκιμές.
-- Το παλιό `HomeActivity` WebView παραμένει στον κώδικα ως legacy διαδρομή, αλλά δεν είναι πλέον το launcher.
+- Στα παιχνίδια περιλαμβάνονται μόνο Sudoku και Reversi. Έχουν native engines, notes/undo, AI, hints, timers, local persistence και βασικά statistics· η πλήρης αντιπαραβολή και οι δοκιμές εκκρεμούν.
+- Το legacy WebView `HomeActivity` και η εξάρτηση WebKit έχουν αφαιρεθεί. Το `DashboardActivity` είναι Compose-native.
 - Οι εφαρμογές web/PWA δεν πρέπει να τροποποιούνται για τις ανάγκες του προσωπικού APK, εκτός αν απαιτείται συμβατή αλλαγή σε κοινό backend.
 
 ## Υπάρχουσες native λειτουργίες
@@ -19,7 +19,10 @@
 - Τοπικό ιδιωτικό ιστορικό Activity, εισαγωγή JSON / Apple Health XML / κρυπτογραφημένου ACTIVITY backup, εξαγωγή JSON / CSV / κρυπτογραφημένου backup και διαγραφή ιστορικού.
 - Ασφαλής σύνδεση Activity με Ποδηλασία μέσω OTP και κρυπτογραφημένη αποθήκευση token.
 - Προγραμματισμένος συγχρονισμός ημερήσιων βημάτων.
-- Native FCM service για Voltes· η ενιαία κάλυψη push όλων των εφαρμογών δεν έχει ακόμη επαληθευτεί.
+- Native Admin έλεγχος διαθεσιμότητας των δημοσιευμένων εφαρμογών και τελευταίων ενημερώσεων GitHub.
+- Native Voltes route-template editor, trash recovery, historical ride entry και rider/group statistics.
+- Native Apothiki first-start time statistics και CSV export περιόδου.
+- Native FCM receiver με module deep links και αυτόματη ενημέρωση APK. Το FCM registration/delivery παραμένει λειτουργικό μόνο για Voltes όταν προστεθεί το σωστό Firebase configuration για το package `gr.seemsfunny.applications`.
 
 ## Εκκρεμότητες πριν από το 100%
 
@@ -30,10 +33,10 @@
 Κρίσιμα σημεία:
 1. Λειτουργική αντιπαραβολή κάθε native οθόνης με όλες τις λειτουργίες του αντίστοιχου source repository και του live backend.
 2. Έλεγχος ρόλων, συνεδριών, δικαιωμάτων και κοινών δεδομένων μεταξύ Voltes, Predictions, Δρομολογίων, Αποθήκης, Αδειών και Προσωπικού.
-3. Ενοποιημένη native ειδοποίηση FCM για Admin, Predictions, Δρομολόγια, Reminder και Apothiki, με κατάλληλη server-side καταχώριση συσκευής και προτιμήσεις ανά ενότητα.
+3. Προσθήκη `google-services.json` από Firebase για το ακριβές package ID και ενοποιημένη native FCM εγγραφή/αποστολή για Admin, Predictions, Δρομολόγια, Reminder και Apothiki. Το module-aware notification routing στον client από μόνο του δεν ενεργοποιεί server delivery.
 4. Έλεγχος των Sudoku / Reversi έναντι των αρχικών engines, συμπεριλαμβανομένων undo, pause, timers, hints, difficulty, statistics και persistence.
 5. Tests για κάθε λειτουργία, καθώς και επιβεβαίωση ότι κανένα άλλο παιχνίδι δεν εμφανίζεται.
-6. Έλεγχος build/manifest/signature και Android 15 UI tests μετά τις τελευταίες αλλαγές. Το τελευταίο επιτυχημένο signed build προηγήθηκε της μεταφοράς του launcher στο native activity και της προσθήκης των δύο native game screens.
+6. Έλεγχος build/manifest/signature και Android 15 UI tests μετά τις τελευταίες αλλαγές. Το τελευταίο επιτυχημένο signed build προηγήθηκε της αφαίρεσης του WebView και των πρόσφατων native αλλαγών.
 
 ## Συμβατότητα ρολογιών
 
