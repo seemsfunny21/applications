@@ -279,7 +279,6 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     }
 
     LaunchedEffect(Unit) { refresh() }
-    LaunchedEffect(casino.optString("round_kind"), casino.optString("day")) { }
     LaunchedEffect(tab, moreTab, chatPrivate, chatPeer) {
         if (tab == "more" && moreTab == "chat") {
             while (true) {
@@ -308,6 +307,10 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     val shopOwned = jsonStrings(shop.optJSONArray("owned")).toSet()
     val shopProfiles = jsonObjects(shop.optJSONArray("profiles"))
     val cosmetics = shopProfiles.firstOrNull { it.optString("id") == (profileTarget.ifBlank { player.optString("id") }) } ?: JSONObject()
+    val casinoRound = casino.optJSONObject("round") ?: JSONObject()
+    LaunchedEffect(casinoRound.optString("kind"), casinoRound.optString("status")) {
+        if (casinoRound.optString("status") == "open" && casinoRound.optString("kind") == "blackjack") casinoMode = "blackjack"
+    }
     val isAdmin = player.optBoolean("is_admin")
     val currentProfile = players.firstOrNull { it.optString("id") == profileTarget } ?: player
 
@@ -585,7 +588,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                         TextButton(onClick = { casinoMode = key }) { Text(if (casinoMode == key) "● $label" else label, fontSize = 9.sp) }
                     }
                 }
-                val round = casino.optJSONObject("round") ?: JSONObject()
+                val round = casinoRound
                 if (casinoMode == "blackjack") {
                     if (round.optString("status") == "open" && round.optString("kind") == "blackjack") {
                         Text("Blackjack · ${round.optString("day")}", color = Color.White, fontWeight = FontWeight.Bold)
