@@ -24,8 +24,6 @@ object NativeVoltesRepository {
     fun isMemberSignedIn(context: Context) = !memberToken(context).isNullOrBlank()
 
     fun memberLogin(context: Context, name: String, password: String, newPassword: String? = null): JSONObject {
-        val fields = JSONObject().put("name", name).put("password", password)
-        if (newPassword != null) fields.put("newPassword", newPassword)
         val result = post(ACCOUNTS, JSONObject().put("action", "login").put("name", name).put("password", password).apply {
             if (newPassword != null) put("newPassword", newPassword)
         })
@@ -105,14 +103,14 @@ object NativeVoltesRepository {
         val body = JSONObject().put("action", "signup").put("id", rideId).put("name", name).put("cancelToken", cancelToken)
         memberToken(context)?.let { body.put("memberToken", it) }
         val result = post(RAPID, body)
-        saveSignupToken(context, rideId, cancelToken)
+        if (result.optBoolean("ok")) saveSignupToken(context, rideId, cancelToken)
         return result
     }
 
     fun cancelSignup(context: Context, rideId: String): JSONObject {
         val token = SecureTokenStore.get(context, signupKey(rideId)) ?: error("Δεν βρέθηκε τοπικό κλειδί ακύρωσης για αυτή τη δήλωση.")
         val result = post(RAPID, JSONObject().put("action", "cancelSignup").put("id", rideId).put("cancelToken", token))
-        removeSignupToken(context, rideId)
+        if (result.optBoolean("ok")) removeSignupToken(context, rideId)
         return result
     }
 
