@@ -188,6 +188,10 @@ private fun NativeModuleHost(module: NativeModule, onBack: () -> Unit) {
         ParkingScreen(context = LocalContext.current, onBack = onBack)
         return
     }
+    if (module == NativeModule.TV_GUIDE) {
+        TVGuideScreen(context = LocalContext.current, onBack = onBack)
+        return
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
