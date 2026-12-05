@@ -29,6 +29,7 @@ object NativeAdminRepository {
         "Αποθήκη" to "Apothiki",
         "Άδειες" to "adeies",
         "Προσωπικό" to "staff",
+        "Δραστηριότητα" to "activity",
         "Ποδηλασία" to "voltes",
         "Δρομολόγια" to "douleia",
         "Υπενθυμίσεις" to "reminder",
