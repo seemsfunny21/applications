@@ -1052,7 +1052,49 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
 
                     "settings" -> {
                         Text("Ρυθμίσεις λογαριασμού", color = Color.White, fontWeight = FontWeight.Bold)
-                        Text("Οι ειδοποιήσεις Push λειτουργούν στην PWA μέσω Web Push. Το Android APK δεν έχει ακόμη δική του σύνδεση Firebase Cloud Messaging, επομένως δεν εμφανίζω ψεύτικη κατάσταση ενεργοποίησης.", color = Color(0xFF91AAC4), fontSize = 10.sp)
+                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+                            Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Text("Native ειδοποιήσεις Android", color = Color.White, fontWeight = FontWeight.Bold)
+                                Text(
+                                    if (fcmPredictionsEnabled) "Ενεργές για τον λογαριασμό Προβλέψεων."
+                                    else if (fcmEnabled) "Η συσκευή είναι εγγεγραμμένη, αλλά οι ειδοποιήσεις Προβλέψεων είναι απενεργοποιημένες."
+                                    else "Δεν έχει ενεργοποιηθεί native FCM σε αυτή τη συσκευή.",
+                                    color = if (fcmPredictionsEnabled) Color(0xFF65D6A4) else Color(0xFFB5CDE6), fontSize = 10.sp
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Button(onClick = { requestNativeFcm() }, enabled = !fcmBusy, modifier = Modifier.weight(1f)) {
+                                        Text(if (fcmPredictionsEnabled) "Επανασύνδεση" else "Ενεργοποίηση")
+                                    }
+                                    TextButton(onClick = { testNativeFcm() }, enabled = !fcmBusy && fcmPredictionsEnabled) { Text("Δοκιμή") }
+                                    TextButton(onClick = { disableNativeFcm() }, enabled = !fcmBusy && fcmPredictionsEnabled) { Text("Off") }
+                                }
+                                if (fcmBusy) Text("Ενημέρωση ειδοποιήσεων…", color = Color(0xFF8FC8FF), fontSize = 10.sp)
+                                if (fcmMessage.isNotBlank()) Text(fcmMessage, color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                                Text("Απαιτείται Firebase Android configuration για το package gr.seemsfunny.applications.", color = Color(0xFF91AAC4), fontSize = 9.sp)
+                            }
+                        }
+                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+                            Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text("Κατηγορίες ειδοποιήσεων", color = Color.White, fontWeight = FontWeight.Bold)
+                                Text("Οι επιλογές ισχύουν για Web Push και native FCM.", color = Color(0xFF91AAC4), fontSize = 9.sp)
+                                if (!pushPrefsLoaded || pushPrefsBusy) Text("Φόρτωση προτιμήσεων…", color = Color(0xFF8FC8FF), fontSize = 10.sp)
+                                predictionsPushKinds.forEach { (kind, label) ->
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(
+                                            checked = kind !in pushDisabled,
+                                            onCheckedChange = { enabled ->
+                                                if (enabled) pushDisabled.remove(kind) else if (kind !in pushDisabled) pushDisabled.add(kind)
+                                            },
+                                            enabled = pushPrefsLoaded && !pushPrefsBusy
+                                        )
+                                        Text(label, color = Color(0xFFE7F3FF), fontSize = 10.sp)
+                                    }
+                                }
+                                Button(onClick = { savePushPreferences() }, enabled = pushPrefsLoaded && !pushPrefsBusy, modifier = Modifier.fillMaxWidth()) {
+                                    Text("Αποθήκευση προτιμήσεων")
+                                }
+                            }
+                        }
                         Text("Η αλλαγή PIN δεν υποστηρίζεται από το τρέχον endpoint λογαριασμού. Το PIN δεν αποθηκεύεται στη συσκευή· μόνο το session token φυλάσσεται κρυπτογραφημένο.", color = Color(0xFF91AAC4), fontSize = 10.sp)
                         Button(onClick = { refresh() }, modifier = Modifier.fillMaxWidth()) { Text("Ανανέωση στοιχείων λογαριασμού") }
                     }
