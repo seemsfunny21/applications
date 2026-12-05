@@ -31,7 +31,9 @@ data class WeatherCurrent(
     val code: Int,
     val wind: Double,
     val gust: Double,
-    val isDay: Boolean
+    val isDay: Boolean,
+    val precipitation: Double,
+    val cloudCover: Int
 )
 
 data class WeatherHour(
@@ -43,7 +45,8 @@ data class WeatherHour(
     val wind: Double,
     val gust: Double,
     val uv: Double,
-    val isDay: Boolean
+    val isDay: Boolean,
+    val humidity: Int
 )
 
 data class WeatherDay(
@@ -69,7 +72,6 @@ data class WeatherForecast(
 object KairosRepository {
     private const val PREFS = "native-kairos-v1"
     private const val PLACE_KEY = "place"
-    private const val CACHE_KEY = "forecast"
     private const val UPDATED_KEY = "updated"
     private const val CACHE_MAX_AGE = 15 * 60 * 1000L
     private val defaultPlace = WeatherPlace("Ιωάννινα", "Ήπειρος", "Ελλάδα", 39.665, 20.8537)
@@ -93,9 +95,11 @@ object KairosRepository {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(PLACE_KEY, o.toString()).apply()
     }
 
-    fun cachedForecast(context: Context): Pair<WeatherForecast, Boolean>? {
+    private fun cacheKey(place: WeatherPlace) = "forecast-${place.latitude.toFixed(3)},${place.longitude.toFixed(3)}"
+
+    fun cachedForecast(context: Context, place: WeatherPlace = loadPlace(context)): Pair<WeatherForecast, Boolean>? {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val raw = prefs.getString(CACHE_KEY, null) ?: return null
+        val raw = prefs.getString(cacheKey(place), null) ?: return null
         return runCatching {
             val updated = prefs.getLong(UPDATED_KEY, 0L)
             val forecast = parseCachedForecast(JSONObject(raw))
@@ -103,9 +107,9 @@ object KairosRepository {
         }.getOrNull()
     }
 
-    private fun saveForecast(context: Context, forecast: WeatherForecast) {
+    private fun saveForecast(context: Context, place: WeatherPlace, forecast: WeatherForecast) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(CACHE_KEY, forecastJson(forecast).toString())
+            .putString(cacheKey(place), forecastJson(forecast).toString())
             .putLong(UPDATED_KEY, forecast.updatedAt)
             .apply()
     }
@@ -115,10 +119,13 @@ object KairosRepository {
             val query = mapOf(
                 "latitude" to place.latitude.toString(),
                 "longitude" to place.longitude.toString(),
-                "current" to "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,is_day",
-                "hourly" to "temperature_2m,weather_code,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,uv_index,is_day",
+                "current" to "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_gusts_10m,precipitation,cloud_cover",
+                "hourly" to "temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,uv_index,is_day",
                 "daily" to "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset",
-                "timezone" to "Europe/Athens",
+                "timezone" to "auto",
+                "wind_speed_unit" to "kmh",
+                "temperature_unit" to "celsius",
+                "precipitation_unit" to "mm",
                 "forecast_days" to "7"
             )
             val address = "https://api.open-meteo.com/v1/forecast?" + query.entries.joinToString("&") {
@@ -127,7 +134,7 @@ object KairosRepository {
             val payload = getJson(address)
             parseForecast(payload)
         }
-        saveForecast(context, forecast)
+        saveForecast(context, place, forecast)
         return forecast
     }
 
@@ -211,7 +218,8 @@ object KairosRepository {
                         hourly.number("wind_speed_10m", i),
                         hourly.number("wind_gusts_10m", i),
                         hourly.number("uv_index", i),
-                        hourly.integer("is_day", i) == 1
+                        hourly.integer("is_day", i) == 1,
+                        hourly.integer("relative_humidity_2m", i)
                     )
                 )
             }
@@ -242,7 +250,9 @@ object KairosRepository {
                 current.optInt("weather_code"),
                 current.optDouble("wind_speed_10m", 0.0),
                 current.optDouble("wind_gusts_10m", 0.0),
-                current.optInt("is_day") == 1
+                current.optInt("is_day") == 1,
+                current.optDouble("precipitation", 0.0),
+                current.optInt("cloud_cover")
             ),
             hourRows,
             dayRows,
@@ -256,13 +266,13 @@ object KairosRepository {
             put("time", f.current.time); put("temperature", f.current.temperature)
             put("feelsLike", f.current.feelsLike); put("humidity", f.current.humidity)
             put("code", f.current.code); put("wind", f.current.wind); put("gust", f.current.gust)
-            put("isDay", f.current.isDay)
+            put("isDay", f.current.isDay); put("precipitation", f.current.precipitation); put("cloudCover", f.current.cloudCover)
         })
         put("hourly", JSONArray().apply {
             f.hourly.forEach { h -> put(JSONObject().apply {
                 put("time", h.time); put("temperature", h.temperature); put("code", h.code)
                 put("rainProbability", h.rainProbability); put("precipitation", h.precipitation)
-                put("wind", h.wind); put("gust", h.gust); put("uv", h.uv); put("isDay", h.isDay)
+                put("wind", h.wind); put("gust", h.gust); put("uv", h.uv); put("isDay", h.isDay); put("humidity", h.humidity)
             }) }
         })
         put("daily", JSONArray().apply {
@@ -296,7 +306,7 @@ object KairosRepository {
         }
         return WeatherForecast(
             WeatherCurrent(c.getString("time"), c.getDouble("temperature"), c.getDouble("feelsLike"),
-                c.getInt("humidity"), c.getInt("code"), c.getDouble("wind"), c.getDouble("gust"), c.getBoolean("isDay")),
+                c.getInt("humidity"), c.getInt("code"), c.getDouble("wind"), c.getDouble("gust"), c.getBoolean("isDay"), c.getDouble("precipitation"), c.getInt("cloudCover")),
             hours, days, o.optLong("updatedAt", System.currentTimeMillis())
         )
     }
