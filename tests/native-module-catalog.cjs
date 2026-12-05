@@ -67,7 +67,7 @@ function collectKotlin(dir) {
   }
 }
 collectKotlin(path.join(root, "android/app/src/main/java"));
-for (const file of kotlinFiles) assert.doesNotMatch(fs.readFileSync(file, "utf8"), /android\\.webkit\\.WebView|\\bWebView\\s*\\(/, `WebView implementation remains in ${path.relative(root, file)}`);
+for (const file of kotlinFiles) assert.doesNotMatch(fs.readFileSync(file, "utf8"), /android\.webkit\.WebView|\bWebView\s*\(/, \`WebView implementation remains in \${path.relative(root, file)}\`);
 assert.ok(!gradle.includes("androidx.webkit:webkit") && !gradle.includes("copyActivityDashboard"), "Legacy WebView assets/dependency are still packaged");
 assert.ok(fcm.includes("NativeApplicationActivity::class.java") && fcm.includes('putExtra("open_module", module)') && fcm.includes('?: "voltes"'), "FCM notifications do not route to native modules");
 assert.ok(reminder.includes("NativeApplicationActivity::class.java") && reminder.includes('putExtra("open_module", "reminder")'), "Reminder notifications do not open native Reminder");
