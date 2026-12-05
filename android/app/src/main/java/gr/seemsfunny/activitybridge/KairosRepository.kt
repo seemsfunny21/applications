@@ -94,7 +94,11 @@ object KairosRepository {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(PLACE_KEY, o.toString()).apply()
     }
 
-    private fun cacheKey(place: WeatherPlace) = "forecast-${String.format(java.util.Locale.US, "%.3f", place.latitude)},${String.format(java.util.Locale.US, "%.3f", place.longitude)}"
+    private fun cacheKey(place: WeatherPlace): String {
+        val latitude = String.format(java.util.Locale.US, "%.3f", place.latitude)
+        val longitude = String.format(java.util.Locale.US, "%.3f", place.longitude)
+        return "forecast-$latitude,$longitude"
+    }
     private fun updatedKey(place: WeatherPlace) = cacheKey(place) + "-updated"
 
     fun cachedForecast(context: Context, place: WeatherPlace = loadPlace(context)): Pair<WeatherForecast, Boolean>? {
