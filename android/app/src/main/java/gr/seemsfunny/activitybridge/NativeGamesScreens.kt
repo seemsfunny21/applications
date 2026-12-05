@@ -440,7 +440,7 @@ fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
         player= -player
         if(reversiLegal(board,player).isEmpty() && reversiLegal(board,-player).isNotEmpty()) player= -player
     }
-    LaunchedEffect(board,player,mode,paused,over) {
+    LaunchedEffect(board,player,mode,difficulty,paused,over) {
         if(mode=="Υπολογιστής" && player==-1 && !paused && !over) {
             delay(450)
             val chosen=reversiChooseMove(board,-1,difficulty)
