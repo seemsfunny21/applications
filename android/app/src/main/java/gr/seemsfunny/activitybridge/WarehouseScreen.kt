@@ -515,7 +515,7 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
                 Button(onClick = {
                     val rows = mutableListOf(listOf("Ημερομηνία", "Κατηγορία", "Δρομολόγιο", "Έναρξη"))
                     rows.addAll(startRows.sortedBy { it[0] })
-                    csvExportRaw = rows.joinToString("\n") { row -> row.joinToString(",") { csvField(it) } }
+                    csvExportRaw = ("\uFEFF" + rows.joinToString("\r\n") { row -> row.joinToString(";") { csvField(it) } })
                     exportCsvLauncher.launch("apothiki-start-times-$from-$to.csv")
                 }, enabled = startRows.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { Text("Εξαγωγή CSV περιόδου") }
             }
