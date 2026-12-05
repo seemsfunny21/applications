@@ -19,12 +19,32 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import org.json.JSONArray
+import org.json.JSONObject
 
 private val GameBg = Color(0xFF071426)
 private val GameCard = Color(0xFF123456)
 private val GameBlue = Color(0xFF70BFFF)
 private val GameText = Color(0xFFF2F8FF)
 private data class NativeSudokuPuzzle(val puzzle: List<Int>, val solution: List<Int>, val level: String)
+
+private object NativeGameStore {
+    private const val PREFS = "native-games-state-v1"
+    fun load(context: Context, key: String): JSONObject? =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(key, null)
+            ?.let { runCatching { JSONObject(it) }.getOrNull() }
+    fun save(context: Context, key: String, value: JSONObject) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(key, value.toString()).apply()
+    }
+    fun clear(context: Context, key: String) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(key).apply()
+    }
+}
+
+private fun JSONArray?.nativeIntList(expected: Int): List<Int>? {
+    if (this == null || length() != expected) return null
+    return (0 until length()).map { optInt(it, -1) }.takeIf { values -> values.all { it >= 0 } }
+}
 
 private object NativeSudokuEngine {
     private const val FULL = 0x3FE
