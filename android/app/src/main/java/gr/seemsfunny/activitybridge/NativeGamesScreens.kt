@@ -41,6 +41,7 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
     var seconds by rememberSaveable { mutableIntStateOf(0) }
     var errors by rememberSaveable { mutableIntStateOf(0) }
     var undo by remember { mutableStateOf(listOf<IntArray>()) }
+    var notes by remember { mutableStateOf<Map<Int, Set<Int>>>(emptyMap()) }
     var finished by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(paused, finished) {
@@ -68,7 +69,7 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
         }
         Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
             listOf("Εύκολο","Κανονικό","Δύσκολο").forEach { level ->
-                FilterChip(selected=difficulty==level,onClick={difficulty=level;puzzleNo++;cells=makeSudoku(puzzleNo,level);selected=-1;seconds=0;errors=0;undo=emptyList();finished=false},label={Text(level)})
+                FilterChip(selected=difficulty==level,onClick={difficulty=level;puzzleNo++;cells=makeSudoku(puzzleNo,level);selected=-1;seconds=0;errors=0;undo=emptyList();notes=emptyMap();finished=false},label={Text(level)})
             }
         }
         if (paused) {
@@ -83,7 +84,7 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
                         Box(Modifier.weight(1f).fillMaxHeight().padding(0.5.dp)
                             .background(if(selectedCell) Color(0xFF3977AD) else if(clues[i]) Color(0xFFDAE8F4) else Color.White)
                             .clickable { selected=i }, contentAlignment=Alignment.Center) {
-                            Text(if(value==0) "" else value.toString(), color=if(clues[i]) Color(0xFF132B42) else Color(0xFF1767A7), fontSize=if(value==0) 10.sp else 17.sp, fontWeight=if(clues[i]) FontWeight.Bold else FontWeight.Medium)
+                            Text(if(value==0) (notes[i]?.sorted()?.joinToString("") ?: "") else value.toString(), color=if(clues[i]) Color(0xFF132B42) else Color(0xFF1767A7), fontSize=if(value==0) 9.sp else 17.sp, fontWeight=if(clues[i]) FontWeight.Bold else FontWeight.Medium)
                         }
                     }
                 }
@@ -97,18 +98,27 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
                 itemsIndexed((1..9).toList()) { _, n ->
                     Button(onClick={
                         if(selected>=0 && !clues[selected] && !finished) {
-                            undo=undo+listOf(cells.toIntArray())
-                            val next=cells.toMutableList()
-                            next[selected]=n
-                            if(next[selected]!=SudokuSolved[selected] && next[selected]!=0) errors++
-                            cells=next
+                            if (notesMode) {
+                                val updated=notes.toMutableMap()
+                                val values=updated[selected].orEmpty().toMutableSet()
+                                if (!values.add(n)) values.remove(n)
+                                if (values.isEmpty()) updated.remove(selected) else updated[selected]=values
+                                notes=updated
+                            } else {
+                                undo=undo+listOf(cells.toIntArray())
+                                val next=cells.toMutableList()
+                                next[selected]=n
+                                if(next[selected]!=SudokuSolved[selected] && next[selected]!=0) errors++
+                                cells=next
+                                notes=notes-(selected)
+                            }
                         }
                     }, contentPadding=PaddingValues(0.dp), modifier=Modifier.fillMaxHeight()) { Text(n.toString()) }
                 }
             }
         }
         if(finished) Text("Ολοκληρώθηκε! Μπράβο!", color=Color(0xFF65D6A4), fontWeight=FontWeight.Bold)
-        Button(onClick={puzzleNo++;cells=makeSudoku(puzzleNo,difficulty);selected=-1;seconds=0;errors=0;undo=emptyList();finished=false}, modifier=Modifier.fillMaxWidth()) { Text("Νέο παιχνίδι") }
+        Button(onClick={puzzleNo++;cells=makeSudoku(puzzleNo,difficulty);selected=-1;seconds=0;errors=0;undo=emptyList();notes=emptyMap();finished=false}, modifier=Modifier.fillMaxWidth()) { Text("Νέο παιχνίδι") }
     }
 }
 
