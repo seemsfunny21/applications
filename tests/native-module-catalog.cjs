@@ -51,7 +51,7 @@ assert.ok(games.includes('NativeGameStore.save(context, "sudoku"') && games.incl
 assert.ok(games.includes("native_sudoku_stats") && games.includes("native_reversi_stats"), "Native game statistics are missing");
 assert.ok(games.includes("nativeSignedIntList(64, -1, 1)"), "Reversi signed board restoration is missing");
 assert.ok(activity.includes('intent.getStringExtra("open_module")') && activity.includes("NativeApplicationsRoot(initialRoute = requestedModule)"), "Native notification deep-link handling is missing");
-assert.ok(fcm.includes("NativeApplicationActivity::class.java") && fcm.includes('putExtra("open_module", "voltes")'), "Voltes notifications do not open native Voltes");
+assert.ok(fcm.includes("NativeApplicationActivity::class.java") && fcm.includes('putExtra("open_module", module)') && fcm.includes('?: "voltes"'), "FCM notifications do not route to native modules");
 assert.ok(reminder.includes("NativeApplicationActivity::class.java") && reminder.includes('putExtra("open_module", "reminder")'), "Reminder notifications do not open native Reminder");
 assert.ok(admin.includes("checkApps()") && admin.includes("loadVersions()") && adminRepository.includes("checkPublishedApps") && adminRepository.includes("latestVersions"), "Native Admin diagnostics are incomplete");
 assert.ok(admin.includes("backupSql && backupFiles && backupCode"), "Native Admin backup confirmation checklist is missing");
