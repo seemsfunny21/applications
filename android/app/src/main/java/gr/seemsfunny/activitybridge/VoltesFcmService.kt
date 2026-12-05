@@ -36,8 +36,9 @@ class VoltesFcmService : FirebaseMessagingService() {
             }
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
-        val open = Intent(this, HomeActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        val open = Intent(this, NativeApplicationActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra("open_module", "voltes")
         }
         val pending = PendingIntent.getActivity(
             this, (System.currentTimeMillis() % Int.MAX_VALUE).toInt(), open,
