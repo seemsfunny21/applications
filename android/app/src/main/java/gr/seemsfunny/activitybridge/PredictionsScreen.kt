@@ -162,6 +162,119 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     var confirmAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val scope = rememberCoroutineScope()
 
+    fun loadPushPreferences() {
+        if (pushPrefsBusy) return
+        pushPrefsBusy = true
+        scope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) { PredictionsRepository.push(context, "preferences") }
+                val disabled = result.optJSONArray("disabled") ?: JSONArray()
+                pushDisabled.clear()
+                for (i in 0 until disabled.length()) disabled.optString(i).takeIf { it.isNotBlank() }?.let { pushDisabled.add(it) }
+                pushPrefsLoaded = true
+            } catch (e: Exception) {
+                fcmMessage = e.message ?: "Δεν φορτώθηκαν οι προτιμήσεις ειδοποιήσεων."
+            } finally { pushPrefsBusy = false }
+        }
+    }
+
+    fun savePushPreferences() {
+        if (pushPrefsBusy) return
+        pushPrefsBusy = true
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    PredictionsRepository.push(context, "set_preferences", JSONObject().put("disabled", JSONArray(pushDisabled.toList())))
+                }
+                fcmMessage = "Οι προτιμήσεις ειδοποιήσεων αποθηκεύτηκαν."
+            } catch (e: Exception) {
+                fcmMessage = e.message ?: "Δεν αποθηκεύτηκαν οι προτιμήσεις."
+            } finally { pushPrefsBusy = false }
+        }
+    }
+
+    fun loadFcmStatus() {
+        scope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "status") }
+                fcmEnabled = result.optBoolean("enabled")
+                fcmPredictionsEnabled = result.optBoolean("predictionsEnabled")
+            } catch (_: Exception) {
+                fcmEnabled = false
+                fcmPredictionsEnabled = false
+            }
+        }
+    }
+
+    fun enableNativeFcm() {
+        if (FirebaseApp.getApps(context).isEmpty()) {
+            fcmMessage = "Λείπει το Firebase Android configuration για το package gr.seemsfunny.applications."
+            return
+        }
+        fcmBusy = true
+        FirebaseMessaging.getInstance().token
+            .addOnSuccessListener { token ->
+                scope.launch {
+                    try {
+                        val result = withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "register", token) }
+                        fcmEnabled = result.optBoolean("enabled", true)
+                        fcmPredictionsEnabled = result.optBoolean("predictionsEnabled", true)
+                        fcmMessage = "Οι ειδοποιήσεις Προβλέψεων ενεργοποιήθηκαν."
+                    } catch (e: Exception) {
+                        fcmMessage = e.message ?: "Αποτυχία εγγραφής ειδοποιήσεων."
+                    } finally { fcmBusy = false }
+                }
+            }
+            .addOnFailureListener { e ->
+                fcmBusy = false
+                fcmMessage = e.message ?: "Δεν λήφθηκε Firebase device token."
+            }
+    }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) enableNativeFcm() else fcmMessage = "Δεν δόθηκε άδεια ειδοποιήσεων Android."
+    }
+
+    fun requestNativeFcm() {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else enableNativeFcm()
+    }
+
+    fun testNativeFcm() {
+        if (fcmBusy) return
+        fcmBusy = true
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "predictionsTest") }
+                fcmMessage = "Στάλθηκε δοκιμαστική ειδοποίηση Προβλέψεων."
+            } catch (e: Exception) {
+                fcmMessage = e.message ?: "Η δοκιμή ειδοποίησης απέτυχε."
+            } finally { fcmBusy = false }
+        }
+    }
+
+    fun disableNativeFcm() {
+        if (fcmBusy) return
+        fcmBusy = true
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "predictionsEnabled", enabled = false) }
+                fcmPredictionsEnabled = false
+                fcmMessage = "Οι ειδοποιήσεις Προβλέψεων απενεργοποιήθηκαν."
+            } catch (e: Exception) {
+                fcmMessage = e.message ?: "Δεν απενεργοποιήθηκαν οι ειδοποιήσεις."
+            } finally { fcmBusy = false }
+        }
+    }
+
+    fun logoutAndDisablePush() {
+        scope.launch {
+            runCatching { withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "predictionsEnabled", enabled = false) } }
+            onLogout()
+        }
+    }
+
     fun refresh() {
         if (loading) return
         loading = true
