@@ -59,8 +59,6 @@ jobs:
           disable-animations: true
           script: |
             adb shell cmd overlay enable-exclusive com.android.internal.systemui.navbar.threebutton
-            adb shell am force-stop com.android.systemui || true
-            sleep 5
             gradle -p android :app:connectedDebugAndroidTest --no-daemon
       - name: Run Android 15 UI tests with gesture navigation
         uses: reactivecircus/android-emulator-runner@v2
@@ -74,8 +72,6 @@ jobs:
           disable-animations: true
           script: |
             adb shell cmd overlay enable-exclusive com.android.internal.systemui.navbar.gestural
-            adb shell am force-stop com.android.systemui || true
-            sleep 5
             gradle -p android :app:connectedDebugAndroidTest --no-daemon
       - name: Verify debug APK package and Health Connect permissions
         run: |
