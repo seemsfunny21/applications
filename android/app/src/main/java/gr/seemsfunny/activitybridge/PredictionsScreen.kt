@@ -1015,15 +1015,32 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                     }
 
                     "results" -> {
-                        val today = openDate
-                        val prior = events.filter { it.optString("open_date") != today && it.optString("date") == today && !it.optBoolean("settled") }
+                        val today = game.optString("now").take(10).ifBlank { LocalDate.now().toString() }
+                        val localTime = runCatching { Instant.parse(game.optString("now")).atZone(ZoneId.of("Europe/Athens")) }.getOrNull()
+                        val minuteOfDay = localTime?.let { it.hour * 60 + it.minute } ?: 0
+                        val prior = events.filter { it.optString("date") == today || (!it.optBoolean("settled") && it.optString("date") < today) }
                         Text("Πραγματικά αποτελέσματα", color = Color.White, fontWeight = FontWeight.Bold)
                         prior.forEach { event ->
-                            Text(eventName(event.optString("name")), color = Color(0xFFB5CDE6), fontSize = 10.sp)
-                            marketOptions(event).forEach { option ->
-                                TextButton(onClick = {
-                                    action("vote", JSONObject().put("event_id", event.optString("id")).put("side", option.optString("key")).put("admin_result", isAdmin), "Η ψήφος καταχωρίστηκε.")
-                                }) { Text(option.optString("label")) }
+                            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+                                Column(Modifier.fillMaxWidth().padding(9.dp)) {
+                                    Text(eventName(event.optString("name")), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                                    when {
+                                        event.optBoolean("settled") -> Text("Αποτέλεσμα: ${event.optString("result", "Ολοκληρώθηκε")}", color = Color(0xFF8FD9B6), fontSize = 10.sp)
+                                        isAdmin && (event.optString("date") < today || minuteOfDay >= 17 * 60) -> {
+                                            Text("Καταχώριση αποτελέσματος Admin", color = Color(0xFFFFD28A), fontSize = 10.sp)
+                                            marketOptions(event).forEach { option ->
+                                                TextButton(onClick = { action("vote", JSONObject().put("event_id", event.optString("id")).put("side", option.optString("key")).put("admin_result", true), "Το αποτέλεσμα καταχωρίστηκε.") }) { Text(option.optString("label")) }
+                                            }
+                                        }
+                                        event.optBoolean("can_vote") && minuteOfDay < 17 * 60 + 30 -> {
+                                            Text("Ψήφισε τι συνέβη", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                                            marketOptions(event).forEach { option ->
+                                                TextButton(onClick = { action("vote", JSONObject().put("event_id", event.optString("id")).put("side", option.optString("key")), "Η ψήφος καταχωρίστηκε.") }) { Text(option.optString("label")) }
+                                            }
+                                        }
+                                        else -> Text("Η ψηφοφορία δεν είναι διαθέσιμη.", color = Color(0xFF91AAC4), fontSize = 10.sp)
+                                    }
+                                }
                             }
                         }
                     }
