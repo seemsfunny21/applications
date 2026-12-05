@@ -288,6 +288,17 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
 
         when (tab) {
             "today" -> {
+                Box {
+                    TextButton(onClick = { sourceMenu = true }) {
+                        Text(if (sourceFilter == "all") "Πηγή: Όλες" else "Πηγή: ${sourceFilter}", color = Color(0xFF8FC8FF), fontSize = 11.sp)
+                    }
+                    DropdownMenu(expanded = sourceMenu, onDismissRequest = { sourceMenu = false }) {
+                        DropdownMenuItem(text = { Text("Όλες οι πηγές") }, onClick = { sourceFilter = "all"; sourceMenu = false })
+                        sourceOptions.forEach { source ->
+                            DropdownMenuItem(text = { Text(source) }, onClick = { sourceFilter = source; sourceMenu = false })
+                        }
+                    }
+                }
                 if (!healthAvailable) {
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF4A3A25))) {
                         Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -329,6 +340,28 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
             }
             "history" -> {
                 Text("Ιστορικό μετρήσεων", color = Color(0xFFE7F3FF), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton(onClick = {
+                        DatePickerDialog(context, { _, y, m, d -> fromDate = LocalDate.of(y, m + 1, d).toString() },
+                            from.year, from.monthValue - 1, from.dayOfMonth).show()
+                    }) { Text("Από ${fromDate}") }
+                    TextButton(onClick = {
+                        DatePickerDialog(context, { _, y, m, d -> toDate = LocalDate.of(y, m + 1, d).toString() },
+                            to.year, to.monthValue - 1, to.dayOfMonth).show()
+                    }) { Text("Έως ${toDate}") }
+                }
+                Box {
+                    TextButton(onClick = { sourceMenu = true }) {
+                        Text(if (sourceFilter == "all") "Πηγή: Όλες" else "Πηγή: ${sourceFilter}", color = Color(0xFF8FC8FF), fontSize = 11.sp)
+                    }
+                    DropdownMenu(expanded = sourceMenu, onDismissRequest = { sourceMenu = false }) {
+                        DropdownMenuItem(text = { Text("Όλες οι πηγές") }, onClick = { sourceFilter = "all"; sourceMenu = false })
+                        sourceOptions.forEach { source ->
+                            DropdownMenuItem(text = { Text(source) }, onClick = { sourceFilter = source; sourceMenu = false })
+                        }
+                    }
+                }
+                if (!rangeValid) Text("Η ημερομηνία έναρξης πρέπει να προηγείται της λήξης.", color = Color(0xFFFFA8B5), fontSize = 10.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf("all" to "Όλα", "steps" to "Βήματα", "heart_rate" to "Παλμοί", "sleep" to "Ύπνος", "cycling_distance" to "Ποδήλατο").forEach { (key, label) ->
                         TextButton(onClick = { filterType = key }) {
@@ -351,7 +384,48 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
                 }
             }
             "stats" -> {
-                Text("Βήματα τελευταίων 7 ημερών", color = Color(0xFFE7F3FF), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("Στατιστικά μετρήσεων", color = Color(0xFFE7F3FF), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton(onClick = {
+                        DatePickerDialog(context, { _, y, m, d -> fromDate = LocalDate.of(y, m + 1, d).toString() },
+                            from.year, from.monthValue - 1, from.dayOfMonth).show()
+                    }) { Text("Από ${fromDate}") }
+                    TextButton(onClick = {
+                        DatePickerDialog(context, { _, y, m, d -> toDate = LocalDate.of(y, m + 1, d).toString() },
+                            to.year, to.monthValue - 1, to.dayOfMonth).show()
+                    }) { Text("Έως ${toDate}") }
+                }
+                Box {
+                    TextButton(onClick = { sourceMenu = true }) {
+                        Text(if (sourceFilter == "all") "Πηγή: Όλες" else "Πηγή: ${sourceFilter}", color = Color(0xFF8FC8FF), fontSize = 11.sp)
+                    }
+                    DropdownMenu(expanded = sourceMenu, onDismissRequest = { sourceMenu = false }) {
+                        DropdownMenuItem(text = { Text("Όλες οι πηγές") }, onClick = { sourceFilter = "all"; sourceMenu = false })
+                        sourceOptions.forEach { source ->
+                            DropdownMenuItem(text = { Text(source) }, onClick = { sourceFilter = source; sourceMenu = false })
+                        }
+                    }
+                }
+                if (!rangeValid) Text("Η ημερομηνία έναρξης πρέπει να προηγείται της λήξης.", color = Color(0xFFFFA8B5), fontSize = 10.sp)
+                Text("Σύνοψη περιόδου", color = Color(0xFFE7F3FF), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                summaries.forEach { (type, summary) ->
+                    if (summary.count > 0) {
+                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+                            Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(activityTypeName(type), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                Text(
+                                    if (summary.overlap) "Δεν υπολογίζεται σύνολο λόγω επικαλυπτόμενων διαστημάτων"
+                                    else "${formatActivitySummary(type, summary.value)}",
+                                    color = if (summary.overlap) Color(0xFFFFD28A) else Color(0xFF8FC8FF),
+                                    fontSize = 12.sp
+                                )
+                                Text("${summary.count} εγγραφές · min ${summary.minimum?.let { formatActivitySummary(type, it) } ?: "—"} · max ${summary.maximum?.let { formatActivitySummary(type, it) } ?: "—"}",
+                                    color = Color(0xFF91AAC4), fontSize = 9.sp)
+                            }
+                        }
+                    }
+                }
+                Text("Βήματα τελευταίων 7 ημερών", color = Color(0xFFE7F3FF), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 stepRows.forEach { (date, value) ->
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -363,6 +437,55 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
                 }
                 Text("Σύνολο εγγραφών: ${records.size}", color = Color(0xFFB5CDE6), fontSize = 11.sp)
                 Text("Τελευταίος συγχρονισμός: ${lastSync.ifBlank { "—" }}", color = Color(0xFF91AAC4), fontSize = 10.sp)
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+                    Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Ποδηλατική διαδρομή", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Επίλεξε αυτόματη συνεδρία Biking ή συμπλήρωσε χειροκίνητα τις ώρες. Δεν διαβάζονται GPS διαδρομές.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                        cyclingRecords.take(10).forEach { ride ->
+                            TextButton(onClick = {
+                                selectedRideId = ride.id
+                                heartRateSource = ride.source
+                                rideStart = localDateTimeValue(ride.start)
+                                rideEnd = localDateTimeValue(ride.end)
+                                rideResult = null
+                            }) {
+                                Text("${if (selectedRideId == ride.id) "● " else ""}${ride.start.replace("T", " ").take(16)} · ${ride.value.formatOne()} km",
+                                    color = Color(0xFF8FC8FF), fontSize = 10.sp)
+                            }
+                        }
+                        Box {
+                            TextButton(onClick = { heartRateSourceMenu = true }) {
+                                Text("Πηγή παλμών: ${heartRateSource.ifBlank { heartRateSources.firstOrNull() ?: "—" }}", fontSize = 10.sp)
+                            }
+                            DropdownMenu(expanded = heartRateSourceMenu, onDismissRequest = { heartRateSourceMenu = false }) {
+                                heartRateSources.forEach { source ->
+                                    DropdownMenuItem(text = { Text(source) }, onClick = { heartRateSource = source; heartRateSourceMenu = false })
+                                }
+                            }
+                        }
+                        OutlinedTextField(value = rideStart, onValueChange = { rideStart = it }, label = { Text("Έναρξη (YYYY-MM-DDTHH:mm)") }, singleLine = true)
+                        OutlinedTextField(value = rideEnd, onValueChange = { rideEnd = it }, label = { Text("Λήξη (YYYY-MM-DDTHH:mm)") }, singleLine = true)
+                        Button(onClick = {
+                            try {
+                                val source = heartRateSource.ifBlank { heartRateSources.firstOrNull().orEmpty() }
+                                val start = java.time.LocalDateTime.parse(rideStart).atZone(ZoneId.systemDefault()).toInstant().toString()
+                                val end = java.time.LocalDateTime.parse(rideEnd).atZone(ZoneId.systemDefault()).toInstant().toString()
+                                rideResult = ActivityData.rideSummary(records, source, start, end)
+                                heartRateSource = source
+                                error = ""
+                            } catch (e: Exception) {
+                                error = "Επίλεξε έγκυρη διαδρομή ή ώρα έναρξης και λήξης."
+                            }
+                        }, enabled = heartRateSources.isNotEmpty()) { Text("Σύγκριση παλμών") }
+                        rideResult?.let { result ->
+                            Text(
+                                if (result.count == 0) "Δεν βρέθηκαν παλμοί στο διάστημα."
+                                else "Μέσος ${result.mean?.toInt()} bpm · Ελάχιστος ${result.minimum?.toInt()} · Μέγιστος ${result.maximum?.toInt()} · ${result.count} δείγματα",
+                                color = Color(0xFF8FC8FF), fontSize = 11.sp
+                            )
+                        }
+                    }
+                }
             }
             "settings" -> {
                 Text("Δεδομένα και σύνδεση", color = Color(0xFFE7F3FF), fontSize = 15.sp, fontWeight = FontWeight.Bold)
