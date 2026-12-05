@@ -980,6 +980,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                                 }
                                 "economy" -> {
                                     Text("Οικονομία παιχνιδιού", color = Color.White, fontWeight = FontWeight.Bold)
+                                    Button(onClick = { adminRequest("admin_economy") }, enabled = !adminBusy) { Text("Φόρτωση τρεχουσών ρυθμίσεων") }
                                     OutlinedTextField(value = adminWeekly, onValueChange = { adminWeekly = it.filter(Char::isDigit).take(4) }, label = { Text("Εβδομαδιαία πίστωση 500–5.000") }, singleLine = true)
                                     OutlinedTextField(value = adminPace, onValueChange = { adminPace = it.filter { ch -> ch.isDigit() || ch == '.' }.take(3) }, label = { Text("Δυσκολία 1–3") }, singleLine = true)
                                     Button(onClick = {
