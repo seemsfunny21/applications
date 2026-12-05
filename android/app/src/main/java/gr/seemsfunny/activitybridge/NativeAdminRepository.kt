@@ -90,12 +90,13 @@ object NativeAdminRepository {
             if (status !in 200..299) error("GitHub HTTP $status")
             val raw = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             val rows = JSONArray(raw)
+            val included = setOf("applications", "admin", "voltes", "activity", "douleia", "reminder", "Parking", "tvguide", "predictions", "Apothiki", "adeies", "staff", "games")
             return buildList {
                 for (i in 0 until rows.length()) {
                     val row = rows.optJSONObject(i) ?: continue
                     if (row.optBoolean("archived")) continue
                     val name = row.optString("name")
-                    if (name.isBlank()) continue
+                    if (name !in included) continue
                     add(NativeRepoVersion(name, row.optString("pushed_at"), row.optString("html_url")))
                 }
             }
