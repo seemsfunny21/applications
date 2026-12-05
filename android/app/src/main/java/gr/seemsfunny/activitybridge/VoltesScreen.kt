@@ -781,6 +781,30 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                         Button(onClick = { enableNotifications() }, enabled = memberSigned, modifier = Modifier.fillMaxWidth()) { Text("Ενεργοποίηση ειδοποιήσεων FCM") }
                         Button(onClick = {
                             scope.launch {
+                                try {
+                                    val result = withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "status") }
+                                    fcmMessage = "Ενεργές: ${result.optBoolean("enabled")} · Admin Keep Alive: ${result.optBoolean("adminKeepaliveAlerts")}"
+                                } catch (e: Exception) { error = e.message ?: "Δεν φορτώθηκε η κατάσταση FCM." }
+                            }
+                        }, enabled = memberSigned) { Text("Έλεγχος κατάστασης ειδοποιήσεων") }
+                        Button(onClick = {
+                            scope.launch {
+                                try {
+                                    val result = withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "test") }
+                                    fcmMessage = result.optString("message", "Το δοκιμαστικό push στάλθηκε.")
+                                } catch (e: Exception) { error = e.message ?: "Δεν στάλθηκε δοκιμαστική ειδοποίηση." }
+                            }
+                        }, enabled = memberSigned) { Text("Δοκιμή ειδοποίησης") }
+                        if (isAdmin) Button(onClick = {
+                            scope.launch {
+                                try {
+                                    val result = withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "adminAlerts", enabled = true) }
+                                    fcmMessage = result.optString("message", "Οι ειδοποιήσεις Admin ενεργοποιήθηκαν.")
+                                } catch (e: Exception) { error = e.message ?: "Δεν ενημερώθηκαν οι ειδοποιήσεις Admin." }
+                            }
+                        }) { Text("Ειδοποιήσεις Admin Keep Alive") }
+                        Button(onClick = {
+                            scope.launch {
                                 try { val result = withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "disable") }; fcmMessage = result.optString("message", "Οι ειδοποιήσεις απενεργοποιήθηκαν.") }
                                 catch (e: Exception) { error = e.message ?: "Δεν απενεργοποιήθηκαν." }
                             }
