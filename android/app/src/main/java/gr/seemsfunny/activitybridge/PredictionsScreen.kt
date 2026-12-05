@@ -563,7 +563,8 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
                         Column(Modifier.padding(9.dp)) {
                             Text(if (borrowing) "Οφείλεις στον ${loan.optString("lender_name")}" else "Δάνεισες στον ${loan.optString("borrower_name")}", color = Color.White)
-                            Text("Υπόλοιπο ${formatCoins(loan.optLong("outstanding"))} · ${loan.optString("status")}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                            Text(if (loan.optString("status") == "paid") "Εξοφλήθηκε · τόκος ${formatCoins(loan.optLong("interest_paid"))}" else "Υπόλοιπο ${formatCoins(loan.optLong("outstanding"))} · ${loan.optString("status")}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                            if (loan.optString("status") == "active") Text("Λήξη ${loan.optString("due_date")} · τόκος 10% αν δεν εξοφληθεί: ${formatCoins(ceil(loan.optLong("outstanding") / 10.0).toLong())} 🪙", color = Color(0xFF91AAC4), fontSize = 9.sp)
                             if (borrowing && loan.optString("status") == "active") {
                                 val maxRepay = minOf(loan.optLong("outstanding"), available).coerceAtLeast(0L)
                                 OutlinedTextField(value = repayAmount, onValueChange = { repayAmount = it.filter(Char::isDigit).take(7) }, label = { Text("Ποσό εξόφλησης έως ${formatCoins(maxRepay)}") }, singleLine = true)
