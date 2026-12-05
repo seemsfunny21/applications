@@ -160,15 +160,15 @@ This is the initial source-derived inventory. Each module still needs a function
 
 ## Current Android implementation — first-pass comparison
 
-The current Android launcher is still a WebView shell loading the Applications website. The web launcher then creates remote iframes for the individual sections. Native file selection, downloads, location permission handling, back navigation and a step-sync bridge exist, but those do not make the app screens native.
+The Android project now contains a separate Compose-native launcher (`NativeApplicationActivity`) and Compose-native screens/repositories for the 12 application modules. The launcher intent has been moved from `HomeActivity` (the legacy WebView shell) to `NativeApplicationActivity`. The legacy WebView remains in the source but is no longer the launcher. Native file selection/download/location bridges remain relevant only to that legacy shell and must not be used as evidence of feature parity.
 
-The Activity module has a more developed Android implementation:
+The Activity module has a developed native implementation:
+- Native Compose dashboard and settings screens.
 - Native Health Connect reader, permission handling, local app-private history and background worker.
 - Secure Voltes pairing/token storage and daily-step upload.
-- Native Activity settings screen.
-- The Activity dashboard itself is currently HTML/JavaScript packaged as Android assets inside a WebView, not a fully native screen.
+- JSON / Apple Health XML / encrypted backup import, JSON / CSV / encrypted backup export and history deletion.
 
-Therefore, the current code is a foundation to reuse, not a completed native port of the suite. No non-Activity business screen is yet verified as a full native Android implementation.
+Other Compose-native business screens and repositories are also present for Admin, Voltes, Dromologia, Reminder, Parking, Kairos, TV Guide, Predictions, Warehouse, Adeies and Staff. The retained Sudoku and Reversi screens have now been added to the native host. Presence of a screen does not prove complete feature parity: every module still requires function-by-function comparison and acceptance tests. The main native launcher change and the new game screens have not yet been compiled or run through Android instrumentation tests.
 
 ## Live backend and existing native source audit
 
