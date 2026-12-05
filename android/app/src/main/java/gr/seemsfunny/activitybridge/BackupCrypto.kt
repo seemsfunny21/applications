@@ -19,7 +19,7 @@ object BackupCrypto {
 
     fun open(envelope: String, password: String): String {
         require(password.length >= 12)
-        require(envelope.length <= 25 * 1024 * 1024)
+        require(envelope.length <= 50 * 1024 * 1024)
         val root = JSONObject(envelope)
         require(root.optString("format") == "activity-vault-v1")
         val salt = unhex(root.getString("salt"))
