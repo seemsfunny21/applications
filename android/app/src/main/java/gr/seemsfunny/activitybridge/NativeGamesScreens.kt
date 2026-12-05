@@ -100,7 +100,7 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
                             undo=undo+listOf(cells.toIntArray())
                             val next=cells.toMutableList()
                             next[selected]=n
-                            if(next[selected]!=SudokuSolved[(selected+puzzleNo*2)%81] && next[selected]!=0) errors++
+                            if(next[selected]!=SudokuSolved[selected] && next[selected]!=0) errors++
                             cells=next
                         }
                     }, contentPadding=PaddingValues(0.dp), modifier=Modifier.fillMaxHeight()) { Text(n.toString()) }
@@ -143,7 +143,7 @@ private fun reversiMove(board: List<Int>, at: Int, player: Int): List<Int> {
 
 @Composable
 fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
-    var board by remember { mutableStateOf(List(64){0}.toMutableList().also { it[27]=1;it[36]=1;it[28]=-1;it[35]=-1 }) }
+    var board by remember { mutableStateOf<List<Int>>(List(64){0}.toMutableList().also { it[27]=1;it[36]=1;it[28]=-1;it[35]=-1 }) }
     var player by rememberSaveable { mutableIntStateOf(1) }
     var mode by rememberSaveable { mutableStateOf("Υπολογιστής") }
     var difficulty by rememberSaveable { mutableStateOf("Κανονικό") }
