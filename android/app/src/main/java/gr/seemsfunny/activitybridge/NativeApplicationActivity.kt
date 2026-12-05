@@ -182,22 +182,21 @@ private fun NativeModuleHost(module: NativeModule, onBack: () -> Unit) {
         AdminScreen(context = context, onBack = onBack)
         return
     }
-    if (module == NativeModule.STAFF || module == NativeModule.ADEIES) {
+    if (module == NativeModule.STAFF || module == NativeModule.ADEIES || module == NativeModule.DOULEIA) {
         var authenticated by remember(module.route) {
             mutableStateOf(!NativeAuthRepository.sessionToken(context).isNullOrBlank())
         }
         if (!authenticated) {
             NativeLoginScreen(context, module.title, onBack) { authenticated = true }
         } else {
-            WorkDirectoryScreen(
-                context = context,
-                mode = module.route,
-                onBack = onBack,
-                onLogout = {
-                    NativeAuthRepository.logout(context)
-                    authenticated = false
-                }
-            )
+            val logout = {
+                NativeAuthRepository.logout(context)
+                authenticated = false
+            }
+            when (module) {
+                NativeModule.DOULEIA -> DromologiaScreen(context, onBack, logout)
+                else -> WorkDirectoryScreen(context, module.route, onBack, logout)
+            }
         }
         return
     }
