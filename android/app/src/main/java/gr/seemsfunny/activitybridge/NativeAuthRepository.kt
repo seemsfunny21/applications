@@ -39,7 +39,7 @@ object NativeAuthRepository {
         val token = response.optString("token")
         require(token.matches(Regex("^[a-f0-9]{64}$"))) { "Η σύνδεση δεν επέστρεψε έγκυρο token." }
         SecureTokenStore.put(context, SESSION_KEY, token)
-        return workAccess(context)
+        return post("$CENTRAL/predictions-account", JSONObject().put("action", "state"), token)
     }
 
     fun register(context: Context, staffId: String, pin: String): JSONObject {
@@ -50,7 +50,7 @@ object NativeAuthRepository {
         val token = response.optString("token")
         require(token.matches(Regex("^[a-f0-9]{64}$"))) { "Η εγγραφή δεν επέστρεψε έγκυρο token." }
         SecureTokenStore.put(context, SESSION_KEY, token)
-        return workAccess(context)
+        return post("$CENTRAL/predictions-account", JSONObject().put("action", "state"), token)
     }
 
     fun workAccess(context: Context): JSONObject {
