@@ -93,9 +93,7 @@ fun ParkingScreen(context: Context = LocalContext.current, onBack: () -> Unit) {
         mutableStateOf(context.getSharedPreferences("native-parking-v1", Context.MODE_PRIVATE).getBoolean("dark_map", true))
     }
     var historyExpanded by rememberSaveable { mutableStateOf(false) }
-    var streetConfigOpen by remember { mutableStateOf(false) }
-    var streetKey by remember { mutableStateOf(context.getSharedPreferences("native-parking-v1", Context.MODE_PRIVATE).getString("street_key", "").orEmpty()) }
-    var streetKeyDraft by remember { mutableStateOf(streetKey) }
+    var lastCenteredId by remember { mutableStateOf<Long?>(null) }
     var mapRef by remember { mutableStateOf<MapView?>(null) }
 
     fun reload() {
@@ -203,6 +201,7 @@ fun ParkingScreen(context: Context = LocalContext.current, onBack: () -> Unit) {
                                 val id = database.saveParkingPosition(best.latitude, best.longitude, best.accuracy, System.currentTimeMillis())
                                 reload()
                                 message = "✓ Αποθηκεύτηκε — μπορείς να κλειδώσεις."
+                                lookingUp = true
                                 resolveParkingAddress(database, id, best.latitude, best.longitude, best.accuracy) {
                                     reload()
                                     lookingUp = false
@@ -227,6 +226,17 @@ fun ParkingScreen(context: Context = LocalContext.current, onBack: () -> Unit) {
             }
         }
         if (message.isNotBlank()) Text(message, color = Color(0xFFB5CDE6), fontSize = 11.sp)
+        if (saved != null && saved.address.isBlank() && !lookingUp) {
+            TextButton(onClick = {
+                lookingUp = true
+                scope.launch {
+                    resolveParkingAddress(database, saved.id, saved.latitude, saved.longitude, saved.accuracy) {
+                        reload()
+                        lookingUp = false
+                    }
+                }
+            }) { Text("↻ Επανάληψη εύρεσης οδού") }
+        }
 
         AndroidView(
             modifier = Modifier.fillMaxWidth().height(330.dp),
@@ -244,6 +254,10 @@ fun ParkingScreen(context: Context = LocalContext.current, onBack: () -> Unit) {
             update = { map ->
                 map.overlays.clear()
                 saved?.let { position ->
+                    if (lastCenteredId != position.id) {
+                        map.controller.animateTo(GeoPoint(position.latitude, position.longitude))
+                        lastCenteredId = position.id
+                    }
                     val marker = Marker(map).apply {
                         this.position = GeoPoint(position.latitude, position.longitude)
                         title = "🚗 Σταθμευμένο αυτοκίνητο"
@@ -322,36 +336,9 @@ fun ParkingScreen(context: Context = LocalContext.current, onBack: () -> Unit) {
                 }
             }, enabled = saved != null) { Text("Άνοιγμα") }
         }
-        TextButton(onClick = { streetConfigOpen = true }) { Text("Ρύθμιση Street View") }
+        Text("Το Street View ανοίγει στους Χάρτες Google. Δεν απαιτείται API key.", color = Color(0xFF91AAC4), fontSize = 10.sp)
     }
 
-    if (streetConfigOpen) {
-        AlertDialog(
-            onDismissRequest = { streetConfigOpen = false },
-            title = { Text("Street View") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Η προβολή ανοίγει στην εφαρμογή Google Maps ή στον browser. Το Maps Embed API key δεν χρειάζεται στην native έκδοση.", fontSize = 12.sp)
-                    OutlinedTextField(value = streetKeyDraft, onValueChange = { streetKeyDraft = it }, label = { Text("Προαιρετικό Maps Embed API key") }, singleLine = true)
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    streetKey = streetKeyDraft.trim()
-                    context.getSharedPreferences("native-parking-v1", Context.MODE_PRIVATE).edit().putString("street_key", streetKey).apply()
-                    streetConfigOpen = false
-                }) { Text("Αποθήκευση") }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    streetKey = ""
-                    streetKeyDraft = ""
-                    context.getSharedPreferences("native-parking-v1", Context.MODE_PRIVATE).edit().remove("street_key").apply()
-                    streetConfigOpen = false
-                }) { Text("Αφαίρεση") }
-            }
-        )
-    }
 }
 
 private fun darkTileSource() = XYTileSource(
@@ -370,7 +357,7 @@ private fun accuracyPolygon(latitude: Double, longitude: Double, radiusMeters: D
         points += GeoPoint(latitude + Math.toDegrees(dLat), longitude + Math.toDegrees(dLon))
     }
     return Polygon().apply {
-        this.points = points
+        setPoints(points)
         fillPaint.color = android.graphics.Color.argb(35, 35, 143, 255)
         outlinePaint.color = android.graphics.Color.argb(110, 35, 143, 255)
         outlinePaint.strokeWidth = 2f
