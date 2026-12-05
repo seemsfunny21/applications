@@ -176,6 +176,10 @@ private fun NativeModuleCard(item: NativeModule, onClick: () -> Unit) {
 
 @Composable
 private fun NativeModuleHost(module: NativeModule, onBack: () -> Unit) {
+    if (module == NativeModule.ACTIVITY) {
+        ActivityScreen(context = LocalContext.current, onBack = onBack)
+        return
+    }
     if (module == NativeModule.KAIROS) {
         KairosScreen(context = LocalContext.current, onBack = onBack)
         return
