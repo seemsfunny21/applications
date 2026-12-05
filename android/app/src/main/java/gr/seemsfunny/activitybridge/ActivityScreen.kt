@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -57,7 +59,7 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
     val dailySteps = remember { mutableStateListOf<Pair<String, Long>>() }
     var client by remember { mutableStateOf<HealthConnectClient?>(null) }
     var healthAvailable by remember { mutableStateOf(false) }
-    var granted by remember { mutableStateOf<emptySet<String>() as Set<String> } 
+    var granted by remember { mutableStateOf(emptySet<String>()) } 
     var loading by remember { mutableStateOf(false) }
     var syncing by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
@@ -239,7 +241,7 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
     val maxSteps = stepRows.maxOfOrNull { it.second }?.coerceAtLeast(1L) ?: 1L
     val filteredRecords = records.filter { filterType == "all" || it.type == filterType }.take(100)
 
-    Column(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text("‹ Εφαρμογές") }
             Text("Δραστηριότητα", color = Color(0xFFF2F8FF), fontSize = 21.sp, fontWeight = FontWeight.Bold)
@@ -341,7 +343,7 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(if (cloudConnected) "✓ Συνδεδεμένο με Ποδηλασία" else "Δεν υπάρχει σύνδεση με Ποδηλασία", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         Text("Η σύνδεση γίνεται με κωδικό μίας χρήσης από την εφαρμογή Ποδηλασία.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
-                        TextButton(onClick = { cloudConnected = !ActivityCloud.getToken(context).isNullOrBlank().not() }) { Text("Έλεγχος σύνδεσης") }
+                        TextButton(onClick = { cloudConnected = !ActivityCloud.getToken(context).isNullOrBlank() }) { Text("Έλεγχος σύνδεσης") }
                     }
                 }
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
