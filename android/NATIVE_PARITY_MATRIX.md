@@ -8,7 +8,7 @@ Snapshot: 2026-12-05. This is an implementation inventory, not a completion clai
 |---|---|---|---|---|
 | Admin | `AdminScreen.kt` | `NativeBackend.kt` | `seemsfunny21/admin` | Native screen exists; backup, health, push preferences and repair flows require source-by-source acceptance checks |
 | Ποδηλασία | `VoltesScreen.kt` | `NativeVoltesRepository.kt` | `seemsfunny21/voltes` | Broad native workflows exist; verify full ride/member/bike/service/economy/trash/settings parity and FCM |
-| Δραστηριότητα | `ActivityScreen.kt` | `HealthSync.kt`, `ActivityCloud.kt` | `seemsfunny21/activity` | Native Health Connect and data management exist; compare dashboard/import semantics with source app and real watch providers |
+| Δραστηριότητα | `ActivityScreen.kt` | `HealthSync.kt`, `ActivityCloud.kt` | `seemsfunny21/activity` | Native Compose dashboard, Health Connect and data management exist; compare dashboard/import semantics with source app and real watch providers |
 | Δρομολόγια | `DromologiaScreen.kt` | `NativeDromologiaRepository.kt` | `seemsfunny21/douleia` + deployed Dromologia functions | Native daily/history/stats/driver flows exist; verify corrections, roles, push preferences and CSV contract |
 | Υπενθυμίσεις | `ReminderScreen.kt` | `ReminderScheduler.kt` | `seemsfunny21/reminder` | Native reminder UI/scheduling exists; verify repeat rules, import/export, categories and rescheduling edge cases |
 | Πάρκινγκ | `ParkingScreen.kt` | Android location + local storage | `seemsfunny21/Parking` | Native screen exists; verify history, geocoding, map themes, follow mode, navigation and offline behavior |
@@ -18,7 +18,7 @@ Snapshot: 2026-12-05. This is an implementation inventory, not a completion clai
 | Αποθήκη | `WarehouseScreen.kt` | `NativeWarehouseRepository.kt` | `seemsfunny21/Apothiki` + deployed work-directory API | Native task/route workflow exists; verify fixed-person rules, first-start immutability, schedule, backups and shared staff |
 | Άδειες | `WorkDirectoryScreen.kt` | `NativeWorkRepository.kt` | `seemsfunny21/adeies` + deployed work-directory API | Shared native directory exists; verify leave visibility, staff search, role/active edits and access restrictions |
 | Προσωπικό | `WorkDirectoryScreen.kt` | `NativeWorkRepository.kt` | `seemsfunny21/staff` + deployed work-directory API | Shared native directory exists; verify employee/profile edits, active state and shared records |
-| Sudoku | `NativeSudokuScreen` | Local native engine/state | `seemsfunny21/games/sudokufunny` | First native implementation added; parity, puzzle generation, notes, undo, timer, pause, persistence and stats still require review |
+| Sudoku | `NativeSudokuScreen` | Local native engine/state | `seemsfunny21/games/sudokufunny` | First native implementation added, including candidate notes, undo, timer and pause; parity, puzzle quality, persistence and stats still require review |
 | Reversi | `NativeReversiScreen` | Local native engine/state | `seemsfunny21/games/reversifunny` | First native implementation added; parity, CPU strength, hints, pass rules, undo, timer, persistence and stats still require review |
 
 ## Shared native infrastructure present
@@ -35,7 +35,7 @@ Snapshot: 2026-12-05. This is an implementation inventory, not a completion clai
 1. A route to a native screen is not proof of feature parity. Each source control, action, backend request, permission, error state and data relationship needs a mapped acceptance test.
 2. The two retained games previously fell through to a generic placeholder in the native host. Native screens and routes have now been added, but they have not been compiled or tested after these changes.
 3. The Activity dashboard still uses packaged HTML/JavaScript assets inside its Activity module. Its Health Connect service is native, but the dashboard is not fully Compose-native.
-4. The central Applications launcher remains a WebView in `HomeActivity`; the separate Compose launcher is `NativeApplicationActivity`. The app's launch/manifest path must be checked to ensure the delivered APK actually opens the intended all-native launcher.
+4. The manifest now launches the Compose-native `NativeApplicationActivity`; the legacy WebView `HomeActivity` is no longer the launcher. This manifest change has not yet been compiled or verified on an emulator.
 5. Native FCM coverage is not yet unified across Admin, Predictions, Dromologia, Reminder and Apothiki. Browser Service Worker push cannot be assumed to work inside the APK.
 6. Source-of-truth APIs deployed directly in Supabase must be checked against the live contracts; local GitHub files alone do not describe all production behavior.
 7. No APK build or emulator run has been executed after the latest native game commits. The last successful signed build predates those changes.
