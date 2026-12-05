@@ -90,6 +90,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     var casinoStake by rememberSaveable { mutableStateOf("10") }
     var casinoChoice by rememberSaveable { mutableStateOf("") }
     var casinoPendingId by remember { mutableStateOf<String?>(null) }
+    var casinoPendingKey by remember { mutableStateOf("") }
     var chatPeer by rememberSaveable { mutableStateOf("") }
     var chatPrivate by rememberSaveable { mutableStateOf(false) }
     var chatMessages by remember { mutableStateOf(JSONArray()) }
@@ -157,18 +158,27 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
 
     fun casinoAction(operation: String, fields: JSONObject = JSONObject()) {
         if (busy) return
-        val id = casinoPendingId ?: UUID.randomUUID().toString().also { casinoPendingId = it }
+        val requestKey = operation + ":" + fields.toString()
+        if (casinoPendingId != null && casinoPendingKey != requestKey) {
+            error = "Υπάρχει εκκρεμής ενέργεια Καζίνο. Επανάλαβε την ίδια ενέργεια ή ανανέωσε την κατάσταση."
+            return
+        }
+        val id = casinoPendingId ?: UUID.randomUUID().toString().also {
+            casinoPendingId = it
+            casinoPendingKey = requestKey
+        }
         busy = true
         error = ""
         scope.launch {
             try {
                 val result = withContext(Dispatchers.IO) { PredictionsRepository.casino(context, operation, fields, id) }
                 casinoPendingId = null
+                casinoPendingKey = ""
                 state = if (result.has("casino") && result.has("player")) result
                     else withContext(Dispatchers.IO) { PredictionsRepository.state(context) }
                 message = "Η ενέργεια στο Καζίνο ολοκληρώθηκε."
             } catch (e: Exception) {
-                if (e.message.orEmpty().contains("400") || e.message.orEmpty().contains("403")) casinoPendingId = null
+                if (e.message.orEmpty().contains("400") || e.message.orEmpty().contains("403")) { casinoPendingId = null; casinoPendingKey = "" }
                 error = e.message ?: "Η ενέργεια στο Καζίνο απέτυχε."
             } finally { busy = false }
         }
