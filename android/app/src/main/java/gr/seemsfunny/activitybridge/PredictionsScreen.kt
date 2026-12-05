@@ -109,6 +109,12 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     var adminStatsSeason by rememberSaveable { mutableStateOf("all") }
     var adminAnnouncement by remember { mutableStateOf("") }
     var adminNewPin by remember { mutableStateOf("") }
+    var adminRename by remember { mutableStateOf("") }
+    var adminAmount by remember { mutableStateOf("100") }
+    var adminWeekly by remember { mutableStateOf("2000") }
+    var adminPace by remember { mutableStateOf("2") }
+    var adminExpected by remember { mutableStateOf("") }
+    var adminGameExpected by remember { mutableStateOf(0) }
     var departureWorker by rememberSaveable { mutableStateOf("") }
     var departureBucket by rememberSaveable { mutableStateOf(1) }
     var departureStake by rememberSaveable { mutableStateOf("50") }
@@ -183,6 +189,23 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                 if (e.message.orEmpty().contains("400") || e.message.orEmpty().contains("403")) { casinoPendingId = null; casinoPendingKey = "" }
                 error = e.message ?: "Η ενέργεια στο Καζίνο απέτυχε."
             } finally { busy = false }
+        }
+    }
+
+    fun adminRequest(name: String, fields: JSONObject = JSONObject()) {
+        if (adminBusy) return
+        adminBusy = true
+        error = ""
+        scope.launch {
+            try {
+                adminResult = withContext(Dispatchers.IO) { PredictionsRepository.action(context, name, fields) }
+                if (adminResult?.has("player") == true && adminResult?.has("game") == true) {
+                    state = adminResult!!
+                    adminResult = null
+                }
+                message = "Η ενέργεια Admin ολοκληρώθηκε."
+            } catch (e: Exception) { error = e.message ?: "Η ενέργεια Admin απέτυχε." }
+            finally { adminBusy = false }
         }
     }
 
