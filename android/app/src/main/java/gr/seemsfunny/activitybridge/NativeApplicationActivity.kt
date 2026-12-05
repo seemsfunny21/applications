@@ -180,6 +180,10 @@ private fun NativeModuleHost(module: NativeModule, onBack: () -> Unit) {
         KairosScreen(context = LocalContext.current, onBack = onBack)
         return
     }
+    if (module == NativeModule.REMINDER) {
+        ReminderScreen(context = LocalContext.current, onBack = onBack)
+        return
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
