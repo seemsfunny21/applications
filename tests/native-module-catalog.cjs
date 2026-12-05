@@ -16,6 +16,9 @@ const adminRepository = read("android/app/src/main/java/gr/seemsfunny/activitybr
 const voltes = read("android/app/src/main/java/gr/seemsfunny/activitybridge/VoltesScreen.kt");
 const warehouse = read("android/app/src/main/java/gr/seemsfunny/activitybridge/WarehouseScreen.kt");
 const dromologia = read("android/app/src/main/java/gr/seemsfunny/activitybridge/DromologiaScreen.kt");
+const predictions = read("android/app/src/main/java/gr/seemsfunny/activitybridge/PredictionsScreen.kt");
+const predictionsRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/PredictionsRepository.kt");
+const voltesRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeVoltesRepository.kt");
 const updater = read("android/app/src/main/java/gr/seemsfunny/activitybridge/AppUpdater.kt");
 const gradle = read("android/app/build.gradle.kts");
 
@@ -77,4 +80,7 @@ assert.ok(voltes.includes('"routes" ->') && voltes.includes('"trash" ->') && vol
 assert.ok(voltes.includes('rideAction("addHistoricalRide"') && voltes.includes('if (routeEditId.isBlank()) "saveRoute" else "editRoute"') && voltes.includes('rideAction("deleteRoute"'), "Native Voltes route and historical ride actions are missing");
 assert.ok(warehouse.includes("Εξαγωγή CSV περιόδου") && warehouse.includes("taskStartedAt") && warehouse.includes("csvField"), "Native Warehouse CSV start-time export is missing");
 assert.ok(dromologia.includes("Ημερομηνία;Δρομολόγιο;Οδηγός;Αναχώρηση;Άφιξη") && dromologia.includes("\\uFEFF"), "Native Dromologia CSV compatibility is missing");
+assert.ok(predictions.includes("predictionsPushKinds") && predictions.includes("requestNativeFcm()") && predictions.includes("savePushPreferences()"), "Native Predictions push preferences are missing");
+assert.ok(predictions.includes('NativeVoltesRepository.fcm(context, "predictionsTest")') && predictionsRepository.includes('PUSH_URL'), "Native Predictions FCM test or preferences endpoint is missing");
+assert.ok(voltesRepository.includes('body.put("predictionsSession", it)'), "Native FCM registration is not linked to the active Predictions account");
 console.log("Native module catalog, launcher manifest and screen routing checks passed.");
