@@ -194,7 +194,7 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
         if (uri != null) scope.launch {
             try {
                 val raw = withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                    context.contentResolver.openInputStream(uri)?.use { input -> String(readActivityBytes(input, 45 * 1024 * 1024), Charsets.UTF_8) }
                         ?: error("Δεν ήταν δυνατή η ανάγνωση του αρχείου.")
                 }
                 if (raw.trimStart().startsWith("{")) {
@@ -247,6 +247,8 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
         }
         cloudConnected = !ActivityCloud.getToken(context).isNullOrBlank()
     }
+
+    LaunchedEffect(filterType, sourceFilter, fromDate, toDate) { historyPage = 0 }
 
     val today = LocalDate.now()
     val selectedLocalDay = runCatching { LocalDate.parse(selectedDay) }.getOrDefault(today)
@@ -395,7 +397,7 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
                 if (filteredRecords.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { historyPage = (historyPage - 1).coerceAtLeast(0) }, enabled = historyPage > 0) { Text("‹ Προηγούμενα") }
-                        Text("§{historyPage + 1}/§{historyPages}", color = Color(0xFF91AAC4), fontSize = 10.sp)
+                        Text("${historyPage + 1}/${historyPages}", color = Color(0xFF91AAC4), fontSize = 10.sp)
                         TextButton(onClick = { historyPage = (historyPage + 1).coerceAtMost(historyPages - 1) }, enabled = historyPage < historyPages - 1) { Text("Επόμενα ›") }
                     }
                 }
@@ -632,6 +634,20 @@ private fun activityTypeName(type: String) = when (type) {
     "active_calories" -> "Ενεργές θερμίδες"
     "cycling_distance" -> "Απόσταση ποδηλασίας"
     else -> type
+}
+
+private fun readActivityBytes(input: java.io.InputStream, limit: Int): ByteArray {
+    val output = java.io.ByteArrayOutputStream()
+    val buffer = ByteArray(16 * 1024)
+    var total = 0
+    while (true) {
+        val count = input.read(buffer)
+        if (count < 0) break
+        total += count
+        require(total <= limit) { "Το αρχείο υπερβαίνει το επιτρεπόμενο μέγεθος." }
+        output.write(buffer, 0, count)
+    }
+    return output.toByteArray()
 }
 
 private fun formatActivitySummary(type: String, value: Double?): String {
