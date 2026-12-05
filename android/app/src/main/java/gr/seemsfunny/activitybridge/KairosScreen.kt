@@ -99,7 +99,7 @@ fun KairosScreen(context: Context, onBack: () -> Unit) {
                 val cached = KairosRepository.cachedForecast(context, place)
                 if (cached != null) {
                     forecast = cached.first
-                    stale = true
+                    stale = cached.second
                 }
                 error = e.message ?: "Δεν ήταν δυνατή η ενημέρωση του καιρού."
             } finally {
