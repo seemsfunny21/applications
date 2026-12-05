@@ -1,45 +1,45 @@
 # Native parity matrix — Applications Android
 
-Snapshot: 2026-12-05. This is an implementation inventory, not a completion claim.
+Snapshot: 2026-12-05. This is a working implementation and gap inventory, not a completion claim.
 
 ## Included destinations
 
-| Destination | Native entry point | Data / service layer | Source project | Parity state |
-|---|---|---|---|---|
-| Admin | `AdminScreen.kt` | `NativeBackend.kt` | `seemsfunny21/admin` | Native screen exists; backup, health, push preferences and repair flows require source-by-source acceptance checks |
-| Ποδηλασία | `VoltesScreen.kt` | `NativeVoltesRepository.kt` | `seemsfunny21/voltes` | Broad native workflows exist; verify full ride/member/bike/service/economy/trash/settings parity and FCM |
-| Δραστηριότητα | `ActivityScreen.kt` | `HealthSync.kt`, `ActivityCloud.kt` | `seemsfunny21/activity` | Native Compose dashboard, Health Connect and data management exist; compare dashboard/import semantics with source app and real watch providers |
-| Δρομολόγια | `DromologiaScreen.kt` | `NativeDromologiaRepository.kt` | `seemsfunny21/douleia` + deployed Dromologia functions | Native daily/history/stats/driver flows exist; verify corrections, roles, push preferences and CSV contract |
-| Υπενθυμίσεις | `ReminderScreen.kt` | `ReminderScheduler.kt` | `seemsfunny21/reminder` | Native reminder UI/scheduling exists; verify repeat rules, import/export, categories and rescheduling edge cases |
-| Πάρκινγκ | `ParkingScreen.kt` | Android location + local storage | `seemsfunny21/Parking` | Native screen exists; verify history, geocoding, map themes, follow mode, navigation and offline behavior |
-| Καιρός | `KairosScreen.kt` | `KairosRepository.kt` | `applications/kairos` | Native screen/repository exist; verify search, cache, hourly/7-day fields and cycling recommendations |
-| Πρόγραμμα TV | `TVGuideScreen.kt` | `TVGuideRepository.kt` | `seemsfunny21/tvguide` | Native EPG/movie screen exists; verify refresh, source fallback, current/next progress and metadata links |
-| Προβλέψεις | `PredictionsScreen.kt` | `PredictionsRepository.kt` | `seemsfunny21/predictions` + deployed account API | Large native workflow exists; reconcile every production action, account/admin permissions, chat, casino, bank, shop, season and push |
-| Αποθήκη | `WarehouseScreen.kt` | `NativeWarehouseRepository.kt` | `seemsfunny21/Apothiki` + deployed work-directory API | Native task/route workflow exists; verify fixed-person rules, first-start immutability, schedule, backups and shared staff |
-| Άδειες | `WorkDirectoryScreen.kt` | `NativeWorkRepository.kt` | `seemsfunny21/adeies` + deployed work-directory API | Shared native directory exists; verify leave visibility, staff search, role/active edits and access restrictions |
-| Προσωπικό | `WorkDirectoryScreen.kt` | `NativeWorkRepository.kt` | `seemsfunny21/staff` + deployed work-directory API | Shared native directory exists; verify employee/profile edits, active state and shared records |
-| Sudoku | `NativeSudokuScreen` | Local native engine/state | `seemsfunny21/games/sudokufunny` | First native implementation added, including candidate notes, undo, timer and pause; parity, puzzle quality, persistence and stats still require review |
-| Reversi | `NativeReversiScreen` | Local native engine/state | `seemsfunny21/games/reversifunny` | First native implementation added; parity, CPU strength, hints, pass rules, undo, timer, persistence and stats still require review |
+| Destination | Native entry point | Native implementation present | Remaining parity work |
+|---|---|---|---|
+| Admin | `AdminScreen.kt` | Native system-maintenance status/check/repair, backup receipt confirmation checklist, published-app HTTP health checks and GitHub repository version list | Native FCM preferences for Admin backup/maintenance notifications; verify every web Admin action and permission |
+| Ποδηλασία | `VoltesScreen.kt` | Rides, member accounts, planned/completed/history rides, route templates, route editing, historical entry, group/rider stats, trash recovery, bike/service/maintenance, activity rewards, shop/chat, FCM and Activity pairing | Compare every game-economy/admin action, every account edge case and notification preference with production; add FCM routing for non-Voltes modules |
+| Δραστηριότητα | `ActivityScreen.kt` | Native Compose dashboard, Health Connect permissions and reading, daily steps, local history, charts/statistics, Activity pairing, imports/exports and background sync | Verify all source filters/metrics and real watch-provider output on device; no direct universal Bluetooth watch protocol |
+| Δρομολόγια | `DromologiaScreen.kt` | Daily route operations, start/arrival, driver changes, correction reasons, history filters, route/driver statistics and CSV export | Native equivalent for departure/arrival/delay push preferences and delivery; verify all role and correction edge cases |
+| Υπενθυμίσεις | `ReminderScreen.kt` | Local SQLite persistence, repeat rules, categories, local notifications, test, import/export and scheduling | Compare all repeat/reschedule/boot/reboot and notification-permission cases; remote push preferences are not yet unified |
+| Πάρκινγκ | `ParkingScreen.kt` | Native GPS capture, local five-position history, reverse geocoding, OSM/CARTO map, navigation and Google Street View handoff | Verify offline map, follow mode, geocoding failure and permission-denial behavior against the source |
+| Καιρός | `KairosScreen.kt` | Native weather repository and screen | Verify every source field, search/cache fallback and cycling recommendation behavior |
+| Πρόγραμμα TV | `TVGuideScreen.kt` | Native EPG current/next progress, channel rows, daily selection, TMDB recommendations, ratings and trailer links | Verify EPG fallback/refresh and all channel/date edge cases against the source |
+| Προβλέψεις | `PredictionsScreen.kt` | Native login/session, predictions, account/admin workflows, game, bank, casino, shop, chat and shared work identity | Complete action-by-action parity checklist; native FCM delivery and all push-category preferences |
+| Αποθήκη | `WarehouseScreen.kt` | Native picking, fixed-person rules, start times, day history, staff/leave sync, weekly schedules, statistics, backup/restore and CSV export of first-start times | Native FCM equivalent for schedule/admin pushes; verify every export/backup/initial-transfer conflict case |
+| Άδειες | `WorkDirectoryScreen.kt` | Shared native staff directory, roles, active state, leave creation/history/deletion and shared authentication | Verify all permissions, validation, access restrictions and source-specific role rules |
+| Προσωπικό | `WorkDirectoryScreen.kt` | Shared native staff directory, search, roles, active state and leave visibility | Verify all permissions, validation, access restrictions and shared-record consistency |
+| Sudoku | `NativeSudokuScreen` | Native unique-solution puzzle generator, difficulty, notes, erase, undo, timer, pause, error highlighting, persistent current puzzle and win/loss/best-time statistics | Add source help/fullscreen parity; verify puzzle quality, persistence and stats with automated game tests |
+| Reversi | `NativeReversiScreen` | Native legal-move engine, pass rules, positional minimax CPU, difficulty, hints, undo, timer, persistent board/history and CPU/local statistics | Add source help/fullscreen parity; verify AI strength and all endgame/undo/statistics cases |
 
 ## Shared native infrastructure present
 
-- Compose launcher and module navigation in `NativeApplicationActivity.kt`.
+- Compose launcher and module navigation in `NativeApplicationActivity.kt`; manifest launches this Activity as `singleTop`.
+- Notification deep links can route to a named native module; Voltes FCM and local Reminder notifications use this path.
 - Shared login/session flow for Predictions, Dromologia, Warehouse, Adeies and Staff.
 - Secure session/token storage and typed repositories for the central services.
 - Health Connect, Activity pairing and scheduled synchronization.
 - Native location/map handling, local reminder scheduling, TV guide and weather repositories.
-- Firebase Messaging integration has been added for Voltes. A shared, permission-aware FCM registration/preferences/delivery path for every module has not yet been verified.
+- Voltes FCM registration, test and Admin Keep Alive preference. The service can route module-tagged FCM payloads, but other modules are not yet registered/delivered through FCM.
 
 ## Known blockers to a 100% declaration
 
-1. A route to a native screen is not proof of feature parity. Each source control, action, backend request, permission, error state and data relationship needs a mapped acceptance test.
-2. The two retained games previously fell through to a generic placeholder in the native host. Native screens and routes have now been added, but they have not been compiled or tested after these changes.
-3. The Activity dashboard still uses packaged HTML/JavaScript assets inside its Activity module. Its Health Connect service is native, but the dashboard is not fully Compose-native.
-4. The manifest now launches the Compose-native `NativeApplicationActivity`; the legacy WebView `HomeActivity` is no longer the launcher. This manifest change has not yet been compiled or verified on an emulator.
-5. Native FCM coverage is not yet unified across Admin, Predictions, Dromologia, Reminder and Apothiki. Browser Service Worker push cannot be assumed to work inside the APK.
-6. Source-of-truth APIs deployed directly in Supabase must be checked against the live contracts; local GitHub files alone do not describe all production behavior.
-7. No APK build or emulator run has been executed after the latest native game commits. The last successful signed build predates those changes.
+1. A route to a native screen is not proof of feature parity. Every source control, action, backend request, permission, error state and data relationship needs a mapped acceptance test.
+2. Native FCM registration/delivery currently covers Voltes and its Admin Keep Alive alert. Predictions, Admin backup, Dromologia, Reminder and Apothiki push still rely on separate web-push flows or have local-only behavior; browser Service Worker subscriptions do not work as a substitute inside the APK.
+3. The Predictions, Dromologia and Warehouse source applications still need a complete production action-to-native acceptance matrix, including all admin and failure paths.
+4. Supabase Edge Functions and live schemas are part of the source of truth. GitHub files alone do not prove deployed function parity.
+5. The latest native code has passed the Node-based routing/preflight workflow, but it has not yet been compiled into an APK or run through Android instrumentation tests after the latest edits.
+6. Real watch-provider output, Health Connect permissions, notification delivery, GPS and battery/background behavior require a physical Android device test.
 
 ## Completion rule
 
-Do not report 100% until every row has a completed source-to-native feature checklist, all included routes open real native screens (not generic placeholders or remote iframe apps), tests cover the acceptance criteria, and the final signed APK plus Android 15 emulator checks pass. Real watch-provider sync and user-recorded device acceptance remain physical-device checks.
+Do not report 100% until every row has a completed source-to-native feature checklist, all included routes open real native screens, tests cover the acceptance criteria, required push delivery is native, and the final signed APK plus Android 15 emulator checks pass. The final physical-device and real-watch acceptance remains after APK delivery.
