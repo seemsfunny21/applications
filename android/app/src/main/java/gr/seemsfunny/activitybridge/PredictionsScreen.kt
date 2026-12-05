@@ -279,6 +279,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     }
 
     LaunchedEffect(Unit) { refresh() }
+    LaunchedEffect(casino.optString("round_kind"), casino.optString("day")) { }
     LaunchedEffect(tab, moreTab, chatPrivate, chatPeer) {
         if (tab == "more" && moreTab == "chat") {
             while (true) {
@@ -586,22 +587,22 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                 }
                 val round = casino.optJSONObject("round") ?: JSONObject()
                 if (casinoMode == "blackjack") {
-                    if (round.optString("status") == "open") {
+                    if (round.optString("status") == "open" && round.optString("kind") == "blackjack") {
                         Text("Blackjack · ${round.optString("day")}", color = Color.White, fontWeight = FontWeight.Bold)
                         jsonObjects(round.optJSONArray("hands")).forEachIndexed { index, hand ->
                             Text("Χέρι ${index + 1} · ${hand.optInt("bet")} μάρκες · ${hand.optString("status")}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
                             Text("Φύλλα: ${jsonInts(hand.optJSONArray("cards")).joinToString(" · ") { cardName(it) }}", color = Color.White, fontSize = 12.sp)
                         }
-                        Text("Dealer: ${jsonInts(round.optJSONArray("dealer_cards")).joinToString(" · ") { cardName(it) }}", color = Color(0xFFB5CDE6))
+                        Text("Dealer: ${jsonInts(round.optJSONArray("dealer")).joinToString(" · ") { cardName(it) }}", color = Color(0xFFB5CDE6))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Button(onClick = { casinoAction("hit", JSONObject().put("round_id", round.optString("id")).put("version", round.optInt("version"))) }, enabled = !busy) { Text("Φύλλο") }
                             Button(onClick = { casinoAction("stand", JSONObject().put("round_id", round.optString("id")).put("version", round.optInt("version"))) }, enabled = !busy) { Text("Μένω") }
-                            Button(onClick = { casinoAction("double", JSONObject().put("round_id", round.optString("id")).put("version", round.optInt("version"))) }, enabled = !busy) { Text("Double") }
-                            Button(onClick = { casinoAction("split", JSONObject().put("round_id", round.optString("id")).put("version", round.optInt("version"))) }, enabled = !busy) { Text("Split") }
+                            Button(onClick = { casinoAction("double", JSONObject().put("round_id", round.optString("id")).put("version", round.optInt("version"))) }, enabled = !busy && jsonObjects(round.optJSONArray("hands")).getOrNull(round.optInt("active_hand"))?.optJSONArray("cards")?.length() == 2 && round.optString("day") == casino.optString("day")) { Text("Double") }
+                            Button(onClick = { casinoAction("split", JSONObject().put("round_id", round.optString("id")).put("version", round.optInt("version"))) }, enabled = !busy && jsonObjects(round.optJSONArray("hands")).getOrNull(round.optInt("active_hand"))?.optJSONArray("cards")?.length() == 2 && jsonObjects(round.optJSONArray("hands")).size == 1 && round.optString("day") == casino.optString("day")) { Text("Split") }
                         }
                     } else {
                         OutlinedTextField(value = casinoStake, onValueChange = { casinoStake = it.filter(Char::isDigit).take(3) }, label = { Text("Ποντάρισμα 10–100") }, singleLine = true)
-                        Button(onClick = { casinoAction("start", JSONObject().put("stake", casinoStake.toIntOrNull() ?: 0)) }, enabled = !busy && casinoStake.toIntOrNull() in 10..100 && casino.optBoolean("enabled")) { Text("Νέα παρτίδα Blackjack") }
+                        Button(onClick = { casinoAction("start", JSONObject().put("stake", casinoStake.toIntOrNull() ?: 0)) }, enabled = !busy && casinoStake.toIntOrNull() in 10..100 && (casinoStake.toIntOrNull() ?: 0) <= minOf(100, (500 - casino.optInt("wagered")).coerceAtLeast(0), casino.optInt("available")) && casino.optBoolean("enabled") && casino.optInt("blackjack_count") < 10) { Text("Νέα παρτίδα Blackjack") }
                     }
                 } else {
                     OutlinedTextField(value = casinoStake, onValueChange = { casinoStake = it.filter(Char::isDigit).take(3) }, label = { Text("Ποντάρισμα 10–100") }, singleLine = true)
@@ -621,11 +622,11 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                         else -> casinoMode
                     }
                     Button(onClick = { casinoAction(operation, JSONObject().put("stake", casinoStake.toIntOrNull() ?: 0)) },
-                        enabled = !busy && casinoStake.toIntOrNull() in 10..100 && (casinoMode !in setOf("roulette", "dice", "coin", "hilo") || casinoChoice.isNotBlank()) && casino.optBoolean("enabled")) {
+                        enabled = !busy && casinoStake.toIntOrNull() in 10..100 && (casinoStake.toIntOrNull() ?: 0) <= minOf(100, (500 - casino.optInt("wagered")).coerceAtLeast(0), casino.optInt("available")) && (casinoMode !in setOf("roulette", "dice", "coin", "hilo") || casinoChoice.isNotBlank()) && casino.optBoolean("enabled") && (if (casinoMode == "slots") casino.optInt("slot_count") < 20 else casino.optInt("extra_count") < 20)) {
                         Text(when (casinoMode) { "slots" -> "SPIN"; "scratch" -> "Νέο ξυστό"; "wheel" -> "Περιστροφή"; else -> "Παίξε" })
                     }
                 }
-                if (round.optString("status") == "settled") Text("Τελευταίο αποτέλεσμα · Ποντάρισμα ${formatCoins(round.optLong("stake"))} · Επιστροφή ${formatCoins(round.optLong("paid"))} 🪙", color = Color(0xFF8FC8FF), fontSize = 11.sp)
+                if (round.optString("status") == "settled" && round.optString("kind") == casinoMode) Text("Τελευταίο αποτέλεσμα · Ποντάρισμα ${formatCoins(round.optLong("stake"))} · Επιστροφή ${formatCoins(round.optLong("paid"))} 🪙", color = Color(0xFF8FC8FF), fontSize = 11.sp)
                 Button(onClick = { casinoMode = "blackjack"; refresh() }, modifier = Modifier.fillMaxWidth()) { Text("Ανανέωση κατάστασης") }
             }
             "profile" -> {
