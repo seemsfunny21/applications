@@ -249,6 +249,17 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
             Text("Χρόνος: ${seconds/60}:${(seconds%60).toString().padStart(2,'0')}", color=GameText)
             Text("Λάθη: $errors", color=GameText)
         }
+        Card(colors = CardDefaults.cardColors(containerColor = GameCard)) {
+            Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Λυμένα: " + wins + " · Εγκαταλείψεις: " + losses, color = GameText, fontSize = 10.sp)
+                Text("Ρεκόρ: " + if (bestSeconds > 0) ((bestSeconds/60).toString() + ":" + (bestSeconds%60).toString().padStart(2,'0')) else "—", color = GameBlue, fontSize = 10.sp)
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = showErrors, onCheckedChange = { showErrors = it })
+            Text("Επισήμανση λανθασμένων αριθμών", color = GameText, fontSize = 10.sp)
+        }
+
         Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
             listOf("Εύκολο","Κανονικό","Μέτριο","Δύσκολο","Ειδικός").forEach { level ->
                 FilterChip(selected=difficulty==level,onClick={startNew(level)},label={Text(level)})
@@ -266,7 +277,7 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
                         Box(Modifier.weight(1f).fillMaxHeight().padding(0.5.dp)
                             .background(if(selectedCell) Color(0xFF3977AD) else if(clues[i]) Color(0xFFDAE8F4) else Color.White)
                             .clickable { selected=i }, contentAlignment=Alignment.Center) {
-                            Text(if(value==0) (notes[i]?.sorted()?.joinToString("") ?: "") else value.toString(), color=if(clues[i]) Color(0xFF132B42) else Color(0xFF1767A7), fontSize=if(value==0) 9.sp else 17.sp, fontWeight=if(clues[i]) FontWeight.Bold else FontWeight.Medium)
+                            Text(if(value==0) (notes[i]?.sorted()?.joinToString("") ?: "") else value.toString(), color=if(clues[i]) Color(0xFF132B42) else if(showErrors && value>0 && value!=puzzle.solution[i]) Color(0xFFE05B68) else Color(0xFF1767A7), fontSize=if(value==0) 9.sp else 17.sp, fontWeight=if(clues[i]) FontWeight.Bold else FontWeight.Medium)
                         }
                     }
                 }
@@ -281,12 +292,14 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
                     Button(onClick={
                         if(selected>=0 && !clues[selected] && !finished) {
                             if (notesMode) {
+                                started = true
                                 val updated=notes.toMutableMap()
                                 val values=updated[selected].orEmpty().toMutableSet()
                                 if (!values.add(n)) values.remove(n)
                                 if (values.isEmpty()) updated.remove(selected) else updated[selected]=values
                                 notes=updated
                             } else {
+                                started = true
                                 undo=undo+listOf(cells.toIntArray())
                                 val next=cells.toMutableList()
                                 next[selected]=n
