@@ -13,6 +13,7 @@ object NativeAuthRepository {
     private const val ADMIN_KEY = "system_admin_token"
 
     fun sessionToken(context: Context) = SecureTokenStore.get(context, SESSION_KEY)
+    fun updateSessionToken(context: Context, token: String) = SecureTokenStore.put(context, SESSION_KEY, token)
     fun adminToken(context: Context) = SecureTokenStore.get(context, ADMIN_KEY)
 
     fun loginProfiles(): List<String> {
