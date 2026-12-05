@@ -26,19 +26,33 @@ class VoltesFcmService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
         val data = message.data
-        val title = data["title"] ?: message.notification?.title ?: "Ποδηλασία"
+        val module = data["module"]?.lowercase()?.takeIf {
+            it in setOf("voltes", "activity", "douleia", "apothiki", "adeies", "staff", "predictions", "reminder", "admin")
+        } ?: "voltes"
+        val moduleTitle = when (module) {
+            "activity" -> "Δραστηριότητα"
+            "douleia" -> "Δρομολόγια"
+            "apothiki" -> "Αποθήκη"
+            "adeies" -> "Άδειες"
+            "staff" -> "Προσωπικό"
+            "predictions" -> "Προβλέψεις"
+            "reminder" -> "Υπενθυμίσεις"
+            "admin" -> "Admin"
+            else -> "Ποδηλασία"
+        }
+        val title = data["title"] ?: message.notification?.title ?: moduleTitle
         val body = data["body"] ?: message.notification?.body ?: data["message"].orEmpty()
         if (body.isBlank()) return
-        val channelId = "voltes_notifications"
+        val channelId = "applications_$module"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(channelId, "Ποδηλασία", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Ενημερώσεις βόλτας, ομάδας και δραστηριοτήτων"
+            val channel = NotificationChannel(channelId, moduleTitle, NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Ειδοποιήσεις " + moduleTitle
             }
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
         val open = Intent(this, NativeApplicationActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra("open_module", "voltes")
+            putExtra("open_module", module)
         }
         val pending = PendingIntent.getActivity(
             this, (System.currentTimeMillis() % Int.MAX_VALUE).toInt(), open,
