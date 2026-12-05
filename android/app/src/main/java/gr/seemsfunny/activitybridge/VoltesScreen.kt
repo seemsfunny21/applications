@@ -936,7 +936,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                                             Column(Modifier.fillMaxWidth().padding(9.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                                 Text(route.optString("name"), color = Color.White, fontWeight = FontWeight.SemiBold)
                                                 Text(jsonStrings(route.optJSONArray("points")).joinToString(" → "), color = Color(0xFFB5CDE6), fontSize = 10.sp)
-                                                Text("\${route.optString("route_type")} · \${route.optString("estimate")} km", color = Color(0xFF8FC8FF), fontSize = 9.sp)
+                                                Text("${route.optString("route_type")} · ${route.optString("estimate")} km", color = Color(0xFF8FC8FF), fontSize = 9.sp)
                                                 Row {
                                                     TextButton(onClick = {
                                                         routeEditId = route.optString("id")
