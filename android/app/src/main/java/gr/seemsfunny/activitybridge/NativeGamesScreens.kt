@@ -419,6 +419,12 @@ fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
     var hint by rememberSaveable { mutableStateOf(saved?.optBoolean("hint", true) ?: true) }
     var seconds by rememberSaveable { mutableIntStateOf(saved?.optInt("seconds", 0)?.coerceAtLeast(0) ?: 0) }
     var resultRecorded by rememberSaveable { mutableStateOf(saved?.optBoolean("resultRecorded", false) ?: false) }
+    var cpuWins by remember { mutableIntStateOf(context.getSharedPreferences("native_reversi_stats", Context.MODE_PRIVATE).getInt("cpu_wins", 0)) }
+    var cpuLosses by remember { mutableIntStateOf(context.getSharedPreferences("native_reversi_stats", Context.MODE_PRIVATE).getInt("cpu_losses", 0)) }
+    var cpuDraws by remember { mutableIntStateOf(context.getSharedPreferences("native_reversi_stats", Context.MODE_PRIVATE).getInt("cpu_draws", 0)) }
+    var blackWins by remember { mutableIntStateOf(context.getSharedPreferences("native_reversi_stats", Context.MODE_PRIVATE).getInt("black_wins", 0)) }
+    var whiteWins by remember { mutableIntStateOf(context.getSharedPreferences("native_reversi_stats", Context.MODE_PRIVATE).getInt("white_wins", 0)) }
+    var localDraws by remember { mutableIntStateOf(context.getSharedPreferences("native_reversi_stats", Context.MODE_PRIVATE).getInt("local_draws", 0)) }
     val legal=reversiLegal(board,player)
     val black=board.count{it==1}; val white=board.count{it==-1}
     val over=legal.isEmpty() && reversiLegal(board,-player).isEmpty()
@@ -459,7 +465,16 @@ fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
         if(over && !resultRecorded) {
             val prefs=context.getSharedPreferences("native_reversi_stats",Context.MODE_PRIVATE)
             val field=if(mode=="Υπολογιστής") when { black>white->"cpu_wins";white>black->"cpu_losses";else->"cpu_draws" } else when { black>white->"black_wins";white>black->"white_wins";else->"local_draws" }
-            prefs.edit().putInt(field,prefs.getInt(field,0)+1).apply()
+            val total = prefs.getInt(field,0)+1
+            prefs.edit().putInt(field,total).apply()
+            when(field) {
+                "cpu_wins" -> cpuWins = total
+                "cpu_losses" -> cpuLosses = total
+                "cpu_draws" -> cpuDraws = total
+                "black_wins" -> blackWins = total
+                "white_wins" -> whiteWins = total
+                "local_draws" -> localDraws = total
+            }
             resultRecorded=true
         }
     }
@@ -474,6 +489,16 @@ fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
             Text("○ $white",color=GameText,fontWeight=FontWeight.Bold)
             Text("${seconds/60}:${(seconds%60).toString().padStart(2,'0')}",color=GameText)
         }
+        Card(colors = CardDefaults.cardColors(containerColor = GameCard)) {
+            Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                if (mode == "Υπολογιστής") {
+                    Text("Υπολογιστής · Νίκες $cpuWins · Ήττες $cpuLosses · Ισοπαλίες $cpuDraws", color = GameText, fontSize = 10.sp)
+                } else {
+                    Text("Δύο παίκτες · Μαύρα $blackWins · Λευκά $whiteWins · Ισοπαλίες $localDraws", color = GameText, fontSize = 10.sp)
+                }
+            }
+        }
+
         Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
             FilterChip(selected=mode=="Υπολογιστής",onClick={mode="Υπολογιστής";player=1},label={Text("Υπολογιστής")})
             FilterChip(selected=mode=="2 παίκτες",onClick={mode="2 παίκτες";player=1},label={Text("2 παίκτες")})
