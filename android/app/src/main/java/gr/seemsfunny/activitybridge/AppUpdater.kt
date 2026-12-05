@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Environment
 import android.provider.Settings
+import androidx.activity.ComponentActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
@@ -37,7 +38,7 @@ internal object AppUpdater {
         val sha256: String
     )
 
-    suspend fun check(context: HomeActivity) = withContext(Dispatchers.IO) {
+    suspend fun check(context: ComponentActivity) = withContext(Dispatchers.IO) {
         runCatching {
             val update = fetchUpdateInfo()
             val installedCode = installedVersionCode(context)
@@ -269,7 +270,7 @@ internal object AppUpdater {
         }
     }
 
-    fun installPending(context: HomeActivity) {
+    fun installPending(context: ComponentActivity) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (!prefs.getBoolean(PENDING, false)) return
         if (!context.packageManager.canRequestPackageInstalls()) return
