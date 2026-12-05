@@ -76,6 +76,7 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
     var period by rememberSaveable { mutableStateOf("month") }
     var showDone by rememberSaveable { mutableStateOf(false) }
     var importBackupRaw by remember { mutableStateOf<String?>(null) }
+    var csvExportRaw by remember { mutableStateOf("") }
     var conflictConfirm by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val exportBackupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
@@ -84,6 +85,14 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
                 context.contentResolver.openOutputStream(uri)?.use { it.write(NativeWarehouseRepository.backup(data).toByteArray(Charsets.UTF_8)) }
             }
             status = "Το backup εξήχθη."
+        }
+    }
+    val exportCsvLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri: Uri? ->
+        if (uri != null && csvExportRaw.isNotBlank()) scope.launch {
+            withContext(Dispatchers.IO) {
+                context.contentResolver.openOutputStream(uri)?.use { it.write(csvExportRaw.toByteArray(Charsets.UTF_8)) }
+            }
+            status = "Το CSV εξήχθη."
         }
     }
     val importBackupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -478,6 +487,37 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
                         }
                     }
                 }
+
+                val startRows = mutableListOf<List<String>>()
+                val startKeys = days.keys()
+                while (startKeys.hasNext()) {
+                    val dayKey = startKeys.next()
+                    if (dayKey < from || dayKey > to) continue
+                    val day = days.optJSONObject(dayKey) ?: continue
+                    val started = day.optJSONObject("taskStartedAt") ?: continue
+                    val categories = started.keys()
+                    while (categories.hasNext()) {
+                        val category = categories.next()
+                        val routes = started.optJSONObject(category) ?: continue
+                        val routeKeys = routes.keys()
+                        while (routeKeys.hasNext()) {
+                            val route = routeKeys.next()
+                            val timestamp = routes.optString(route)
+                            if (timestamp.isNotBlank()) startRows.add(listOf(dayKey, category, route, warehouseClock(timestamp)))
+                        }
+                    }
+                }
+                Text("Ώρες πρώτης έναρξης ανά εργασία", color = Color.White, fontWeight = FontWeight.Bold)
+                if (startRows.isEmpty()) Text("Δεν υπάρχουν καταγεγραμμένες ώρες για την περίοδο.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                startRows.sortedByDescending { it[0] }.take(100).forEach { row ->
+                    Text(row.joinToString(" · "), color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                }
+                Button(onClick = {
+                    val rows = mutableListOf(listOf("Ημερομηνία", "Κατηγορία", "Δρομολόγιο", "Έναρξη"))
+                    rows.addAll(startRows.sortedBy { it[0] })
+                    csvExportRaw = rows.joinToString("\\n") { row -> row.joinToString(",") { csvField(it) } }
+                    exportCsvLauncher.launch("apothiki-start-times-$from-$to.csv")
+                }, enabled = startRows.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { Text("Εξαγωγή CSV περιόδου") }
             }
             "settings" -> {
                 Text("Ρυθμίσεις Αποθήκης", color = Color(0xFFE7F3FF), fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -682,6 +722,8 @@ private fun jobsForDate(date: String): List<WarehouseTask> {
         if (weekday == 3) add(WarehouseTask("ioniki", "@job", "Ιονική", 2))
     }
 }
+
+private fun csvField(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
 
 private fun warehouseClock(iso: String): String = runCatching {
     Instant.parse(iso).atZone(ZoneId.of("Europe/Athens")).format(DateTimeFormatter.ofPattern("HH:mm"))
