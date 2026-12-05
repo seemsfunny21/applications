@@ -191,7 +191,7 @@ internal object AppUpdater {
         }
     }
 
-    private suspend fun downloadAndInstall(context: HomeActivity) = withContext(Dispatchers.IO) {
+    private suspend fun downloadAndInstall(context: ComponentActivity) = withContext(Dispatchers.IO) {
         var lastError: Exception? = null
         val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
 
