@@ -42,7 +42,7 @@ object NativeBackend {
             val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
             val result = if (raw.isBlank()) JSONObject() else runCatching { JSONObject(raw) }
                 .getOrElse { throw IllegalStateException("Η υπηρεσία επέστρεψε μη έγκυρη απάντηση.") }
-            if (status !in 200..299 || result.has("error") || result.optBoolean("ok") == false) {
+            if (status !in 200..299 || result.has("error") || (result.has("ok") && !result.optBoolean("ok"))) {
                 val message = result.optString("error").ifBlank {
                     result.optString("message").ifBlank { "Σφάλμα επικοινωνίας ($status)." }
                 }
