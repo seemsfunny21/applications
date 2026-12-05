@@ -46,6 +46,11 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
     var action by remember { mutableStateOf("status") }
     var confirmRepair by remember { mutableStateOf(false) }
     var confirmBackup by remember { mutableStateOf(false) }
+    var auditBusy by remember { mutableStateOf(false) }
+    var auditError by remember { mutableStateOf("") }
+    var appHealth by remember { mutableStateOf(emptyList<NativeAppHealth>()) }
+    var versions by remember { mutableStateOf(emptyList<NativeRepoVersion>()) }
+    var versionsLoaded by remember { mutableStateOf(false) }
 
     fun runAction(name: String) {
         if (busy) return
@@ -64,6 +69,33 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
 
     LaunchedEffect(authenticated) {
         if (authenticated) runAction("status")
+    }
+
+    fun checkApps() {
+        if (auditBusy) return
+        auditBusy = true
+        auditError = ""
+        scope.launch {
+            try {
+                appHealth = withContext(Dispatchers.IO) { NativeAdminRepository.checkPublishedApps() }
+            } catch (e: Exception) {
+                auditError = e.message ?: "Ο έλεγχος εφαρμογών απέτυχε."
+            } finally { auditBusy = false }
+        }
+    }
+
+    fun loadVersions() {
+        if (auditBusy) return
+        auditBusy = true
+        auditError = ""
+        scope.launch {
+            try {
+                versions = withContext(Dispatchers.IO) { NativeAdminRepository.latestVersions() }
+                versionsLoaded = true
+            } catch (e: Exception) {
+                auditError = e.message ?: "Δεν φορτώθηκαν οι εκδόσεις GitHub."
+            } finally { auditBusy = false }
+        }
     }
 
     Column(
@@ -130,6 +162,35 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
                 }
             }
             if (busy) Text("Εκτέλεση: $action…", color = Color(0xFF8FC8FF), fontSize = 11.sp)
+
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("Έλεγχος εφαρμογών", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Έλεγχος HTTP των native ενοτήτων και των δύο παιχνιδιών που διατηρούνται.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Button(onClick = { checkApps() }, enabled = !auditBusy, modifier = Modifier.weight(1f)) { Text("Έλεγχος") }
+                        Button(onClick = { loadVersions() }, enabled = !auditBusy, modifier = Modifier.weight(1f)) { Text("Εκδόσεις GitHub") }
+                    }
+                    if (appHealth.isNotEmpty()) {
+                        val good = appHealth.count { it.statusCode in 200..299 }
+                        Text("$" + "good/${appHealth.size} εφαρμογές διαθέσιμες μέσω HTTP", color = if (good == appHealth.size) Color(0xFF65D6A4) else Color(0xFFFFC078), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        appHealth.forEach { item ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(item.title, color = Color(0xFFE7F3FF), fontSize = 11.sp, modifier = Modifier.weight(1f))
+                                Text(item.statusCode?.toString() ?: item.error ?: "—", color = if (item.statusCode in 200..299) Color(0xFF65D6A4) else Color(0xFFFFA8B5), fontSize = 11.sp)
+                            }
+                        }
+                    }
+                    if (versionsLoaded) {
+                        Text("Repositories GitHub (${versions.size})", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        versions.take(15).forEach { repo ->
+                            Text("${repo.name} · ${repo.pushedAt.take(10)}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                        }
+                    }
+                    if (auditBusy) Text("Έλεγχος…", color = Color(0xFF8FC8FF), fontSize = 10.sp)
+                    if (auditError.isNotBlank()) Text(auditError, color = Color(0xFFFFA8B5), fontSize = 10.sp)
+                }
+            }
             result?.let { json ->
                 Text("Αποτέλεσμα: $action", color = Color(0xFFE7F3FF), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF0C223D))) {
