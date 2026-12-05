@@ -117,11 +117,11 @@ class ActivitySettingsActivity : ComponentActivity() {
         button("Συγχρονισμός τελευταίων 7 ημερών") { sync(7) }
         button("Συγχρονισμός τελευταίων 30 ημερών") { sync(30) }
         button("Αυτόματος βραδινός συγχρονισμός") { enableBackground() }
-        button("Διακοπή αυτόματου συγχρονισμού") { PrivateStore.setEnabled(this,false);WorkManager.getInstance(this).cancelUniqueWork("activity-night-sync"); status.text="Ζητήθηκε διακοπή αυτόματου συγχρονισμού." }
+        button("Διακοπή αυτόματου συγχρονισμού") { ActivitySyncScheduler.setEnabled(this,false); status.text="Ζητήθηκε διακοπή αυτόματου συγχρονισμού." }
         button("Προβολή μετρήσεων") { startActivity(android.content.Intent(this,DashboardActivity::class.java)) }
         button("Τοπικό ιστορικό") { showHistory() }
         button("Κρυπτογραφημένο αντίγραφο") { backup() }
-        button("Διαγραφή ιστορικού") { AlertDialog.Builder(this).setMessage("Να διαγραφούν οι τοπικές μετρήσεις και να σταματήσει ο αυτόματος συγχρονισμός;").setNegativeButton("Άκυρο",null).setPositiveButton("Διαγραφή"){_,_->WorkManager.getInstance(this).cancelUniqueWork("activity-night-sync");lifecycleScope.launch { withContext(Dispatchers.IO){PrivateStore.clear(this@ActivitySettingsActivity)};status.text="Διαγράφηκε το ιστορικό και απενεργοποιήθηκε ο αυτόματος συγχρονισμός." }}.show() }
+        button("Διαγραφή ιστορικού") { AlertDialog.Builder(this).setMessage("Να διαγραφούν οι τοπικές μετρήσεις και να σταματήσει ο αυτόματος συγχρονισμός;").setNegativeButton("Άκυρο",null).setPositiveButton("Διαγραφή"){_,_->ActivitySyncScheduler.setEnabled(this,false);lifecycleScope.launch { withContext(Dispatchers.IO){PrivateStore.clear(this@ActivitySettingsActivity)};status.text="Διαγράφηκε το ιστορικό και απενεργοποιήθηκε ο αυτόματος συγχρονισμός." }}.show() }
         val scroll = android.widget.ScrollView(this).apply {
             isFillViewport = true
             setBackgroundColor(Color.rgb(7,17,31))
@@ -273,13 +273,7 @@ class ActivitySettingsActivity : ComponentActivity() {
         }
     }
     private fun scheduleSync(){
-        val now=ZonedDateTime.now(ZoneId.of("Europe/Athens"))
-        var next=now.toLocalDate().atTime(22,0).atZone(now.zone)
-        if(!next.isAfter(now))next=next.plusDays(1)
-        val delay=Duration.between(now,next).toMillis()
-        val work=PeriodicWorkRequestBuilder<HealthSyncWorker>(24,TimeUnit.HOURS).setInitialDelay(delay,TimeUnit.MILLISECONDS).build()
-        PrivateStore.setEnabled(this,true)
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork("activity-night-sync",ExistingPeriodicWorkPolicy.UPDATE,work)
+        ActivitySyncScheduler.setEnabled(this,true)
         status.text="Προγραμματίστηκε ημερήσιος συγχρονισμός περίπου στις 22:00. Η ακριβής ώρα εξαρτάται από το Android."
     }
     private fun showHistory(){
