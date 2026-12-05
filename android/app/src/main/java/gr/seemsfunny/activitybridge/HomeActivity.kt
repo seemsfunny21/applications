@@ -13,6 +13,7 @@ import android.webkit.GeolocationPermissions
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import android.webkit.ValueCallback
 import android.webkit.WebViewClient
 import android.webkit.JavascriptInterface
 import androidx.health.connect.client.HealthConnectClient
@@ -22,6 +23,7 @@ import androidx.health.connect.client.records.StepsRecord
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -35,6 +37,11 @@ import androidx.core.view.WindowInsetsCompat
 class HomeActivity : ComponentActivity() {
     private lateinit var web: WebView
     private lateinit var root: FrameLayout
+    private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
+    private val fileChooserLauncher = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        pendingFileChooser?.onReceiveValue(uris.takeIf { it.isNotEmpty() }?.toTypedArray())
+        pendingFileChooser = null
+    }
     private val homeUrl = "https://seemsfunny21.github.io/applications/"
     private var pendingGeoCallback: GeolocationPermissions.Callback? = null
     private var pendingGeoOrigin: String? = null
@@ -95,7 +102,7 @@ class HomeActivity : ComponentActivity() {
         web.settings.domStorageEnabled = true
         web.settings.databaseEnabled = true
         web.settings.allowFileAccess = false
-        web.settings.allowContentAccess = false
+        web.settings.allowContentAccess = true
         web.settings.javaScriptCanOpenWindowsAutomatically = false
         web.settings.setSupportMultipleWindows(false)
         web.settings.loadsImagesAutomatically = true
@@ -110,6 +117,22 @@ class HomeActivity : ComponentActivity() {
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
 
         web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                view: WebView,
+                filePathCallback: ValueCallback<Array<Uri>>,
+                fileChooserParams: WebChromeClient.FileChooserParams
+            ): Boolean {
+                pendingFileChooser?.onReceiveValue(null)
+                pendingFileChooser = filePathCallback
+                return try {
+                    fileChooserLauncher.launch(arrayOf("*/*"))
+                    true
+                } catch (_: Exception) {
+                    pendingFileChooser = null
+                    false
+                }
+            }
+
             override fun onGeolocationPermissionsShowPrompt(
                 origin: String,
                 callback: GeolocationPermissions.Callback
@@ -282,6 +305,8 @@ class HomeActivity : ComponentActivity() {
     override fun onDestroy() {
         pendingGeoCallback?.invoke(pendingGeoOrigin.orEmpty(), false, false)
         pendingGeoCallback = null
+        pendingFileChooser?.onReceiveValue(null)
+        pendingFileChooser = null
         pendingGeoOrigin = null
         if (::web.isInitialized) {
             web.stopLoading()
