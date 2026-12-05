@@ -198,10 +198,17 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
         error = ""
         scope.launch {
             try {
-                adminResult = withContext(Dispatchers.IO) { PredictionsRepository.action(context, name, fields) }
-                if (adminResult?.has("player") == true && adminResult?.has("game") == true) {
-                    state = adminResult!!
+                val result = withContext(Dispatchers.IO) { PredictionsRepository.action(context, name, fields) }
+                if (result.has("player") && result.has("game")) {
+                    state = result
                     adminResult = null
+                } else {
+                    adminResult = result
+                    if (name == "admin_economy" && !fields.optBoolean("apply")) adminExpected = result.optString("expected")
+                    if (name == "admin_game_season" && !fields.optBoolean("apply")) adminGameExpected = result.optInt("expected")
+                    if ((name == "admin_economy" || name == "admin_game_season") && fields.optBoolean("apply")) {
+                        state = withContext(Dispatchers.IO) { PredictionsRepository.state(context) }
+                    }
                 }
                 message = "Η ενέργεια Admin ολοκληρώθηκε."
             } catch (e: Exception) { error = e.message ?: "Η ενέργεια Admin απέτυχε." }
@@ -925,10 +932,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                                             adminRequest("admin_economy", JSONObject().put("weekly", weekly).put("pace", pace).put("apply", true).put("expected", adminExpected).put("admin_pin", adminPin))
                                         }
                                     }, enabled = !adminBusy && adminExpected.matches(Regex("^[a-f0-9]{32}$"))) { Text("Εφαρμογή") }
-                                    adminResult?.let {
-                                        adminExpected = it.optString("expected", adminExpected)
-                                        Text(it.toString(2), color = Color(0xFFB5CDE6), fontSize = 9.sp)
-                                    }
+                                    adminResult?.let { Text(it.toString(2), color = Color(0xFFB5CDE6), fontSize = 9.sp) }
                                 }
                                 "season" -> {
                                     Text("Σεζόν παιχνιδιού", color = Color.White, fontWeight = FontWeight.Bold)
@@ -943,10 +947,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                                             adminRequest("admin_game_season", JSONObject().put("apply", true).put("expected", adminGameExpected).put("admin_pin", adminPin))
                                         }
                                     }, enabled = !adminBusy && adminGameExpected > 0) { Text("Εφαρμογή μετάβασης") }
-                                    adminResult?.let {
-                                        adminGameExpected = it.optInt("expected", adminGameExpected)
-                                        Text(it.toString(2), color = Color(0xFFB5CDE6), fontSize = 9.sp)
-                                    }
+                                    adminResult?.let { Text(it.toString(2), color = Color(0xFFB5CDE6), fontSize = 9.sp) }
                                 }
                                 "tools" -> {
                                     Text("Εργαλεία Admin", color = Color.White, fontWeight = FontWeight.Bold)
