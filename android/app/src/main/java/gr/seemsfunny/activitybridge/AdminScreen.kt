@@ -173,7 +173,7 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
                     }
                     if (appHealth.isNotEmpty()) {
                         val good = appHealth.count { it.statusCode in 200..299 }
-                        Text("$" + "good/${appHealth.size} εφαρμογές διαθέσιμες μέσω HTTP", color = if (good == appHealth.size) Color(0xFF65D6A4) else Color(0xFFFFC078), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("$good/${appHealth.size} εφαρμογές διαθέσιμες μέσω HTTP", color = if (good == appHealth.size) Color(0xFF65D6A4) else Color(0xFFFFC078), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         appHealth.forEach { item ->
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(item.title, color = Color(0xFFE7F3FF), fontSize = 11.sp, modifier = Modifier.weight(1f))
