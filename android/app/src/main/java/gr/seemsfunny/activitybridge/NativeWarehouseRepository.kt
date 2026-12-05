@@ -202,7 +202,27 @@ object NativeWarehouseRepository {
 
     fun hasLocalWork(data: JSONObject): Boolean {
         val days = data.optJSONObject("days") ?: JSONObject()
-        if (days.length() > 0) return true
+        val dayKeys = days.keys()
+        while (dayKeys.hasNext()) {
+            val day = days.optJSONObject(dayKeys.next()) ?: continue
+            if ((day.optJSONObject("startedAt")?.length() ?: 0) > 0) return true
+            if ((day.optJSONObject("taskStartedAt")?.length() ?: 0) > 0) return true
+            if (day.optBoolean("manualRoutes")) return true
+            val entries = day.optJSONObject("entries") ?: JSONObject()
+            val categories = entries.keys()
+            while (categories.hasNext()) {
+                val byRoute = entries.optJSONObject(categories.next()) ?: continue
+                val routes = byRoute.keys()
+                while (routes.hasNext()) if ((byRoute.optJSONArray(routes.next())?.length() ?: 0) > 0) return true
+            }
+            val skipped = day.optJSONObject("skipped") ?: JSONObject()
+            val skipCategories = skipped.keys()
+            while (skipCategories.hasNext()) {
+                val byRoute = skipped.optJSONObject(skipCategories.next()) ?: continue
+                val routes = byRoute.keys()
+                while (routes.hasNext()) if (byRoute.optBoolean(routes.next())) return true
+            }
+        }
         if ((data.optJSONArray("weeklyHistory")?.length() ?: 0) > 0) return true
         val plans = data.optJSONObject("plans") ?: return false
         return listOf("winter", "summer").any { (plans.optJSONObject(it)?.length() ?: 0) > 0 }
