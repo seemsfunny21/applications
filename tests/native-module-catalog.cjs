@@ -15,6 +15,7 @@ const admin = read("android/app/src/main/java/gr/seemsfunny/activitybridge/Admin
 const adminRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeAdminRepository.kt");
 const voltes = read("android/app/src/main/java/gr/seemsfunny/activitybridge/VoltesScreen.kt");
 const updater = read("android/app/src/main/java/gr/seemsfunny/activitybridge/AppUpdater.kt");
+const gradle = read("android/app/build.gradle.kts");
 
 const modules = [
   "ADMIN", "VOLTES", "ACTIVITY", "DOULEIA", "REMINDER", "PARKING", "KAIROS",
@@ -53,6 +54,8 @@ assert.ok(games.includes("native_sudoku_stats") && games.includes("native_revers
 assert.ok(games.includes("nativeSignedIntList(64, -1, 1)"), "Reversi signed board restoration is missing");
 assert.ok(activity.includes('intent.getStringExtra("open_module")') && activity.includes("NativeApplicationsRoot(initialRoute = requestedModule, routeRequest = routeRequest)") && activity.includes("routeRequest++"), "Native notification deep-link handling is missing");
 assert.ok(activity.includes("AppUpdater.check(this@NativeApplicationActivity)") && activity.includes("AppUpdater.installPending(this)") && updater.includes("ComponentActivity"), "Native launcher auto-update flow is missing");
+assert.doesNotMatch(manifest, /HomeActivity|WebView/);
+assert.ok(!gradle.includes("androidx.webkit:webkit") && !gradle.includes("copyActivityDashboard"), "Legacy WebView assets/dependency are still packaged");
 assert.ok(fcm.includes("NativeApplicationActivity::class.java") && fcm.includes('putExtra("open_module", module)') && fcm.includes('?: "voltes"'), "FCM notifications do not route to native modules");
 assert.ok(reminder.includes("NativeApplicationActivity::class.java") && reminder.includes('putExtra("open_module", "reminder")'), "Reminder notifications do not open native Reminder");
 assert.ok(admin.includes("checkApps()") && admin.includes("loadVersions()") && adminRepository.includes("checkPublishedApps") && adminRepository.includes("latestVersions"), "Native Admin diagnostics are incomplete");
