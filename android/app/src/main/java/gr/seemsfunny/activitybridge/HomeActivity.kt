@@ -1,19 +1,23 @@
 package gr.seemsfunny.activitybridge
 
 import android.Manifest
+import android.app.DownloadManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.Toast
 import android.webkit.CookieManager
 import android.webkit.GeolocationPermissions
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.ValueCallback
+import android.webkit.URLUtil
 import android.webkit.WebViewClient
 import android.webkit.JavascriptInterface
 import androidx.health.connect.client.HealthConnectClient
@@ -168,6 +172,33 @@ class HomeActivity : ComponentActivity() {
                     ),
                     GEOLOCATION_REQUEST_CODE
                 )
+            }
+        }
+
+        web.setDownloadListener { downloadUrl, userAgent, contentDisposition, mimeType, _ ->
+            val uri = runCatching { Uri.parse(downloadUrl) }.getOrNull()
+            if (uri == null || uri.scheme !in setOf("https", "http")) {
+                Toast.makeText(this, "Δεν υποστηρίζεται αυτή η μορφή λήψης.", Toast.LENGTH_SHORT).show()
+            } else {
+                runCatching {
+                    val filename = URLUtil.guessFileName(downloadUrl, contentDisposition, mimeType)
+                        .replace(Regex("[\\\\/:*?\\"<>|]"), "_")
+                    val request = DownloadManager.Request(uri)
+                        .setTitle(filename)
+                        .setDescription("Λήψη αρχείου από το Applications")
+                        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                        .setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, filename)
+                        .setMimeType(mimeType?.takeIf { it.isNotBlank() } ?: "application/octet-stream")
+                        .addRequestHeader("User-Agent", userAgent?.takeIf { it.isNotBlank() } ?: web.settings.userAgentString)
+                    CookieManager.getInstance().getCookie(downloadUrl)?.takeIf { it.isNotBlank() }?.let {
+                        request.addRequestHeader("Cookie", it)
+                    }
+                    val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+                    manager.enqueue(request)
+                    Toast.makeText(this, "Ξεκίνησε η λήψη: $filename", Toast.LENGTH_SHORT).show()
+                }.onFailure {
+                    Toast.makeText(this, "Δεν ήταν δυνατή η λήψη του αρχείου.", Toast.LENGTH_LONG).show()
+                }
             }
         }
 
