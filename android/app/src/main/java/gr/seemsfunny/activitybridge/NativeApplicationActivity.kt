@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 
 class NativeApplicationActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -175,6 +176,10 @@ private fun NativeModuleCard(item: NativeModule, onClick: () -> Unit) {
 
 @Composable
 private fun NativeModuleHost(module: NativeModule, onBack: () -> Unit) {
+    if (module == NativeModule.KAIROS) {
+        KairosScreen(context = LocalContext.current, onBack = onBack)
+        return
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
