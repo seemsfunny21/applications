@@ -341,15 +341,27 @@ private fun reversiMove(board: List<Int>, at: Int, player: Int): List<Int> {
 
 @Composable
 fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
-    var board by remember { mutableStateOf<List<Int>>(List(64){0}.toMutableList().also { it[27]=-1;it[36]=-1;it[28]=1;it[35]=1 }) }
-    var player by rememberSaveable { mutableIntStateOf(1) }
-    var mode by rememberSaveable { mutableStateOf("Υπολογιστής") }
-    var difficulty by rememberSaveable { mutableStateOf("Κανονικό") }
-    var history by remember { mutableStateOf(listOf<Pair<List<Int>, Int>>()) }
+    val saved = remember { NativeGameStore.load(context, "reversi") }
+    val opening = List(64){0}.toMutableList().also { it[27]=-1;it[36]=-1;it[28]=1;it[35]=1 }
+    var board by remember { mutableStateOf(saved?.optJSONArray("board")?.nativeIntList(64)?.takeIf { it.all { v -> v in -1..1 } } ?: opening) }
+    var player by rememberSaveable { mutableIntStateOf(saved?.optInt("player", 1)?.takeIf { it == 1 || it == -1 } ?: 1) }
+    var mode by rememberSaveable { mutableStateOf(saved?.optString("mode")?.takeIf { it in setOf("Υπολογιστής", "2 παίκτες") } ?: "Υπολογιστής") }
+    var difficulty by rememberSaveable { mutableStateOf(saved?.optString("difficulty")?.takeIf { it in setOf("Εύκολο", "Κανονικό", "Δύσκολο") } ?: "Κανονικό") }
+    var history by remember {
+        mutableStateOf(buildList {
+            val rows = saved?.optJSONArray("history") ?: JSONArray()
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                val prior = row.optJSONArray("board")?.nativeIntList(64)?.takeIf { it.all { v -> v in -1..1 } } ?: continue
+                val priorPlayer = row.optInt("player", 0)
+                if (priorPlayer == 1 || priorPlayer == -1) add(prior to priorPlayer)
+            }
+        })
+    }
     var paused by rememberSaveable { mutableStateOf(false) }
-    var hint by rememberSaveable { mutableStateOf(true) }
-    var seconds by rememberSaveable { mutableIntStateOf(0) }
-    var resultRecorded by rememberSaveable { mutableStateOf(false) }
+    var hint by rememberSaveable { mutableStateOf(saved?.optBoolean("hint", true) ?: true) }
+    var seconds by rememberSaveable { mutableIntStateOf(saved?.optInt("seconds", 0)?.coerceAtLeast(0) ?: 0) }
+    var resultRecorded by rememberSaveable { mutableStateOf(saved?.optBoolean("resultRecorded", false) ?: false) }
     val legal=reversiLegal(board,player)
     val black=board.count{it==1}; val white=board.count{it==-1}
     val over=legal.isEmpty() && reversiLegal(board,-player).isEmpty()
@@ -367,6 +379,21 @@ fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
             if(chosen!=null) board=reversiMove(board,chosen,-1)
             player=if(reversiLegal(board,1).isEmpty() && reversiLegal(board,-1).isNotEmpty()) -1 else 1
         }
+    }
+    LaunchedEffect(board, player, mode, difficulty, hint, seconds, resultRecorded, history) {
+        val historyJson = JSONArray()
+        history.forEach { (prior, priorPlayer) ->
+            historyJson.put(JSONObject().put("board", JSONArray(prior)).put("player", priorPlayer))
+        }
+        NativeGameStore.save(context, "reversi", JSONObject()
+            .put("board", JSONArray(board))
+            .put("player", player)
+            .put("mode", mode)
+            .put("difficulty", difficulty)
+            .put("hint", hint)
+            .put("seconds", seconds)
+            .put("resultRecorded", resultRecorded)
+            .put("history", historyJson))
     }
     LaunchedEffect(paused,over) {
         while(!paused && !over) { delay(1000); seconds++ }
