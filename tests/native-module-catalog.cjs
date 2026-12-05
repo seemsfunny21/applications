@@ -61,5 +61,5 @@ assert.ok(reminder.includes("NativeApplicationActivity::class.java") && reminder
 assert.ok(admin.includes("checkApps()") && admin.includes("loadVersions()") && adminRepository.includes("checkPublishedApps") && adminRepository.includes("latestVersions"), "Native Admin diagnostics are incomplete");
 assert.ok(admin.includes("backupSql && backupFiles && backupCode"), "Native Admin backup confirmation checklist is missing");
 assert.ok(voltes.includes('"routes" ->') && voltes.includes('"trash" ->') && voltes.includes('"stats" ->') && voltes.includes('"history" ->'), "Native Voltes Admin routes, trash, statistics or historical entry is missing");
-assert.ok(voltes.includes('rideAction("addHistoricalRide"') && voltes.includes('rideAction(if (routeEditId.isBlank()) "saveRoute" else "editRoute"'), "Native Voltes route and historical ride actions are missing");
+assert.ok(voltes.includes('rideAction("addHistoricalRide"') && voltes.includes('if (routeEditId.isBlank()) "saveRoute" else "editRoute"') && voltes.includes('rideAction("deleteRoute"'), "Native Voltes route and historical ride actions are missing");
 console.log("Native module catalog, launcher manifest and screen routing checks passed.");
