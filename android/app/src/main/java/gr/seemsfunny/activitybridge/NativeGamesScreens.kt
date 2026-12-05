@@ -196,15 +196,6 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
     }
 }
 
-private fun makeSudoku(seed: Int, difficulty: String): List<Int> {
-    val shift=(seed%9+9)%9
-    val remove=when(difficulty) { "Εύκολο"->32; "Δύσκολο"->52; else->42 }
-    return SudokuSolved.mapIndexed { i,v ->
-        val index=(i+shift*11)%81
-        if ((index*37+seed*13)%81 < remove) 0 else v
-    }
-}
-
 private fun reversiLegal(board: List<Int>, player: Int): Set<Int> {
     val dirs=listOf(-1 to -1,-1 to 0,-1 to 1,0 to -1,0 to 1,1 to -1,1 to 0,1 to 1)
     return (0..63).filter { board[it]==0 && dirs.any { (dr,dc) ->
