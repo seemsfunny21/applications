@@ -182,7 +182,7 @@ class HomeActivity : ComponentActivity() {
             } else {
                 runCatching {
                     val filename = URLUtil.guessFileName(downloadUrl, contentDisposition, mimeType)
-                        .replace(Regex("[\\\\/:*?\\"<>|]"), "_")
+                        .replace(Regex("""[\\/:*?"<>|]"""), "_")
                     val request = DownloadManager.Request(uri)
                         .setTitle(filename)
                         .setDescription("Λήψη αρχείου από το Applications")
