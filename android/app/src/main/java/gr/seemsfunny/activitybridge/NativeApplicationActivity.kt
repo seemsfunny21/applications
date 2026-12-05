@@ -184,6 +184,10 @@ private fun NativeModuleHost(module: NativeModule, onBack: () -> Unit) {
         ReminderScreen(context = LocalContext.current, onBack = onBack)
         return
     }
+    if (module == NativeModule.PARKING) {
+        ParkingScreen(context = LocalContext.current, onBack = onBack)
+        return
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
