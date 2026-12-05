@@ -4,6 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -58,6 +61,15 @@ class NativeApplicationActivity : ComponentActivity() {
                 NativeApplicationsRoot(initialRoute = requestedModule, routeRequest = routeRequest)
             }
         }
+        lifecycleScope.launch {
+            delay(2200)
+            AppUpdater.check(this@NativeApplicationActivity)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        AppUpdater.installPending(this)
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
