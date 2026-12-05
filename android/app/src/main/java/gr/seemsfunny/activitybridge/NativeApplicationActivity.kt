@@ -182,6 +182,10 @@ private fun NativeModuleHost(module: NativeModule, onBack: () -> Unit) {
         AdminScreen(context = context, onBack = onBack)
         return
     }
+    if (module == NativeModule.VOLTES) {
+        VoltesScreen(context, onBack)
+        return
+    }
     if (module == NativeModule.STAFF || module == NativeModule.ADEIES || module == NativeModule.DOULEIA || module == NativeModule.APOTHIKI || module == NativeModule.PREDICTIONS) {
         var authenticated by remember(module.route) {
             mutableStateOf(!NativeAuthRepository.sessionToken(context).isNullOrBlank())
