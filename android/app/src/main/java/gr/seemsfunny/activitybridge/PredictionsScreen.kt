@@ -209,8 +209,9 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                     adminResult = null
                 } else {
                     adminResult = result
-                    if (name == "admin_economy" && !fields.optBoolean("apply")) adminExpected = result.optString("expected")
-                    if (name == "admin_game_season" && !fields.optBoolean("apply")) adminGameExpected = result.optInt("expected")
+                    if (name == "admin_economy" && fields.has("weekly") && !fields.optBoolean("apply")) adminExpected = result.optString("fingerprint")
+                    if (name == "admin_economy" && !fields.has("weekly")) { adminWeekly = result.optString("current_weekly", adminWeekly); adminPace = result.optString("current_pace", adminPace) }
+                    if (name == "admin_game_season" && !fields.optBoolean("apply")) adminGameExpected = result.optJSONObject("current")?.optInt("season_no") ?: 0
                     if ((name == "admin_economy" || name == "admin_game_season") && fields.optBoolean("apply")) {
                         state = withContext(Dispatchers.IO) { PredictionsRepository.state(context) }
                     }
@@ -994,7 +995,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                                         else confirm("Εφαρμογή νέας οικονομίας;") {
                                             adminRequest("admin_economy", JSONObject().put("weekly", weekly).put("pace", pace).put("apply", true).put("expected", adminExpected).put("admin_pin", adminPin))
                                         }
-                                    }, enabled = !adminBusy && adminExpected.matches(Regex("^[a-f0-9]{32}$"))) { Text("Εφαρμογή") }
+                                    }, enabled = !adminBusy && adminExpected.isNotBlank()) { Text("Εφαρμογή") }
                                     adminResult?.let { Text(it.toString(2), color = Color(0xFFB5CDE6), fontSize = 9.sp) }
                                 }
                                 "season" -> {
