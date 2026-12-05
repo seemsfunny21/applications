@@ -98,7 +98,7 @@ object KairosRepository {
         val raw = prefs.getString(CACHE_KEY, null) ?: return null
         return runCatching {
             val updated = prefs.getLong(UPDATED_KEY, 0L)
-            val forecast = parseForecast(JSONObject(raw))
+            val forecast = parseCachedForecast(JSONObject(raw))
             forecast to (System.currentTimeMillis() - updated > CACHE_MAX_AGE)
         }.getOrNull()
     }
@@ -274,7 +274,7 @@ object KairosRepository {
         })
     }
 
-    private fun parseForecast(o: JSONObject, cached: Boolean = true): WeatherForecast {
+    private fun parseCachedForecast(o: JSONObject): WeatherForecast {
         val c = o.getJSONObject("current")
         val hs = o.getJSONArray("hourly")
         val ds = o.getJSONArray("daily")
