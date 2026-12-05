@@ -57,6 +57,8 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -1124,7 +1126,7 @@ private fun jsonInts(rows: JSONArray?): List<Int> = buildList {
 
 private fun normalizePredictionSearch(value: String): String = java.text.Normalizer.normalize(value.trim(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").lowercase(Locale("el", "GR")).replace('ς', 'σ')
 
-private fun cappedReturn(stake: Long, odds: Double): Long = (stake * odds).toLong().coerceIn(0L, 10_000L)
+private fun cappedReturn(stake: Long, odds: Double): Long = runCatching { BigDecimal.valueOf(stake).multiply(BigDecimal.valueOf(odds)).setScale(0, RoundingMode.DOWN).longValueExact().coerceIn(0L, 10_000L) }.getOrDefault(0L)
 
 private fun formatCoins(value: Long): String = String.format(Locale("el", "GR"), "%,d", value)
 private fun formatOdds(value: Double): String = String.format(Locale("el", "GR"), "%.2f", value)
