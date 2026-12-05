@@ -419,7 +419,8 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                                 label = { Text("Ποντάρισμα δελτίου ${index + 1} · 10–1.000") },
                                 singleLine = true
                             )
-                            Text("${group.size} επιλογές · ${formatOdds(group.fold(1.0) { acc, e -> acc * (marketOptions(e).firstOrNull { it.optString("key") == picks[e.optString("id")] }?.optDouble("odds") ?: 1.0) })} απόδοση", color = Color(0xFF91AAC4), fontSize = 10.sp)
+                            val groupOdds = group.fold(1.0) { acc, e -> acc * (marketOptions(e).firstOrNull { it.optString("key") == picks[e.optString("id")] }?.optDouble("odds") ?: 1.0) }
+                            Text("${group.size} επιλογές · ${formatOdds(groupOdds)} απόδοση · επιστροφή ${formatCoins(cappedReturn(ticketStakes[index].toLong(), groupOdds))}", color = Color(0xFF91AAC4), fontSize = 10.sp)
                         }
                         val total = (0 until ticketCount).sumOf { ticketStakes[it].toLong() }
                         Button(onClick = {
