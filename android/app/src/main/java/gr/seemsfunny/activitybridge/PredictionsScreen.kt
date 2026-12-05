@@ -1,13 +1,17 @@
 package gr.seemsfunny.activitybridge
 
+import android.Manifest
 import android.app.DatePickerDialog
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,10 +70,33 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.ceil
+import com.google.firebase.FirebaseApp
+import com.google.firebase.messaging.FirebaseMessaging
 
 private val predictionTabs = listOf(
     "events" to "Γεγονότα", "ticket" to "Δελτίο", "casino" to "Καζίνο",
     "ranking" to "Κατάταξη", "bank" to "Τράπεζα", "profile" to "Προφίλ", "more" to "Περισσότερα"
+)
+
+private val predictionsPushKinds = listOf(
+    "round" to "Άνοιγμα νέου γύρου",
+    "event" to "Νέα γεγονότα και ερωτήσεις",
+    "reminder" to "Υπενθύμιση δελτίου",
+    "registration" to "Νέα εγγραφή",
+    "approved" to "Έγκριση λογαριασμού",
+    "loan_request" to "Αίτημα δανείου",
+    "loan_accepted" to "Αποδοχή δανείου",
+    "loan_repaid" to "Αποπληρωμή δανείου",
+    "gift" to "Δώρα",
+    "settled" to "Οριστικοποίηση αποτελεσμάτων",
+    "vote_morning" to "Πρωινή ψηφοφορία",
+    "vote_noon" to "Μεσημεριανή ψηφοφορία",
+    "vote_final" to "Τελική ψηφοφορία",
+    "won" to "Κερδισμένο δελτίο",
+    "chat" to "Ομαδική συνομιλία",
+    "private_chat" to "Ιδιωτική συνομιλία",
+    "draw" to "Κληρώσεις",
+    "bot_chat" to "Μηνύματα bot"
 )
 
 @Composable
