@@ -280,6 +280,8 @@ fun ParkingScreen(context: Context = LocalContext.current, onBack: () -> Unit) {
             }
         )
 
+        Text("© OpenStreetMap contributors · © CARTO", color = Color(0xFF91AAC4), fontSize = 9.sp)
+
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             TextButton(onClick = {
                 val location = currentLocation
