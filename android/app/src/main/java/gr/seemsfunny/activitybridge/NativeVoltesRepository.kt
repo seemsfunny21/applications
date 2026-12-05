@@ -98,6 +98,12 @@ object NativeVoltesRepository {
         return post(RAPID, body)
     }
 
+    fun trashList(context: Context): JSONArray =
+        rideAction(context, "trashList").optJSONArray("items") ?: JSONArray()
+
+    fun trashRestore(context: Context, id: String): JSONObject =
+        rideAction(context, "trashRestore", JSONObject().put("id", id))
+
     fun signup(context: Context, rideId: String, name: String): JSONObject {
         val cancelToken = randomHexToken()
         val body = JSONObject().put("action", "signup").put("id", rideId).put("name", name).put("cancelToken", cancelToken)
