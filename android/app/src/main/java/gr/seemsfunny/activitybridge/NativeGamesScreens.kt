@@ -170,7 +170,7 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
     var losses by remember { mutableIntStateOf(context.getSharedPreferences("native_sudoku_stats", Context.MODE_PRIVATE).getInt("losses", 0)) }
     var bestSeconds by remember { mutableIntStateOf(context.getSharedPreferences("native_sudoku_stats", Context.MODE_PRIVATE).getInt("best_" + difficulty, 0)) }
 
-    LaunchedEffect(puzzle, cells, selected, notes, seconds, errors, finished, undo, difficulty) {
+    LaunchedEffect(puzzle, cells, selected, notes, seconds, errors, finished, undo, difficulty, started, winRecorded, showErrors) {
         val notesJson = JSONObject()
         notes.forEach { (index, values) -> notesJson.put(index.toString(), JSONArray(values.sorted())) }
         val undoJson = JSONArray()
@@ -250,8 +250,8 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
             Text("Λάθη: $errors", color=GameText)
         }
         Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            listOf("Εύκολο","Μέτριο","Δύσκολο","Ειδικός").forEach { level ->
-                FilterChip(selected=difficulty==level,onClick={difficulty=level;puzzleNo++;puzzle=NativeSudokuEngine.generate(level);cells=puzzle.puzzle;selected=-1;seconds=0;errors=0;undo=emptyList();notes=emptyMap();finished=false},label={Text(level)})
+            listOf("Εύκολο","Κανονικό","Μέτριο","Δύσκολο","Ειδικός").forEach { level ->
+                FilterChip(selected=difficulty==level,onClick={startNew(level)},label={Text(level)})
             }
         }
         if (paused) {
@@ -300,7 +300,7 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
             }
         }
         if(finished) Text("Ολοκληρώθηκε! Μπράβο!", color=Color(0xFF65D6A4), fontWeight=FontWeight.Bold)
-        Button(onClick={puzzleNo++;puzzle=NativeSudokuEngine.generate(difficulty);cells=puzzle.puzzle;selected=-1;seconds=0;errors=0;undo=emptyList();notes=emptyMap();finished=false}, modifier=Modifier.fillMaxWidth()) { Text("Νέο παιχνίδι") }
+        Button(onClick={startNew(difficulty)}, modifier=Modifier.fillMaxWidth()) { Text("Νέο παιχνίδι") }
     }
 }
 
