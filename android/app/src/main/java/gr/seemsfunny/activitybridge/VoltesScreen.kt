@@ -143,6 +143,11 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
     var fcmMessage by remember { mutableStateOf("Δεν έχει γίνει εγγραφή FCM σε αυτή τη συσκευή.") }
     var pairCode by remember { mutableStateOf("") }
     var adminPanel by rememberSaveable { mutableStateOf("overview") }
+    var routeEditId by rememberSaveable { mutableStateOf("") }
+    var routeName by rememberSaveable { mutableStateOf("") }
+    var routePointsText by rememberSaveable { mutableStateOf("") }
+    var routeType by rememberSaveable { mutableStateOf("flat") }
+    var routeEstimate by rememberSaveable { mutableStateOf("") }
     var adminAccounts by remember { mutableStateOf(JSONObject()) }
     var trashItems by remember { mutableStateOf(emptyList<JSONObject>()) }
     var showConfirm by remember { mutableStateOf(false) }
@@ -878,7 +883,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                             OutlinedTextField(value = adminPin, onValueChange = { adminPin = it.take(10) }, label = { Text("PIN Admin") }, visualTransformation = PasswordVisualTransformation())
                             Button(onClick = { scope.launch { busy = true; try { withContext(Dispatchers.IO) { NativeVoltesRepository.adminLogin(context, adminPin) }; refresh(); moreTab = "admin" } catch (e: Exception) { error = e.message ?: "Η είσοδος απέτυχε." } finally { busy = false } } }, enabled = !busy) { Text("Σύνδεση Admin") }
                         } else {
-                            Row { TextButton(onClick = { adminPanel = "overview" }) { Text("Επισκόπηση") }; TextButton(onClick = { adminPanel = "members" }) { Text("Μέλη") }; TextButton(onClick = { adminPanel = "backup" }) { Text("Backup") }; TextButton(onClick = { adminPanel = "trash"; loadTrash() }) { Text("Κάδος") } }
+                            Row { TextButton(onClick = { adminPanel = "overview" }) { Text("Επισκόπηση") }; TextButton(onClick = { adminPanel = "members" }) { Text("Μέλη") }; TextButton(onClick = { adminPanel = "backup" }) { Text("Backup") }; TextButton(onClick = { adminPanel = "routes" }) { Text("Διαδρομές") }; TextButton(onClick = { adminPanel = "trash"; loadTrash() }) { Text("Κάδος") } }
                             when (adminPanel) {
                                 "overview" -> {
                                     Text("${upcomingRides.size} προσεχείς · ${pastRides.size} ολοκληρωμένες · ${riders.size} ποδηλάτες", color = Color(0xFFB5CDE6))
@@ -904,6 +909,52 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                                     Button(onClick = { backupExportLauncher.launch("voltes-backup.json") }) { Text("Εξαγωγή backup") }
                                     Button(onClick = { backupImportLauncher.launch("*/*") }) { Text("Επαναφορά backup") }
                                 }
+
+                                "routes" -> {
+                                    Text("Αποθηκευμένες διαδρομές", color = Color.White, fontWeight = FontWeight.Bold)
+                                    routeTemplates.forEach { route ->
+                                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+                                            Column(Modifier.fillMaxWidth().padding(9.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                Text(route.optString("name"), color = Color.White, fontWeight = FontWeight.SemiBold)
+                                                Text(jsonStrings(route.optJSONArray("points")).joinToString(" → "), color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                                                Text("\${route.optString("route_type")} · \${route.optString("estimate")} km", color = Color(0xFF8FC8FF), fontSize = 9.sp)
+                                                Row {
+                                                    TextButton(onClick = {
+                                                        routeEditId = route.optString("id")
+                                                        routeName = route.optString("name")
+                                                        routePointsText = jsonStrings(route.optJSONArray("points")).joinToString(", ")
+                                                        routeType = route.optString("route_type", "flat")
+                                                        routeEstimate = route.optString("estimate")
+                                                    }) { Text("Επεξεργασία") }
+                                                    TextButton(onClick = { createTemplate = route.optString("id"); moreTab = "newRide"; tab = "more" }) { Text("Νέα βόλτα") }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Text(if (routeEditId.isBlank()) "Νέα διαδρομή" else "Επεξεργασία διαδρομής", color = Color.White, fontWeight = FontWeight.Bold)
+                                    OutlinedTextField(value = routeName, onValueChange = { routeName = it.take(100) }, label = { Text("Όνομα") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(value = routePointsText, onValueChange = { routePointsText = it.take(500) }, label = { Text("2–6 σημεία, χωρισμένα με κόμμα") }, modifier = Modifier.fillMaxWidth())
+                                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        listOf("flat" to "Επίπεδη", "mixed" to "Μικτή", "mountain" to "Ορεινή").forEach { (value,label) ->
+                                            FilterChip(selected = routeType == value, onClick = { routeType = value }, label = { Text(label) })
+                                        }
+                                    }
+                                    OutlinedTextField(value = routeEstimate, onValueChange = { routeEstimate = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }.take(7) }, label = { Text("Χιλιόμετρα (προαιρετικά)") }, modifier = Modifier.fillMaxWidth())
+                                    Button(onClick = {
+                                        val points = routePointsText.split(",").map { it.trim() }.filter { it.isNotBlank() }
+                                        val estimate = routeEstimate.replace(',', '.').toDoubleOrNull()
+                                        if (routeName.trim().length !in 2..100 || points.size !in 2..6 || points.any { it.length !in 2..80 } || (routeEstimate.isNotBlank() && (estimate == null || estimate !in 1.0..1000.0))) {
+                                            error = "Έλεγξε όνομα, 2–6 σημεία και χιλιόμετρα."
+                                        } else {
+                                            val fields = JSONObject().put("name", routeName.trim()).put("points", JSONArray(points)).put("routeType", routeType).put("estimate", estimate ?: JSONObject.NULL)
+                                            if (routeEditId.isNotBlank()) fields.put("id", routeEditId)
+                                            rideAction(if (routeEditId.isBlank()) "saveRoute" else "editRoute", fields, if (routeEditId.isBlank()) "Η διαδρομή αποθηκεύτηκε." else "Η διαδρομή ενημερώθηκε.")
+                                            routeEditId = ""; routeName = ""; routePointsText = ""; routeType = "flat"; routeEstimate = ""
+                                        }
+                                    }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(if (routeEditId.isBlank()) "Αποθήκευση διαδρομής" else "Αποθήκευση αλλαγών") }
+                                    if (routeEditId.isNotBlank()) TextButton(onClick = { routeEditId = ""; routeName = ""; routePointsText = ""; routeEstimate = "" }) { Text("Ακύρωση επεξεργασίας") }
+                                }
+
                                 "trash" -> {
                                     Text("Τα διαγραμμένα στοιχεία διατηρούνται για 30 ημέρες. Η επαναφορά δεν στέλνει Push.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
                                     Button(onClick = { loadTrash() }, enabled = !busy) { Text("Ανανέωση κάδου") }
