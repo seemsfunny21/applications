@@ -432,7 +432,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
         }
     }
 
-    LaunchedEffect(Unit) { refresh() }
+    LaunchedEffect(Unit) { refresh(); loadPushPreferences(); loadFcmStatus() }
     LaunchedEffect(tab, moreTab, chatPrivate, chatPeer) {
         if (tab == "more" && moreTab == "chat") {
             while (true) {
@@ -477,7 +477,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
             Text("Προβλέψεις", color = Color(0xFFF2F8FF), fontSize = 21.sp, fontWeight = FontWeight.Bold)
             Row {
                 TextButton(onClick = { refresh() }, enabled = !loading) { Text("↻") }
-                TextButton(onClick = onLogout) { Text("Έξοδος") }
+                TextButton(onClick = { logoutAndDisablePush() }) { Text("Έξοδος") }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
