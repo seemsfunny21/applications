@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import java.time.LocalDate
@@ -332,6 +333,33 @@ fun KairosScreen(context: Context, onBack: () -> Unit) {
             confirmButton = { TextButton(onClick = { showSearch = false }) { Text("Κλείσιμο") } }
         )
     }
+}
+
+private suspend fun currentKairosLocation(context: Context): Location? {
+    val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    if (!fine && !coarse) throw SecurityException("Δεν δόθηκε άδεια τοποθεσίας.")
+    val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+    val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+        .filter { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
+    if (providers.isEmpty()) return null
+    if (Build.VERSION.SDK_INT >= 30) {
+        return suspendCancellableCoroutine { continuation ->
+            val signal = CancellationSignal()
+            continuation.invokeOnCancellation { signal.cancel() }
+            try {
+                manager.getCurrentLocation(providers.first(), signal, ContextCompat.getMainExecutor(context)) { location ->
+                    if (continuation.isActive) continuation.resume(location)
+                }
+            } catch (e: Exception) {
+                if (continuation.isActive) continuation.resume(null)
+            }
+        }
+    }
+    return providers.mapNotNull { provider ->
+        runCatching { manager.getLastKnownLocation(provider) }.getOrNull()
+    }.filter { System.currentTimeMillis() - it.time <= 2 * 60 * 60 * 1000L }
+        .minByOrNull { if (it.hasAccuracy()) it.accuracy else Float.MAX_VALUE }
 }
 
 @Composable
