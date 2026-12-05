@@ -193,7 +193,7 @@ class NativeLocalDatabase private constructor(context: Context) :
 
     fun parkingPositions(limit: Int = 5): List<NativeParkingPosition> {
         return readableDatabase.query(
-            "parking_positions", null, null, null, null, null, "saved_at DESC", limit.coerceIn(1, 500).toString()
+            "parking_positions", null, null, null, null, null, "saved_at DESC", limit.coerceIn(1, 5).toString()
         ).use { cursor ->
             buildList {
                 while (cursor.moveToNext()) add(
