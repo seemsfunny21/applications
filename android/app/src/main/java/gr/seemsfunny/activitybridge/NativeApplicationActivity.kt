@@ -29,6 +29,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -176,6 +177,26 @@ private fun NativeModuleCard(item: NativeModule, onClick: () -> Unit) {
 
 @Composable
 private fun NativeModuleHost(module: NativeModule, onBack: () -> Unit) {
+    val context = LocalContext.current
+    if (module == NativeModule.STAFF || module == NativeModule.ADEIES) {
+        var authenticated by remember(module.route) {
+            mutableStateOf(!NativeAuthRepository.sessionToken(context).isNullOrBlank())
+        }
+        if (!authenticated) {
+            NativeLoginScreen(context, module.title, onBack) { authenticated = true }
+        } else {
+            WorkDirectoryScreen(
+                context = context,
+                mode = module.route,
+                onBack = onBack,
+                onLogout = {
+                    NativeAuthRepository.logout(context)
+                    authenticated = false
+                }
+            )
+        }
+        return
+    }
     if (module == NativeModule.ACTIVITY) {
         ActivityScreen(context = LocalContext.current, onBack = onBack)
         return
