@@ -103,17 +103,6 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
     }
 
 
-    fun saveLocal() {
-        NativeWarehouseRepository.save(context, data)
-        data = JSONObject(data.toString())
-        if (cloudMode == "synced") {
-            scope.launch {
-                delay(700)
-                refreshCloud()
-            }
-        }
-    }
-
     fun refreshRoster() {
         if (rosterBusy) return
         rosterBusy = true
@@ -204,6 +193,17 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
                 cloudMessage = "⚠ Τοπικό ιστορικό · ${e.message ?: "Αποτυχία συγχρονισμού"}"
                 error = e.message ?: "Δεν έγινε συγχρονισμός."
             } finally { cloudBusy = false }
+        }
+    }
+
+    fun saveLocal() {
+        NativeWarehouseRepository.save(context, data)
+        data = JSONObject(data.toString())
+        if (cloudMode == "synced") {
+            scope.launch {
+                delay(700)
+                refreshCloud()
+            }
         }
     }
 
