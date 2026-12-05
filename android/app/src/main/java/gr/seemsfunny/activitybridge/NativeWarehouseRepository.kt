@@ -300,7 +300,9 @@ object NativeWarehouseRepository {
             JSONObject.quote(key) + ":" + stable(value.opt(key))
         }
         is JSONArray -> (0 until value.length()).joinToString(prefix = "[", postfix = "]") { stable(value.opt(it)) }
-        else -> JSONObject.valueToString(value)
+        is String -> JSONObject.quote(value)
+        is Number, is Boolean -> value.toString()
+        else -> JSONObject.quote(value.toString())
     }
 
     private fun normalizeName(value: String): String =
