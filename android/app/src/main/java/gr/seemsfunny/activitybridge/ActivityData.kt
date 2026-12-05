@@ -112,7 +112,7 @@ object ActivityData {
     fun importAppleXml(xml: String): ActivityImportResult {
         require(xml.length <= 20 * 1024 * 1024) { "Το XML υπερβαίνει τα 20 MB." }
         val parser = Xml.newPullParser()
-        parser.setFeature(XmlPullParser.FEATURE_PROCESS_DOCDECL, false)
+        runCatching { parser.setFeature(XmlPullParser.FEATURE_PROCESS_DOCDECL, false) }
         parser.setInput(xml.reader())
         val records = mutableListOf<ActivityRecord>()
         var skipped = 0
