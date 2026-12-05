@@ -78,6 +78,30 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
     var importBackupRaw by remember { mutableStateOf<String?>(null) }
     var conflictConfirm by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val exportBackupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
+        if (uri != null) scope.launch {
+            withContext(Dispatchers.IO) {
+                context.contentResolver.openOutputStream(uri)?.use { it.write(NativeWarehouseRepository.backup(data).toByteArray(Charsets.UTF_8)) }
+            }
+            status = "Το backup εξήχθη."
+        }
+    }
+    val importBackupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) scope.launch {
+            try {
+                val raw = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: error("Δεν διαβάστηκε το αρχείο.")
+                }
+                val imported = NativeWarehouseRepository.importBackup(raw)
+                NativeWarehouseRepository.saveSafetyBackup(context, data)
+                data = imported
+                NativeWarehouseRepository.save(context, data)
+                status = "Το backup εισήχθη. Έλεγξε τον συγχρονισμό πριν συνεχίσεις."
+                cloudMode = "conflict"
+            } catch (e: Exception) { error = e.message ?: "Μη έγκυρο backup." }
+        }
+    }
+
 
     fun saveLocal() {
         NativeWarehouseRepository.save(context, data)
@@ -560,29 +584,7 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
         )
     }
 
-    val exportBackupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
-        if (uri != null) scope.launch {
-            withContext(Dispatchers.IO) {
-                context.contentResolver.openOutputStream(uri)?.use { it.write(NativeWarehouseRepository.backup(data).toByteArray(Charsets.UTF_8)) }
-            }
-            status = "Το backup εξήχθη."
-        }
-    }
-    val importBackupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        if (uri != null) scope.launch {
-            try {
-                val raw = withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: error("Δεν διαβάστηκε το αρχείο.")
-                }
-                val imported = NativeWarehouseRepository.importBackup(raw)
-                NativeWarehouseRepository.saveSafetyBackup(context, data)
-                data = imported
-                NativeWarehouseRepository.save(context, data)
-                status = "Το backup εισήχθη. Έλεγξε τον συγχρονισμό πριν συνεχίσεις."
-                cloudMode = "conflict"
-            } catch (e: Exception) { error = e.message ?: "Μη έγκυρο backup." }
-        }
-    }
+
 
     if (conflictConfirm) {
         AlertDialog(
