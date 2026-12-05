@@ -519,9 +519,15 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                     }
                 }
                 val stats = jsonObjects(game.optJSONArray("stats"))
+                fun assetValue(personId: String): Long {
+                    val profile = shopProfiles.firstOrNull { it.optString("id") == personId } ?: return 0L
+                    val owned = jsonStrings(profile.optJSONArray("collection")).toSet()
+                    return shopCatalog.filter { it.optString("code") in owned && it.optString("category") != "gift" }
+                        .sumOf { it.optLong("price") }
+                }
                 val sorted = players.sortedByDescending { p ->
                     val stat = stats.firstOrNull { it.optString("id") == p.optString("id") } ?: JSONObject()
-                    if (rankingPeriod == "wealth") p.optLong("chips") else stat.optLong(rankingPeriod)
+                    if (rankingPeriod == "wealth") p.optLong("chips") + assetValue(p.optString("id")) else stat.optLong(rankingPeriod)
                 }
                 sorted.forEachIndexed { index, person ->
                     val stat = stats.firstOrNull { it.optString("id") == person.optString("id") } ?: JSONObject()
@@ -531,7 +537,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                                 Text("${index + 1}. ${person.optString("nickname")}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 Text("${stat.optInt("wins")} νίκες · ${stat.optInt("losses")} ήττες", color = Color(0xFF91AAC4), fontSize = 9.sp)
                             }
-                            Text("${formatCoins(if (rankingPeriod == "wealth") person.optLong("chips") else stat.optLong(rankingPeriod))} 🪙", color = Color(0xFF8FC8FF), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text("${formatCoins(if (rankingPeriod == "wealth") person.optLong("chips") + assetValue(person.optString("id")) else stat.optLong(rankingPeriod))} 🪙", color = Color(0xFF8FC8FF), fontWeight = FontWeight.Bold, fontSize = 11.sp)
                             TextButton(onClick = { profileTarget = person.optString("id"); tab = "profile" }) { Text("Προφίλ") }
                         }
                     }
