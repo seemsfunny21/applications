@@ -43,7 +43,7 @@ private object NativeGameStore {
 
 private fun JSONArray?.nativeIntList(expected: Int): List<Int>? {
     if (this == null || length() != expected) return null
-    return (0 until length()).map { optInt(it, -1) }.takeIf { values -> values.all { it >= 0 } }
+    return (0 until length()).map { optInt(it, -1) }.takeIf { values -> values.all { it in 0..9 } }
 }
 
 private fun JSONArray?.nativeSignedIntList(expected: Int, minimum: Int, maximum: Int): List<Int>? {
