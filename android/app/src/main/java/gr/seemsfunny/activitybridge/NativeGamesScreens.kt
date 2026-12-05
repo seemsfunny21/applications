@@ -24,17 +24,91 @@ private val GameBg = Color(0xFF071426)
 private val GameCard = Color(0xFF123456)
 private val GameBlue = Color(0xFF70BFFF)
 private val GameText = Color(0xFFF2F8FF)
-private val SudokuSolved = intArrayOf(
-    1,2,3,4,5,6,7,8,9, 4,5,6,7,8,9,1,2,3, 7,8,9,1,2,3,4,5,6,
-    2,3,4,5,6,7,8,9,1, 5,6,7,8,9,1,2,3,4, 8,9,1,2,3,4,5,6,7,
-    3,4,5,6,7,8,9,1,2, 6,7,8,9,1,2,3,4,5, 9,1,2,3,4,5,6,7,8
-)
+private data class NativeSudokuPuzzle(val puzzle: List<Int>, val solution: List<Int>, val level: String)
+
+private object NativeSudokuEngine {
+    private const val FULL = 0x3FE
+    private fun shuffle(values: List<Int>): List<Int> = values.shuffled()
+    private fun solution(): List<Int> {
+        val bands=shuffle((0..2).toList())
+        val rows=bands.flatMap { b -> shuffle((0..2).toList()).map { b*3+it } }
+        val stacks=shuffle((0..2).toList())
+        val cols=stacks.flatMap { b -> shuffle((0..2).toList()).map { b*3+it } }
+        val digits=shuffle((1..9).toList())
+        fun pattern(r:Int,c:Int)=(r*3+r/3+c)%9
+        return rows.flatMap { r -> cols.map { c -> digits[pattern(r,c)] } }
+    }
+    private fun countSolutions(input: List<Int>, limit: Int = 2): Int {
+        if(input.size!=81 || input.any { it !in 0..9 }) return 0
+        val board=input.toIntArray()
+        val rows=IntArray(9); val cols=IntArray(9); val boxes=IntArray(9)
+        for(i in 0 until 81) {
+            val v=board[i]; if(v==0) continue
+            val r=i/9; val c=i%9; val b=(r/3)*3+c/3; val bit=1 shl v
+            if((rows[r] or cols[c] or boxes[b]) and bit != 0) return 0
+            rows[r]=rows[r] or bit; cols[c]=cols[c] or bit; boxes[b]=boxes[b] or bit
+        }
+        var found=0
+        fun visit() {
+            if(found>=limit) return
+            var best=-1; var bestMask=0; var bestCount=10
+            for(i in 0 until 81) {
+                if(board[i]!=0) continue
+                val r=i/9; val c=i%9; val b=(r/3)*3+c/3
+                val mask=FULL and (rows[r] or cols[c] or boxes[b]).inv()
+                val count=Integer.bitCount(mask)
+                if(count==0) return
+                if(count<bestCount) { best=i; bestMask=mask; bestCount=count; if(count==1) break }
+            }
+            if(best<0) { found++; return }
+            val r=best/9; val c=best%9; val b=(r/3)*3+c/3
+            var digits=bestMask
+            while(digits!=0 && found<limit) {
+                val bit=digits and -digits; val v=Integer.numberOfTrailingZeros(bit)
+                board[best]=v; rows[r]=rows[r] or bit; cols[c]=cols[c] or bit; boxes[b]=boxes[b] or bit
+                visit()
+                board[best]=0; rows[r]=rows[r] xor bit; cols[c]=cols[c] xor bit; boxes[b]=boxes[b] xor bit
+                digits=digits and (digits-1)
+            }
+        }
+        visit()
+        return found
+    }
+    fun generate(level: String): NativeSudokuPuzzle {
+        val clues=when(level) { "Εύκολο"->42; "Δύσκολο"->32; "Ειδικός"->28; else->36 }
+        var best: NativeSudokuPuzzle?=null
+        repeat(3) {
+            val solved=solution()
+            val puzzle=solved.toMutableList()
+            for(i in (0 until 81).shuffled()) {
+                if(puzzle.count { it!=0 }<=clues) break
+                val old=puzzle[i]; puzzle[i]=0
+                if(countSolutions(puzzle)!=1) puzzle[i]=old
+            }
+            val candidate=NativeSudokuPuzzle(puzzle.toList(),solved,level)
+            if(best==null || candidate.puzzle.count { it!=0 } < best!!.puzzle.count { it!=0 }) best=candidate
+            if(candidate.puzzle.count { it!=0 }<=clues) return candidate
+        }
+        return best!!
+    }
+    fun candidates(board: List<Int>, index: Int): List<Int> {
+        if(index !in 0..80) return emptyList()
+        val r=index/9; val c=index%9
+        val used=mutableSetOf<Int>()
+        for(k in 0..8) {
+            used.add(board[r*9+k]); used.add(board[k*9+c])
+            used.add(board[(r/3*3+k/3)*9+c/3*3+k%3])
+        }
+        return (1..9).filter { it !in used }
+    }
+}
 
 @Composable
 fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
     var puzzleNo by rememberSaveable { mutableIntStateOf(0) }
     var difficulty by rememberSaveable { mutableStateOf("Κανονικό") }
-    var cells by remember { mutableStateOf(makeSudoku(puzzleNo, difficulty)) }
+    var puzzle by remember { mutableStateOf(NativeSudokuEngine.generate(difficulty)) }
+    var cells by remember { mutableStateOf(puzzle.puzzle) }
     var selected by rememberSaveable { mutableIntStateOf(-1) }
     var notesMode by rememberSaveable { mutableStateOf(false) }
     var paused by rememberSaveable { mutableStateOf(false) }
@@ -48,7 +122,7 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
         while (!paused && !finished) { delay(1000); seconds++ }
     }
 
-    val clues = remember(puzzleNo, difficulty) { makeSudoku(puzzleNo, difficulty).map { it > 0 } }
+    val clues = remember(puzzle) { puzzle.puzzle.map { it > 0 } }
     val complete = cells.all { it > 0 } && cells.indices.all { i ->
         val r=i/9; val c=i%9; val v=cells[i]
         (0..8).count { cells[r*9+it]==v }==1 &&
@@ -68,8 +142,8 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
             Text("Λάθη: $errors", color=GameText)
         }
         Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            listOf("Εύκολο","Κανονικό","Δύσκολο").forEach { level ->
-                FilterChip(selected=difficulty==level,onClick={difficulty=level;puzzleNo++;cells=makeSudoku(puzzleNo,level);selected=-1;seconds=0;errors=0;undo=emptyList();notes=emptyMap();finished=false},label={Text(level)})
+            listOf("Εύκολο","Μέτριο","Δύσκολο","Ειδικός").forEach { level ->
+                FilterChip(selected=difficulty==level,onClick={difficulty=level;puzzleNo++;puzzle=NativeSudokuEngine.generate(level);cells=puzzle.puzzle;selected=-1;seconds=0;errors=0;undo=emptyList();notes=emptyMap();finished=false},label={Text(level)})
             }
         }
         if (paused) {
@@ -108,7 +182,7 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
                                 undo=undo+listOf(cells.toIntArray())
                                 val next=cells.toMutableList()
                                 next[selected]=n
-                                if(next[selected]!=SudokuSolved[selected] && next[selected]!=0) errors++
+                                if(next[selected]!=puzzle.solution[selected] && next[selected]!=0) errors++
                                 cells=next
                                 notes=notes-(selected)
                             }
@@ -118,7 +192,7 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
             }
         }
         if(finished) Text("Ολοκληρώθηκε! Μπράβο!", color=Color(0xFF65D6A4), fontWeight=FontWeight.Bold)
-        Button(onClick={puzzleNo++;cells=makeSudoku(puzzleNo,difficulty);selected=-1;seconds=0;errors=0;undo=emptyList();notes=emptyMap();finished=false}, modifier=Modifier.fillMaxWidth()) { Text("Νέο παιχνίδι") }
+        Button(onClick={puzzleNo++;puzzle=NativeSudokuEngine.generate(difficulty);cells=puzzle.puzzle;selected=-1;seconds=0;errors=0;undo=emptyList();notes=emptyMap();finished=false}, modifier=Modifier.fillMaxWidth()) { Text("Νέο παιχνίδι") }
     }
 }
 
