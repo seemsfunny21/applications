@@ -193,6 +193,8 @@ object NativeWarehouseRepository {
             .put("season", data.optString("season", "winter"))
     }
 
+    fun sameCloudSnapshot(first: JSONObject, second: JSONObject): Boolean = comparable(first) == comparable(second)
+
     fun cloudDirty(data: JSONObject): Boolean {
         val base = data.optJSONObject("cloudBase") ?: return hasLocalWork(data)
         return comparable(cloudSnapshot(data)) != comparable(base)
