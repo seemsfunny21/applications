@@ -72,7 +72,6 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
     var error by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("") }
     var planDay by rememberSaveable { mutableStateOf(1) }
-    var planSeason by rememberSaveable { mutableStateOf("winter") }
     var newRoute by rememberSaveable { mutableStateOf("") }
     var period by rememberSaveable { mutableStateOf("month") }
     var showDone by rememberSaveable { mutableStateOf(false) }
@@ -82,6 +81,7 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
 
     fun saveLocal() {
         NativeWarehouseRepository.save(context, data)
+        data = JSONObject(data.toString())
         if (cloudMode == "synced") {
             scope.launch {
                 delay(700)
@@ -228,7 +228,7 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
     }
     fun entries(day: JSONObject, category: String, route: String): List<String> {
         val ids = day.optJSONObject("entries")?.optJSONObject(category)?.optJSONArray(route) ?: JSONArray()
-        return buildList { for (i in 0 until ids.length()) add(ids.optString(i) }
+        return buildList { for (i in 0 until ids.length()) add(ids.optString(i)) }
     }
     fun isSkipped(day: JSONObject, category: String, route: String) =
         day.optJSONObject("skipped")?.optJSONObject(category)?.optBoolean(route) == true
@@ -261,6 +261,7 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
     LaunchedEffect(Unit) {
         data = NativeWarehouseRepository.load(context)
         refreshRoster()
+        while (rosterBusy) delay(100)
         refreshCloud()
     }
 
@@ -605,12 +606,13 @@ private fun WarehouseTaskDialog(
     onSave: (List<String>) -> Unit,
     onSkip: () -> Unit
 ) {
-    val selected = remember(ref.category, ref.route, currentIds) { mutableStateListOf<String>().apply { addAll(currentIds) } }
     var search by remember { mutableStateOf("") }
     val fixed = ref.fixedFirstName?.let { first ->
         staff.filter { it.optString("name").trim().split(" ").firstOrNull().equals(first, true) && NativeWarehouseRepository.canSelect(data, it.optString("id"), date) }
     }?.singleOrNull()
-    if (selected.isEmpty() && fixed != null) selected.add(fixed.optString("id"))
+    val selected = remember(ref.category, ref.route) {
+        mutableStateListOf<String>().apply { addAll(currentIds.ifEmpty { fixed?.let { listOf(it.optString("id")) }.orEmpty() }) }
+    }
     val available = staff.filter { person ->
         val id = person.optString("id")
         val name = person.optString("name")
