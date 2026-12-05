@@ -310,7 +310,8 @@ private fun WorkAvatar(name: String, dataUrl: String?) {
     val bitmap = remember(dataUrl) {
         runCatching {
             val encoded = dataUrl?.substringAfter("base64,") ?: return@runCatching null
-            BitmapFactory.decodeByteArray(Base64.decode(encoded, Base64.DEFAULT), 0, Base64.DEFAULT)?.asImageBitmap()
+            val bytes = Base64.decode(encoded, Base64.DEFAULT)
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
         }.getOrNull()
     }
     if (bitmap != null) {
