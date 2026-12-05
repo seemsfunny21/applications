@@ -25,7 +25,9 @@ data class NativeParkingPosition(
     val latitude: Double,
     val longitude: Double,
     val accuracy: Float,
-    val savedAt: Long
+    val savedAt: Long,
+    val address: String,
+    val addressLookedUp: Boolean
 )
 
 class NativeLocalDatabase private constructor(context: Context) :
@@ -52,7 +54,9 @@ class NativeLocalDatabase private constructor(context: Context) :
                 latitude REAL NOT NULL,
                 longitude REAL NOT NULL,
                 accuracy REAL NOT NULL,
-                saved_at INTEGER NOT NULL
+                saved_at INTEGER NOT NULL,
+                address TEXT NOT NULL DEFAULT '',
+                address_looked_up INTEGER NOT NULL DEFAULT 0
             )""".trimIndent()
         )
         db.execSQL("CREATE INDEX reminders_date_time_idx ON reminders(date, at_time)")
@@ -187,7 +191,7 @@ class NativeLocalDatabase private constructor(context: Context) :
         return imported.size
     }
 
-    fun parkingPositions(limit: Int = 100): List<NativeParkingPosition> {
+    fun parkingPositions(limit: Int = 5): List<NativeParkingPosition> {
         return readableDatabase.query(
             "parking_positions", null, null, null, null, null, "saved_at DESC", limit.coerceIn(1, 500).toString()
         ).use { cursor ->
@@ -198,26 +202,41 @@ class NativeLocalDatabase private constructor(context: Context) :
                         cursor.getDouble(cursor.getColumnIndexOrThrow("latitude")),
                         cursor.getDouble(cursor.getColumnIndexOrThrow("longitude")),
                         cursor.getFloat(cursor.getColumnIndexOrThrow("accuracy")),
-                        cursor.getLong(cursor.getColumnIndexOrThrow("saved_at"))
+                        cursor.getLong(cursor.getColumnIndexOrThrow("saved_at")),
+                        cursor.getString(cursor.getColumnIndexOrThrow("address")),
+                        cursor.getInt(cursor.getColumnIndexOrThrow("address_looked_up")) != 0
                     )
                 )
             }
         }
     }
 
-    fun saveParkingPosition(latitude: Double, longitude: Double, accuracy: Float, savedAt: Long = System.currentTimeMillis()): Long {
+    fun saveParkingPosition(latitude: Double, longitude: Double, accuracy: Float, savedAt: Long = System.currentTimeMillis(), address: String = "", addressLookedUp: Boolean = false): Long {
         require(latitude.isFinite() && latitude in -90.0..90.0)
         require(longitude.isFinite() && longitude in -180.0..180.0)
         require(accuracy.isFinite() && accuracy >= 0f)
         val values = ContentValues().apply {
             put("latitude", latitude); put("longitude", longitude)
             put("accuracy", accuracy); put("saved_at", savedAt)
+            put("address", address.take(250)); put("address_looked_up", if (addressLookedUp) 1 else 0)
         }
         val id = writableDatabase.insertOrThrow("parking_positions", null, values)
         writableDatabase.execSQL(
-            "DELETE FROM parking_positions WHERE id NOT IN (SELECT id FROM parking_positions ORDER BY saved_at DESC LIMIT 500)"
+            "DELETE FROM parking_positions WHERE id NOT IN (SELECT id FROM parking_positions ORDER BY saved_at DESC LIMIT 5)"
         )
         return id
+    }
+
+    fun updateParkingAddress(id: Long, address: String, lookedUp: Boolean) {
+        writableDatabase.update(
+            "parking_positions",
+            ContentValues().apply {
+                put("address", address.take(250))
+                put("address_looked_up", if (lookedUp) 1 else 0)
+            },
+            "id=?",
+            arrayOf(id.toString())
+        )
     }
 
     fun deleteParkingPosition(id: Long) {
