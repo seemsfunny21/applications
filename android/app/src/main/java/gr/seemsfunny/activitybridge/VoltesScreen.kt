@@ -839,10 +839,17 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                                     Button(onClick = { confirm("Αποσύνδεση Admin;") { NativeVoltesRepository.adminLogout(context); refresh() } }) { Text("Αποσύνδεση Admin") }
                                 }
                                 "members" -> {
-                                    jsonObjects(adminAccounts.optJSONArray("members")).forEach { account ->
+                                    val activeIds = jsonStrings(adminAccounts.optJSONArray("activeMemberIds")).toSet()
+                                    publicMembers.forEach { account ->
+                                        val id = account.optString("id")
+                                        val active = id in activeIds
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                            Text("${account.optString("name")} · ${account.optString("status")}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
-                                            TextButton(onClick = { scope.launch { try { val result = withContext(Dispatchers.IO) { NativeVoltesRepository.adminIssueReset(context, account.optString("id")) }; fcmMessage = "Κωδικός επαναφοράς: ${result.optString("resetCode")}" } catch (e: Exception) { error = e.message ?: "Δεν εκδόθηκε κωδικός." } } }) { Text("Reset") }
+                                            Text("${account.optString("name")} · ${if (active) "Ενεργός" else "Χωρίς κωδικό"}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                                            if (active) TextButton(onClick = { scope.launch { try {
+                                                val result = withContext(Dispatchers.IO) { NativeVoltesRepository.adminIssueReset(context, id) }
+                                                status = "Κωδικός επαναφοράς για ${account.optString("name")}: ${result.optString("resetCode")}"
+                                            } catch (e: Exception) { error = e.message ?: "Δεν εκδόθηκε κωδικός." } } }) { Text("Reset") }
+                                            else TextButton(onClick = { memberTarget = id }) { Text("Αρχικός κωδικός") }
                                         }
                                     }
                                 }
