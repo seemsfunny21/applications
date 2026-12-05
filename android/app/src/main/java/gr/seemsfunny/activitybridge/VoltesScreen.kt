@@ -148,6 +148,11 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
     var routePointsText by rememberSaveable { mutableStateOf("") }
     var routeType by rememberSaveable { mutableStateOf("flat") }
     var routeEstimate by rememberSaveable { mutableStateOf("") }
+    var historyDate by rememberSaveable { mutableStateOf(LocalDate.now(ZoneId.of("Europe/Athens")).toString()) }
+    var historyTime by rememberSaveable { mutableStateOf("09:00") }
+    var historyTitle by rememberSaveable { mutableStateOf("") }
+    var historyRouteTemplateId by rememberSaveable { mutableStateOf("") }
+    var historyNotes by rememberSaveable { mutableStateOf("") }
     var adminAccounts by remember { mutableStateOf(JSONObject()) }
     var trashItems by remember { mutableStateOf(emptyList<JSONObject>()) }
     var showConfirm by remember { mutableStateOf(false) }
@@ -883,7 +888,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                             OutlinedTextField(value = adminPin, onValueChange = { adminPin = it.take(10) }, label = { Text("PIN Admin") }, visualTransformation = PasswordVisualTransformation())
                             Button(onClick = { scope.launch { busy = true; try { withContext(Dispatchers.IO) { NativeVoltesRepository.adminLogin(context, adminPin) }; refresh(); moreTab = "admin" } catch (e: Exception) { error = e.message ?: "Η είσοδος απέτυχε." } finally { busy = false } } }, enabled = !busy) { Text("Σύνδεση Admin") }
                         } else {
-                            Row { TextButton(onClick = { adminPanel = "overview" }) { Text("Επισκόπηση") }; TextButton(onClick = { adminPanel = "members" }) { Text("Μέλη") }; TextButton(onClick = { adminPanel = "backup" }) { Text("Backup") }; TextButton(onClick = { adminPanel = "routes" }) { Text("Διαδρομές") }; TextButton(onClick = { adminPanel = "stats" }) { Text("Στατιστικά") }; TextButton(onClick = { adminPanel = "trash"; loadTrash() }) { Text("Κάδος") } }
+                            Row { TextButton(onClick = { adminPanel = "overview" }) { Text("Επισκόπηση") }; TextButton(onClick = { adminPanel = "members" }) { Text("Μέλη") }; TextButton(onClick = { adminPanel = "backup" }) { Text("Backup") }; TextButton(onClick = { adminPanel = "routes" }) { Text("Διαδρομές") }; TextButton(onClick = { adminPanel = "stats" }) { Text("Στατιστικά") }; TextButton(onClick = { adminPanel = "history" }) { Text("Παλιά βόλτα") }; TextButton(onClick = { adminPanel = "trash"; loadTrash() }) { Text("Κάδος") } }
                             when (adminPanel) {
                                 "overview" -> {
                                     Text("${upcomingRides.size} προσεχείς · ${pastRides.size} ολοκληρωμένες · ${riders.size} ποδηλάτες", color = Color(0xFFB5CDE6))
