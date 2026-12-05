@@ -173,7 +173,7 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
                     Text("Έλεγχος HTTP των native ενοτήτων και των δύο παιχνιδιών που διατηρούνται.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Button(onClick = { checkApps() }, enabled = !auditBusy, modifier = Modifier.weight(1f)) { Text("Έλεγχος") }
-                        Button(onClick = { loadVersions() }, enabled = !auditBusy, modifier = Modifier.weight(1f)) { Text("Εκδόσεις GitHub") }
+                        Button(onClick = { loadVersions() }, enabled = !auditBusy, modifier = Modifier.weight(1f)) { Text("Ενημερώσεις GitHub") }
                     }
                     if (appHealth.isNotEmpty()) {
                         val good = appHealth.count { it.statusCode in 200..299 }
@@ -186,9 +186,9 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
                         }
                     }
                     if (versionsLoaded) {
-                        Text("Repositories GitHub (${versions.size})", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        Text("Τελευταίες ενημερώσεις (${versions.size})", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                         versions.take(15).forEach { repo ->
-                            Text("${repo.name} · ${repo.pushedAt.take(10)}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                            Text("${repo.name} · ενημέρωση ${repo.pushedAt.take(10)}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
                         }
                     }
                     if (auditBusy) Text("Έλεγχος…", color = Color(0xFF8FC8FF), fontSize = 10.sp)
