@@ -191,6 +191,12 @@ object KairosRepository {
         }
     }
 
+    fun currentCyclingScore(forecast: WeatherForecast): Int? {
+        val key = forecast.current.time.take(13)
+        val index = forecast.hourly.indexOfFirst { it.time.take(13) >= key }
+        return score(forecast.hourly.getOrNull(index.coerceAtLeast(0)) ?: return null)
+    }
+
     private fun score(hour: WeatherHour): Int? {
         if (!hour.isDay) return null
         var value = 100.0
