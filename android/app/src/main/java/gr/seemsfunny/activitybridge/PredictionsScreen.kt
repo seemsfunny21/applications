@@ -79,10 +79,11 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     var message by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
     val picks = remember { mutableStateMapOf<String, String>() }
-    var stake by rememberSaveable { mutableStateOf("100") }
+    var ticketStake by rememberSaveable { mutableStateOf("10") }
+    var bankAmount by rememberSaveable { mutableStateOf("100") }
     var ticketCount by rememberSaveable { mutableStateOf(1) }
     val ticketGroups = remember { mutableStateMapOf<String, Int>() }
-    val ticketStakes = remember { mutableStateListOf(100, 100, 100) }
+    val ticketStakes = remember { mutableStateListOf(10, 10, 10) }
     var rankingPeriod by rememberSaveable { mutableStateOf("wealth") }
     var casinoMode by rememberSaveable { mutableStateOf("blackjack") }
     var casinoStake by rememberSaveable { mutableStateOf("10") }
@@ -102,10 +103,8 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     var adminBusy by remember { mutableStateOf(false) }
     var adminStatsDays by rememberSaveable { mutableStateOf(30) }
     var adminStatsSeason by rememberSaveable { mutableStateOf("all") }
-    var customTitle by remember { mutableStateOf("") }
-    var changeCurrent by remember { mutableStateOf("") }
-    var changeNext by remember { mutableStateOf("") }
-    var changeRepeat by remember { mutableStateOf("") }
+    var adminAnnouncement by remember { mutableStateOf("") }
+    var adminNewPin by remember { mutableStateOf("") }
     var departureWorker by rememberSaveable { mutableStateOf("") }
     var departureBucket by rememberSaveable { mutableStateOf(1) }
     var departureStake by rememberSaveable { mutableStateOf("50") }
@@ -394,11 +393,11 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                         }
                     }
                     if (ticketCount == 1) {
-                        OutlinedTextField(value = stake, onValueChange = { stake = it.filter(Char::isDigit).take(4) }, label = { Text("Ποντάρισμα 10–1.000") }, singleLine = true)
+                        OutlinedTextField(value = ticketStake, onValueChange = { ticketStake = it.filter(Char::isDigit).take(4) }, label = { Text("Ποντάρισμα 10–1.000") }, singleLine = true)
                         val totalOdds = selectedEvents.fold(1.0) { acc, event ->
                             acc * (marketOptions(event).firstOrNull { it.optString("key") == picks[event.optString("id")] }?.optDouble("odds") ?: 1.0)
                         }
-                        val amount = stake.toLongOrNull() ?: 0L
+                        val amount = ticketStake.toLongOrNull() ?: 0L
                         Text("Συνολική απόδοση ${formatOdds(totalOdds)} · Πιθανή επιστροφή ${formatCoins((amount * totalOdds).toLong())} 🪙", color = Color(0xFF8FC8FF), fontSize = 11.sp)
                         Button(onClick = {
                             if (amount !in 10..1000 || amount > available || !game.optBoolean("sync_ok") || phase != "open") error = "Μη έγκυρο ποντάρισμα ή ανεπαρκές υπόλοιπο."
@@ -459,9 +458,9 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                     Text("Αίτημα δανείου: ${formatCoins(myRequest.optLong("principal"))} 🪙 · Αναμονή", color = Color(0xFFFFD28A))
                     Button(onClick = { action("bank", JSONObject().put("operation", "cancel").put("id", myRequest.optString("id")), "Το αίτημα ακυρώθηκε.") }) { Text("Ακύρωση αιτήματος") }
                 } else {
-                    OutlinedTextField(value = stake, onValueChange = { stake = it.filter(Char::isDigit).take(3) }, label = { Text("Ποσό δανείου 50–300") }, singleLine = true)
+                    OutlinedTextField(value = bankAmount, onValueChange = { bankAmount = it.filter(Char::isDigit).take(3) }, label = { Text("Ποσό δανείου 50–300") }, singleLine = true)
                     Button(onClick = {
-                        val n = stake.toIntOrNull() ?: 0
+                        val n = bankAmount.toIntOrNull() ?: 0
                         if (n !in 50..300) error = "Το ποσό πρέπει να είναι 50–300."
                         else action("bank", JSONObject().put("operation", "request").put("amount", n), "Το αίτημα δημοσιεύθηκε.")
                     }, enabled = !busy && bank.optBoolean("borrow_available")) { Text("Ζήτησε δάνειο") }
@@ -588,8 +587,6 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                 if (own) {
                     Button(onClick = { avatarLauncher.launch("image/*") }) { Text("Αλλαγή φωτογραφίας") }
                     TextButton(onClick = { action("avatar", JSONObject().put("avatar", JSONObject.NULL), "Η φωτογραφία αφαιρέθηκε.") }) { Text("Αφαίρεση φωτογραφίας") }
-                    OutlinedTextField(value = customTitle, onValueChange = { customTitle = it.take(50) }, label = { Text("Προσωπικός τίτλος") }, singleLine = true)
-                    Button(onClick = { action("custom_title", JSONObject().put("title", customTitle), "Ο τίτλος ενημερώθηκε.") }) { Text("Αποθήκευση τίτλου") }
                     Button(onClick = { tab = "more"; moreTab = "settings" }) { Text("Ρυθμίσεις λογαριασμού") }
                 } else if (isAdmin) {
                     TextButton(onClick = { tab = "more"; moreTab = "admin" }) { Text("Διαχείριση μέλους") }
@@ -703,15 +700,11 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                     }
                     "settings" -> {
                         Text("Ρυθμίσεις λογαριασμού", color = Color.White, fontWeight = FontWeight.Bold)
-                        OutlinedTextField(value = changeCurrent, onValueChange = { changeCurrent = it.take(15) }, label = { Text("Τρέχον PIN / κωδικός") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                        OutlinedTextField(value = changeNext, onValueChange = { changeNext = it.take(15) }, label = { Text("Νέο PIN / κωδικός") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                        OutlinedTextField(value = changeRepeat, onValueChange = { changeRepeat = it.take(15) }, label = { Text("Επανάληψη νέου") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                        Button(onClick = {
-                            if (changeCurrent.isBlank() || changeNext.length !in 4..15 || changeNext != changeRepeat || changeNext == "1234") error = "Έλεγξε τους κωδικούς."
-                            else action("change_credential", JSONObject().put("current", changeCurrent).put("next", changeNext), "Ο κωδικός άλλαξε.")
-                        }, enabled = !busy) { Text("Αλλαγή PIN / κωδικού") }
-                        Text("Οι ειδοποιήσεις Push παραμένουν συνδεδεμένες με την PWA. Η native έκδοση δεν ενεργοποιεί Web Push μέσα στο APK.", color = Color(0xFF91AAC4), fontSize = 10.sp)
+                        Text("Οι ειδοποιήσεις Push λειτουργούν στην PWA μέσω Web Push. Το Android APK δεν έχει ακόμη δική του σύνδεση Firebase Cloud Messaging, επομένως δεν εμφανίζω ψεύτικη κατάσταση ενεργοποίησης.", color = Color(0xFF91AAC4), fontSize = 10.sp)
+                        Text("Η αλλαγή PIN δεν υποστηρίζεται από το τρέχον endpoint λογαριασμού. Το PIN δεν αποθηκεύεται στη συσκευή· μόνο το session token φυλάσσεται κρυπτογραφημένο.", color = Color(0xFF91AAC4), fontSize = 10.sp)
+                        Button(onClick = { refresh() }, modifier = Modifier.fillMaxWidth()) { Text("Ανανέωση στοιχείων λογαριασμού") }
                     }
+
                     "admin" -> {
                         if (!isAdmin) Text("Δεν έχεις δικαιώματα Admin.", color = Color(0xFFFFA8B5))
                         else {
