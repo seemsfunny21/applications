@@ -286,7 +286,7 @@ private fun reversiMove(board: List<Int>, at: Int, player: Int): List<Int> {
 
 @Composable
 fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
-    var board by remember { mutableStateOf<List<Int>>(List(64){0}.toMutableList().also { it[27]=1;it[36]=1;it[28]=-1;it[35]=-1 }) }
+    var board by remember { mutableStateOf<List<Int>>(List(64){0}.toMutableList().also { it[27]=-1;it[36]=-1;it[28]=1;it[35]=1 }) }
     var player by rememberSaveable { mutableIntStateOf(1) }
     var mode by rememberSaveable { mutableStateOf("Υπολογιστής") }
     var difficulty by rememberSaveable { mutableStateOf("Κανονικό") }
