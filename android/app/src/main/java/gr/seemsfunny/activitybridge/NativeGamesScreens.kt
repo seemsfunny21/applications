@@ -125,18 +125,62 @@ private object NativeSudokuEngine {
 
 @Composable
 fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
+    val saved = remember { NativeGameStore.load(context, "sudoku") }
     var puzzleNo by rememberSaveable { mutableIntStateOf(0) }
-    var difficulty by rememberSaveable { mutableStateOf("Κανονικό") }
-    var puzzle by remember { mutableStateOf(NativeSudokuEngine.generate(difficulty)) }
-    var cells by remember { mutableStateOf(puzzle.puzzle) }
-    var selected by rememberSaveable { mutableIntStateOf(-1) }
+    var difficulty by rememberSaveable {
+        mutableStateOf(saved?.optString("difficulty")?.takeIf { it in setOf("Εύκολο", "Μέτριο", "Δύσκολο", "Ειδικός") } ?: "Κανονικό")
+    }
+    var puzzle by remember {
+        mutableStateOf(
+            saved?.let {
+                val givens = it.optJSONArray("puzzle")?.nativeIntList(81)
+                val solution = it.optJSONArray("solution")?.nativeIntList(81)
+                if (givens != null && solution != null) NativeSudokuPuzzle(givens, solution, difficulty) else null
+            } ?: NativeSudokuEngine.generate(difficulty)
+        )
+    }
+    var cells by remember { mutableStateOf(saved?.optJSONArray("cells")?.nativeIntList(81) ?: puzzle.puzzle) }
+    var selected by rememberSaveable { mutableIntStateOf(saved?.optInt("selected", -1)?.coerceIn(-1, 80) ?: -1) }
     var notesMode by rememberSaveable { mutableStateOf(false) }
     var paused by rememberSaveable { mutableStateOf(false) }
-    var seconds by rememberSaveable { mutableIntStateOf(0) }
-    var errors by rememberSaveable { mutableIntStateOf(0) }
-    var undo by remember { mutableStateOf(listOf<IntArray>()) }
-    var notes by remember { mutableStateOf<Map<Int, Set<Int>>>(emptyMap()) }
-    var finished by rememberSaveable { mutableStateOf(false) }
+    var seconds by rememberSaveable { mutableIntStateOf(saved?.optInt("seconds", 0)?.coerceAtLeast(0) ?: 0) }
+    var errors by rememberSaveable { mutableIntStateOf(saved?.optInt("errors", 0)?.coerceAtLeast(0) ?: 0) }
+    var undo by remember {
+        mutableStateOf(buildList {
+            val rows = saved?.optJSONArray("undo") ?: JSONArray()
+            for (i in 0 until rows.length()) rows.optJSONArray(i)?.nativeIntList(81)?.let { add(it.toIntArray()) }
+        })
+    }
+    var notes by remember {
+        mutableStateOf(buildMap {
+            val obj = saved?.optJSONObject("notes") ?: JSONObject()
+            val keys = obj.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val values = obj.optJSONArray(key)?.nativeIntList(obj.optJSONArray(key)?.length() ?: 0).orEmpty().filter { it in 1..9 }.toSet()
+                key.toIntOrNull()?.takeIf { it in 0..80 && values.isNotEmpty() }?.let { put(it, values) }
+            }
+        })
+    }
+    var finished by rememberSaveable { mutableStateOf(saved?.optBoolean("finished", false) ?: false) }
+
+    LaunchedEffect(puzzle, cells, selected, notes, seconds, errors, finished, undo, difficulty) {
+        val notesJson = JSONObject()
+        notes.forEach { (index, values) -> notesJson.put(index.toString(), JSONArray(values.sorted())) }
+        val undoJson = JSONArray()
+        undo.forEach { undoJson.put(JSONArray(it.toList())) }
+        NativeGameStore.save(context, "sudoku", JSONObject()
+            .put("difficulty", difficulty)
+            .put("puzzle", JSONArray(puzzle.puzzle))
+            .put("solution", JSONArray(puzzle.solution))
+            .put("cells", JSONArray(cells))
+            .put("selected", selected)
+            .put("notes", notesJson)
+            .put("undo", undoJson)
+            .put("seconds", seconds)
+            .put("errors", errors)
+            .put("finished", finished))
+    }
 
     LaunchedEffect(paused, finished) {
         while (!paused && !finished) { delay(1000); seconds++ }
