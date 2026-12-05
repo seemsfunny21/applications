@@ -20,7 +20,7 @@ const modules = [
 ];
 for (const module of modules) assert.match(catalog, new RegExp("\\b" + module + "\\("), `Missing native catalog module: ${module}`);
 
-assert.match(manifest, /\.NativeApplicationActivity" android:exported="true">[\\s\\S]*?android\.intent\.action\.MAIN[\\s\\S]*?android\.intent\.category\.LAUNCHER/);
+assert.match(manifest, /<activity android:name="\\.NativeApplicationActivity"[^>]*android:launchMode="singleTop"[^>]*>[\\s\\S]*?android\\.intent\\.action\\.MAIN[\\s\\S]*?android\\.intent\\.category\\.LAUNCHER/);
 assert.doesNotMatch(manifest, /\.HomeActivity" android:exported="true">[\\s\\S]*?android\.intent\.action\.MAIN/);
 
 const screenRoutes = [
