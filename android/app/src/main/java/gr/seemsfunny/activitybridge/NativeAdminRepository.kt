@@ -6,6 +6,8 @@ import java.net.URL
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
 
 data class NativeAppHealth(
     val title: String,
@@ -38,10 +40,21 @@ object NativeAdminRepository {
         "Reversi" to "games/reversifunny"
     )
 
-    fun checkPublishedApps(): List<NativeAppHealth> = appPaths.map { (title, path) ->
+    fun checkPublishedApps(): List<NativeAppHealth> {
+        val executor = Executors.newFixedThreadPool(5)
+        return try {
+            executor.invokeAll(appPaths.map { (title, path) ->
+                Callable { checkOne(title, path) }
+            }).map { it.get() }
+        } finally {
+            executor.shutdownNow()
+        }
+    }
+
+    private fun checkOne(title: String, path: String): NativeAppHealth {
         val checked = DateTimeFormatter.ofPattern("HH:mm:ss")
             .withZone(ZoneId.systemDefault()).format(Instant.now())
-        try {
+        return try {
             val connection = (URL("https://seemsfunny21.github.io/$path/?nativecheck=" + System.currentTimeMillis())
                 .openConnection() as HttpURLConnection).apply {
                 requestMethod = "HEAD"
