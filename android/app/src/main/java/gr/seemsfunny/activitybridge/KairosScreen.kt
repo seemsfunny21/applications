@@ -1,6 +1,12 @@
 package gr.seemsfunny.activitybridge
 
 import android.content.Context
+import android.Manifest
+import android.location.Location
+import android.location.LocationManager
+import android.os.Build
+import android.os.CancellationSignal
+import android.content.pm.PackageManager
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,7 +42,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -53,6 +62,29 @@ fun KairosScreen(context: Context, onBack: () -> Unit) {
     var searching by remember { mutableStateOf(false) }
     val results = remember { mutableStateListOf<WeatherPlace>() }
     val scope = rememberCoroutineScope()
+    var locationLoading by remember { mutableStateOf(false) }
+    var locationError by remember { mutableStateOf("") }
+    val locationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+        val granted = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true || grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (granted) {
+            locationLoading = true
+            scope.launch {
+                try {
+                    val location = currentKairosLocation(context)
+                    if (location != null) {
+                        val selected = WeatherPlace("Η τοποθεσία μου", "GPS", "", location.latitude, location.longitude)
+                        place = selected
+                        KairosRepository.savePlace(context, selected)
+                        showSearch = false
+                    } else locationError = "Δεν βρέθηκε πρόσφατη θέση GPS."
+                } catch (e: Exception) {
+                    locationError = e.message ?: "Δεν ήταν δυνατός ο εντοπισμός."
+                } finally {
+                    locationLoading = false
+                }
+            }
+        } else locationError = "Δεν δόθηκε άδεια τοποθεσίας."
+    }
 
     fun refresh() {
         if (loading) return
@@ -63,7 +95,7 @@ fun KairosScreen(context: Context, onBack: () -> Unit) {
                 forecast = KairosRepository.refresh(context, place)
                 stale = false
             } catch (e: Exception) {
-                val cached = KairosRepository.cachedForecast(context)
+                val cached = KairosRepository.cachedForecast(context, place)
                 if (cached != null) {
                     forecast = cached.first
                     stale = true
@@ -76,7 +108,7 @@ fun KairosScreen(context: Context, onBack: () -> Unit) {
     }
 
     LaunchedEffect(place.latitude, place.longitude) {
-        val cached = KairosRepository.cachedForecast(context)
+        val cached = KairosRepository.cachedForecast(context, place)
         if (cached != null) {
             forecast = cached.first
             stale = cached.second
@@ -116,6 +148,9 @@ fun KairosScreen(context: Context, onBack: () -> Unit) {
         forecast?.let { data ->
             val current = data.current
             val condition = weatherCondition(current.code)
+            val currentHour = data.hourly.firstOrNull { it.time.take(13) >= current.time.take(13) }
+            val currentDay = data.daily.firstOrNull()
+            val currentScore = KairosRepository.currentCyclingScore(data)
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF173B61))
@@ -130,6 +165,16 @@ fun KairosScreen(context: Context, onBack: () -> Unit) {
                         WeatherMetric("Ριπές", "${current.gust.toInt()} km/h")
                         WeatherMetric("Ενημέρωση", data.updatedAt.toClock())
                     }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        WeatherMetric("Βροχή", "§{currentHour?.rainProbability ?: 0}%")
+                        WeatherMetric("UV", currentHour?.uv?.let { String.format(Locale.US, "%.1f", it) } ?: "--")
+                        WeatherMetric("Ανατολή", currentDay?.sunrise?.clockText() ?: "--:--")
+                        WeatherMetric("Δύση", currentDay?.sunset?.clockText() ?: "--:--")
+                    }
+                    Text(
+                        "Μέγιστη §{currentDay?.maximum?.toInt() ?: "--"}° · Ελάχιστη §{currentDay?.minimum?.toInt() ?: "--"}° · Βροχόπτωση §{current.precipitation} mm",
+                        color = Color(0xFFD4E7F8), fontSize = 11.sp
+                    )
                     if (stale) Text("Προβολή αποθηκευμένων δεδομένων", color = Color(0xFFFFD28A), fontSize = 10.sp)
                 }
             }
@@ -168,12 +213,18 @@ fun KairosScreen(context: Context, onBack: () -> Unit) {
                             Text(weatherCondition(day.code).second, fontSize = 17.sp)
                             Text("${day.maximum.toInt()}° / ${day.minimum.toInt()}°", color = Color.White, fontSize = 12.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
                             Text("☔${day.rainProbability}%", color = Color(0xFFB5DFFF), fontSize = 10.sp, modifier = Modifier.weight(.7f), textAlign = TextAlign.End)
+                            Text("${day.wind.toInt()} km/h", color = Color(0xFF91AAC4), fontSize = 9.sp)
                         }
                     }
                 }
             }
 
             SectionTitle("Καλύτερες ώρες για ποδήλατο")
+            Text(
+                if (currentScore == null) "Τρέχουσα ώρα: εκτός φωτός ημέρας"
+                else "Τρέχουσα ώρα: §{cyclingLabel(currentScore)} · §{currentScore}/100",
+                color = Color(0xFF8FC8FF), fontSize = 11.sp, fontWeight = FontWeight.SemiBold
+            )
             val windows = KairosRepository.cyclingWindows(data)
             if (windows.isEmpty()) {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
@@ -221,6 +272,31 @@ fun KairosScreen(context: Context, onBack: () -> Unit) {
                         label = { Text("Πόλη ή περιοχή") },
                         singleLine = true
                     )
+                    Button(
+                        onClick = {
+                            locationError = ""
+                            val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                            val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                            if (fine || coarse) {
+                                locationLoading = true
+                                scope.launch {
+                                    try {
+                                        val location = currentKairosLocation(context)
+                                        if (location != null) {
+                                            val selected = WeatherPlace("Η τοποθεσία μου", "GPS", "", location.latitude, location.longitude)
+                                            place = selected
+                                            KairosRepository.savePlace(context, selected)
+                                            showSearch = false
+                                        } else locationError = "Δεν βρέθηκε πρόσφατη θέση GPS."
+                                    } catch (e: Exception) { locationError = e.message ?: "Δεν ήταν δυνατός ο εντοπισμός." }
+                                    finally { locationLoading = false }
+                                }
+                            } else locationPermissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                        },
+                        enabled = !locationLoading,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(if (locationLoading) "Εντοπισμός…" else "⌖ Χρήση τοποθεσίας συσκευής") }
+                    if (locationError.isNotBlank()) Text(locationError, color = Color(0xFFFFA8B5), fontSize = 11.sp)
                     Button(
                         onClick = {
                             if (searching || query.trim().length < 2) return@Button
@@ -272,14 +348,14 @@ private fun SectionTitle(value: String) {
 }
 
 private fun weatherCondition(code: Int): Pair<String, String> = when {
-    code == 0 -> "Αίθριος" to "☀️"
+    code == 0 -> "Αίθριος καιρός" to "☀️"
     code == 1 -> "Κυρίως αίθριος" to "🌤️"
     code == 2 -> "Λίγα σύννεφα" to "⛅"
     code == 3 -> "Συννεφιά" to "☁️"
     code == 45 || code == 48 -> "Ομίχλη" to "🌫️"
     code in 51..57 -> "Ψιχάλα" to "🌦️"
     code in 61..67 -> "Βροχή" to "🌧️"
-    code in 71..77 -> "Χιόνι" to "🌨️"
+    code in 71..77 -> "Χιονόπτωση" to "🌨️"
     code in 80..82 -> "Μπόρες" to "🌦️"
     code in 85..86 -> "Χιονομπόρες" to "🌨️"
     code >= 95 -> "Καταιγίδα" to "⛈️"
