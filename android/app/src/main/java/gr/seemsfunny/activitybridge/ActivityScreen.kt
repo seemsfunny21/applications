@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.permission.PermissionController
 import kotlinx.coroutines.Dispatchers
@@ -100,6 +101,7 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
     ) { result ->
         granted = result
         message = if (result.containsAll(readPermissions)) "Τα δικαιώματα ενημερώθηκαν." else "Δεν έχουν δοθεί όλα τα δικαιώματα Health Connect."
+        scope.launch { runCatching { refreshDailySteps() } }
     }
 
     fun reloadLocal() {
@@ -520,7 +522,10 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
                         Text("Αυτόματος βραδινός συγχρονισμός", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         Text("Προγραμματισμός μέσω Android WorkManager, με έλεγχο των αδειών Health Connect στο παρασκήνιο.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
                         TextButton(onClick = {
-                            if (!backgroundPermission.let { it in granted }) {
+                            val hc = client
+                            if (hc == null || hc.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND) != HealthConnectFeatures.FEATURE_STATUS_AVAILABLE) {
+                                error = "Η συσκευή δεν υποστηρίζει ανάγνωση Health Connect στο παρασκήνιο."
+                            } else if (backgroundPermission !in granted) {
                                 permissionLauncher.launch(readPermissions + backgroundPermission)
                             } else {
                                 backgroundEnabled = !backgroundEnabled
