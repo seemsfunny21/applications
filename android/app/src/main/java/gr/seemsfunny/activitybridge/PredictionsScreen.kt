@@ -405,7 +405,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                             acc * (marketOptions(event).firstOrNull { it.optString("key") == picks[event.optString("id")] }?.optDouble("odds") ?: 1.0)
                         }
                         val amount = ticketStake.toLongOrNull() ?: 0L
-                        Text("Συνολική απόδοση ${formatOdds(totalOdds)} · Πιθανή επιστροφή ${formatCoins((amount * totalOdds).toLong())} 🪙", color = Color(0xFF8FC8FF), fontSize = 11.sp)
+                        Text("Συνολική απόδοση ${formatOdds(totalOdds)} · Πιθανή επιστροφή ${formatCoins(cappedReturn(amount, totalOdds))} 🪙", color = Color(0xFF8FC8FF), fontSize = 11.sp)
                         Button(onClick = {
                             if (amount !in 10..1000 || amount > available || !game.optBoolean("sync_ok") || phase != "open") error = "Μη έγκυρο ποντάρισμα ή ανεπαρκές υπόλοιπο."
                             else action("place", JSONObject().put("ids", JSONArray(selectedEvents.map { it.optString("id") })).put("sides", JSONArray(selectedEvents.map { picks[it.optString("id")] })).put("stake", amount), "Το δελτίο καταχωρίστηκε οριστικά.")
@@ -842,6 +842,8 @@ private fun jsonInts(rows: JSONArray?): List<Int> = buildList {
     if (rows == null) return@buildList
     for (i in 0 until rows.length()) add(rows.optInt(i))
 }
+
+private fun cappedReturn(stake: Long, odds: Double): Long = (stake * odds).toLong().coerceIn(0L, 10_000L)
 
 private fun formatCoins(value: Long): String = String.format(Locale("el", "GR"), "%,d", value)
 private fun formatOdds(value: Double): String = String.format(Locale("el", "GR"), "%.2f", value)
