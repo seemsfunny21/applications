@@ -199,6 +199,13 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - The Predictions GitHub README describes a standalone preview, while the central Supabase project has an active deployed Predictions API and the app source calls it. Confirm the currently deployed behavior and rules from the live service before deciding which UI paths are production features.
 - The shared staff/leave/warehouse/route APIs use the Predictions session as a cross-app credential. Preserve this identity/session flow across the native suite instead of creating incompatible per-module logins.
 
+### Native notification gap requiring resolution
+- The existing Android WebView shell does not provide the browser Service Worker Web Push behavior used by the PWA modules.
+- Voltes has a deployed native FCM registration endpoint and FCM delivery path (`voltes-fcm` plus `voltes-push`), but the current Applications Android Gradle project does not include Firebase Messaging or a native FCM service/registration flow.
+- The Voltes setup note currently specifies Firebase Android application ID `gr.seemsfunny.applications.native`, while the existing signed Applications APK uses `gr.seemsfunny.applications`. Do not change the APK applicationId casually: that would break in-place updates. Resolve Firebase registration against the existing package before implementing FCM.
+- Reminder, Predictions, Douleia, Apothiki and Admin currently expose Web Push backends/preferences; their deployed dispatch paths must be extended or routed through a shared native FCM service if equivalent push behavior is required in the native APK.
+- Device registration, per-module categories/preferences, token rotation, disable/logout and server-side authorization need a unified acceptance checklist. A successful build alone cannot prove push delivery.
+
 ## Native architecture and parity requirements
 
 - Native Android navigation and screens; no remote app iframes/WebView as the implementation of the 12 sections.
