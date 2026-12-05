@@ -36,7 +36,6 @@
                 <data android:scheme="seemsfunnyactivity" android:host="sync"/>
             </intent-filter>
         </activity>
-        <activity android:name=".HomeActivity" android:exported="false" />
         <activity android:name=".NativeApplicationActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
