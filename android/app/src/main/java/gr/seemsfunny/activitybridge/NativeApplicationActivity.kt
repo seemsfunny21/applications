@@ -268,7 +268,7 @@ private fun NativeModuleHost(module: NativeModule, onBack: () -> Unit) {
         )
         Spacer(Modifier.height(18.dp))
         Text(
-            text = "Η native οθόνη αυτής της ενότητας βρίσκεται σε φάση υλοποίησης.",
+            text = "Δεν υπάρχει καταχωρισμένη native διαδρομή για αυτή την ενότητα.",
             color = NativeMuted,
             fontSize = 13.sp,
             textAlign = TextAlign.Center
