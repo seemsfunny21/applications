@@ -214,6 +214,65 @@ private fun reversiLegal(board: List<Int>, player: Int): Set<Int> {
         seen && rr in 0..7 && cc in 0..7 && board[rr*8+cc]==player
     } }.toSet()
 }
+private val reversiWeights = intArrayOf(
+    120,-20,20,5,5,20,-20,120,
+    -20,-40,-5,-5,-5,-5,-40,-20,
+    20,-5,15,3,3,15,-5,20,
+    5,-5,3,3,3,3,-5,5,
+    5,-5,3,3,3,3,-5,5,
+    20,-5,15,3,3,15,-5,20,
+    -20,-40,-5,-5,-5,-5,-40,-20,
+    120,-20,20,5,5,20,-20,120
+)
+private fun reversiEvaluate(board: List<Int>, player: Int): Int {
+    val other=-player
+    val mine=board.count { it==player }; val theirs=board.count { it==other }
+    val empty=64-mine-theirs
+    val myMoves=reversiLegal(board,player).size
+    val theirMoves=reversiLegal(board,other).size
+    if(empty==0 || (myMoves==0 && theirMoves==0)) {
+        val diff=mine-theirs
+        return if(diff>0) 100000+diff else if(diff<0) -100000+diff else 0
+    }
+    var positional=0
+    for(i in 0 until 64) {
+        if(board[i]==player) positional+=reversiWeights[i]
+        if(board[i]==other) positional-=reversiWeights[i]
+    }
+    return positional+(myMoves-theirMoves)*8+(mine-theirs)*(if(empty<15) 6 else 1)
+}
+private fun reversiMinimax(board: List<Int>, turn: Int, player: Int, depth: Int, alphaIn: Int, betaIn: Int): Int {
+    if(depth<=0) return reversiEvaluate(board,player)
+    val moves=reversiLegal(board,turn).sortedByDescending { reversiWeights[it] }
+    if(moves.isEmpty()) {
+        if(reversiLegal(board,-turn).isEmpty()) return reversiEvaluate(board,player)
+        return reversiMinimax(board,-turn,player,depth-1,alphaIn,betaIn)
+    }
+    val maximizing=turn==player
+    var alpha=alphaIn; var beta=betaIn
+    var best=if(maximizing) Int.MIN_VALUE else Int.MAX_VALUE
+    for(move in moves) {
+        val score=reversiMinimax(reversiMove(board,move,turn),-turn,player,depth-1,alpha,beta)
+        best=if(maximizing) maxOf(best,score) else minOf(best,score)
+        if(maximizing) alpha=maxOf(alpha,best) else beta=minOf(beta,best)
+        if(beta<=alpha) break
+    }
+    return best
+}
+private fun reversiChooseMove(board: List<Int>, player: Int, difficulty: String): Int? {
+    val moves=reversiLegal(board,player).toList()
+    if(moves.isEmpty()) return null
+    if(difficulty=="Εύκολο") return moves.random()
+    val depth=if(difficulty=="Δύσκολο") 4 else 2
+    val scored=moves.map { move ->
+        val next=reversiMove(board,move,player)
+        val bonus=if(difficulty=="Κανονικό") (next.count { it==player }-board.count { it==player })*2 else 0
+        move to (reversiMinimax(next,-player,player,depth-1,Int.MIN_VALUE,Int.MAX_VALUE)+bonus)
+    }
+    val best=scored.maxOf { it.second }
+    return scored.filter { it.second>=best-(if(difficulty=="Κανονικό") 6 else 0) }.random().first
+}
+
 private fun reversiMove(board: List<Int>, at: Int, player: Int): List<Int> {
     if(at !in 0..63 || at !in reversiLegal(board,player)) return board
     val next=board.toMutableList(); next[at]=player
@@ -231,15 +290,17 @@ fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
     var player by rememberSaveable { mutableIntStateOf(1) }
     var mode by rememberSaveable { mutableStateOf("Υπολογιστής") }
     var difficulty by rememberSaveable { mutableStateOf("Κανονικό") }
-    var history by remember { mutableStateOf(listOf<List<Int>>()) }
+    var history by remember { mutableStateOf(listOf<Pair<List<Int>, Int>>()) }
     var paused by rememberSaveable { mutableStateOf(false) }
-    var hint by rememberSaveable { mutableStateOf(false) }
+    var hint by rememberSaveable { mutableStateOf(true) }
+    var seconds by rememberSaveable { mutableIntStateOf(0) }
+    var resultRecorded by rememberSaveable { mutableStateOf(false) }
     val legal=reversiLegal(board,player)
     val black=board.count{it==1}; val white=board.count{it==-1}
     val over=legal.isEmpty() && reversiLegal(board,-player).isEmpty()
     fun apply(at:Int) {
         if(at !in legal || paused || over) return
-        history=history+listOf(board.toList())
+        history=history+listOf(board.toList() to player)
         board=reversiMove(board,at,player)
         player= -player
         if(reversiLegal(board,player).isEmpty() && reversiLegal(board,-player).isNotEmpty()) player= -player
@@ -247,15 +308,20 @@ fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
     LaunchedEffect(board,player,mode,paused,over) {
         if(mode=="Υπολογιστής" && player==-1 && !paused && !over) {
             delay(450)
-            val moves=reversiLegal(board,-1)
-            if(moves.isNotEmpty()) {
-                val chosen=when(difficulty) {
-                    "Εύκολο"->moves.first()
-                    "Δύσκολο"->moves.maxByOrNull { at -> (if(at/8 in listOf(0,7)) 5 else 0)+(if(at%8 in listOf(0,7)) 5 else 0)+reversiMove(board,at,-1).count{it==-1} }!!
-                    else->moves.maxByOrNull { at -> reversiMove(board,at,-1).count{it==-1} }!!
-                }
-                board=reversiMove(board,chosen,-1); player=1
-            } else player=1
+            val chosen=reversiChooseMove(board,-1,difficulty)
+            if(chosen!=null) board=reversiMove(board,chosen,-1)
+            player=1
+        }
+    }
+    LaunchedEffect(paused,over) {
+        while(!paused && !over) { delay(1000); seconds++ }
+    }
+    LaunchedEffect(over) {
+        if(over && !resultRecorded) {
+            val prefs=context.getSharedPreferences("native_reversi_stats",Context.MODE_PRIVATE)
+            val field=if(mode=="Υπολογιστής") when { black>white->"cpu_wins";white>black->"cpu_losses";else->"cpu_draws" } else when { black>white->"black_wins";white>black->"white_wins";else->"local_draws" }
+            prefs.edit().putInt(field,prefs.getInt(field,0)+1).apply()
+            resultRecorded=true
         }
     }
     Column(Modifier.fillMaxSize().background(GameBg).padding(12.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -267,6 +333,7 @@ fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
             Text("● $black",color=GameText,fontWeight=FontWeight.Bold)
             Text("○ $white",color=GameText,fontWeight=FontWeight.Bold)
+            Text("${seconds/60}:${(seconds%60).toString().padStart(2,'0')}",color=GameText)
         }
         Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
             FilterChip(selected=mode=="Υπολογιστής",onClick={mode="Υπολογιστής";player=1},label={Text("Υπολογιστής")})
@@ -290,8 +357,8 @@ fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
         }
         Text(if(over) when {black>white->"Νίκη μαύρων";white>black->"Νίκη λευκών";else->"Ισοπαλία"} else "Σειρά: ${if(player==1) "Μαύρα" else "Λευκά"}",color=if(over) Color(0xFF65D6A4) else GameText,fontWeight=FontWeight.Bold)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-            TextButton(onClick={if(history.isNotEmpty()){board=history.last().toMutableList();history=history.dropLast(1);player= -player}}){Text("↶ Αναίρεση")}
-            Button(onClick={board=List(64){0}.toMutableList().also{it[27]=1;it[36]=1;it[28]=-1;it[35]=-1};player=1;history=emptyList();paused=false}){Text("Νέο παιχνίδι")}
+            TextButton(onClick={if(history.isNotEmpty()){val previous=history.last();board=previous.first;player=previous.second;history=history.dropLast(1);resultRecorded=false}}){Text("↶ Αναίρεση")}
+            Button(onClick={board=List(64){0}.toMutableList().also{it[27]=-1;it[36]=-1;it[28]=1;it[35]=1};player=1;history=emptyList();paused=false;seconds=0;resultRecorded=false}){Text("Νέο παιχνίδι")}
         }
     }
 }
