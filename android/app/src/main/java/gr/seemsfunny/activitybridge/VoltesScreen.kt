@@ -197,7 +197,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
         }
     }
 
-    fun rideAction(action: String, fields: JSONObject = JSONObject(), success: String = "") {
+    fun rideAction(action: String, fields: JSONObject = JSONObject(), success: String = "", onSuccess: (() -> Unit)? = null) {
         if (busy) return
         busy = true
         scope.launch {
@@ -205,6 +205,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                 rideState = withContext(Dispatchers.IO) { NativeVoltesRepository.rideAction(context, action, fields) }
                 status = success.ifBlank { "Η ενέργεια ολοκληρώθηκε." }
                 error = ""
+                onSuccess?.invoke()
             } catch (e: Exception) { error = e.message ?: "Η ενέργεια βόλτας απέτυχε." }
             finally { busy = false }
         }
@@ -1032,8 +1033,12 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                                         } else {
                                             val fields = JSONObject().put("name", routeName.trim()).put("points", JSONArray(points)).put("routeType", routeType).put("estimate", estimate ?: JSONObject.NULL)
                                             if (routeEditId.isNotBlank()) fields.put("id", routeEditId)
-                                            rideAction(if (routeEditId.isBlank()) "saveRoute" else "editRoute", fields, if (routeEditId.isBlank()) "Η διαδρομή αποθηκεύτηκε." else "Η διαδρομή ενημερώθηκε.")
-                                            routeEditId = ""; routeName = ""; routePointsText = ""; routeType = "flat"; routeEstimate = ""
+                                            rideAction(
+                                                if (routeEditId.isBlank()) "saveRoute" else "editRoute",
+                                                fields,
+                                                if (routeEditId.isBlank()) "Η διαδρομή αποθηκεύτηκε." else "Η διαδρομή ενημερώθηκε.",
+                                                onSuccess = { routeEditId = ""; routeName = ""; routePointsText = ""; routeType = "flat"; routeEstimate = "" }
+                                            )
                                         }
                                     }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(if (routeEditId.isBlank()) "Αποθήκευση διαδρομής" else "Αποθήκευση αλλαγών") }
                                     if (routeEditId.isNotBlank()) TextButton(onClick = { routeEditId = ""; routeName = ""; routePointsText = ""; routeEstimate = "" }) { Text("Ακύρωση επεξεργασίας") }
