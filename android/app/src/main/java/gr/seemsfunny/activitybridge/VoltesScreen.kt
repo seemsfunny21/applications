@@ -934,6 +934,61 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                                         }
                                     }
                                 }
+                                "history" -> {
+                                    Text("Προσθήκη παλιάς βόλτας", color = Color.White, fontWeight = FontWeight.Bold)
+                                    OutlinedTextField(value = historyDate, onValueChange = { historyDate = it.take(10) }, label = { Text("Ημερομηνία YYYY-MM-DD") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(value = historyTime, onValueChange = { historyTime = it.take(5) }, label = { Text("Ώρα HH:MM") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(value = historyTitle, onValueChange = { historyTitle = it.take(100) }, label = { Text("Τίτλος (προαιρετικός)") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(value = finishKm, onValueChange = { finishKm = it.filter { ch -> ch.isDigit() || ch == '.' }.take(8) }, label = { Text("Απόσταση km") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(value = finishSpeed, onValueChange = { finishSpeed = it.filter { ch -> ch.isDigit() || ch == '.' }.take(6) }, label = { Text("Μέση ταχύτητα km/h") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(value = finishElevation, onValueChange = { finishElevation = it.filter(Char::isDigit).take(6) }, label = { Text("Υψομετρικά m") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(value = finishTime, onValueChange = { finishTime = it.take(6) }, label = { Text("Χρόνος κίνησης H:MM") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(value = finishStrava, onValueChange = { finishStrava = it.take(300) }, label = { Text("Σύνδεσμος Strava") }, modifier = Modifier.fillMaxWidth())
+                                    Text("Αποθηκευμένη διαδρομή (προαιρετικά)", color = Color.White, fontWeight = FontWeight.SemiBold)
+                                    FilterChip(selected = historyRouteTemplateId.isBlank(), onClick = { historyRouteTemplateId = "" }, label = { Text("Χωρίς") })
+                                    routeTemplates.forEach { route ->
+                                        FilterChip(selected = historyRouteTemplateId == route.optString("id"), onClick = { historyRouteTemplateId = route.optString("id") }, label = { Text(route.optString("name")) })
+                                    }
+                                    Text("Πραγματικοί συμμετέχοντες", color = Color.White, fontWeight = FontWeight.Bold)
+                                    riders.forEach { rider ->
+                                        val name = rider.optString("name")
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Checkbox(checked = name in finishAttendees, onCheckedChange = { if (it) finishAttendees.add(name) else finishAttendees.remove(name) })
+                                            Text(name, color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                                        }
+                                    }
+                                    Text("Ποιος δυσκολεύτηκε να ακολουθήσει;", color = Color.White, fontWeight = FontWeight.Bold)
+                                    finishAttendees.forEach { name ->
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Checkbox(checked = name in finishSlowed, onCheckedChange = { if (it) finishSlowed.add(name) else finishSlowed.remove(name) })
+                                            Text(name, color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                                        }
+                                    }
+                                    OutlinedTextField(value = historyNotes, onValueChange = { historyNotes = it.take(2000) }, label = { Text("Ιδιωτική παρατήρηση (προαιρετικά)") }, modifier = Modifier.fillMaxWidth())
+                                    Button(onClick = {
+                                        val minutes = parseRideMinutes(finishTime)
+                                        val km = finishKm.toDoubleOrNull()
+                                        val speed = finishSpeed.toDoubleOrNull()
+                                        val elevation = finishElevation.toIntOrNull()
+                                        val validDate = runCatching { LocalDate.parse(historyDate) }.getOrNull()
+                                        val dateValid = validDate != null && validDate >= LocalDate.of(2000, 1, 1) && validDate <= LocalDate.now(ZoneId.of("Europe/Athens")).plusDays(1)
+                                        val timeValid = Regex("^(?:[01]\\d|2[0-3]):[0-5]\\d$").matches(historyTime)
+                                        val stravaValid = finishStrava.isBlank() || runCatching {
+                                            val url = java.net.URI(finishStrava)
+                                            url.scheme == "https" && (url.host == "strava.com" || url.host == "www.strava.com") && url.userInfo == null && url.port == -1
+                                        }.getOrDefault(false)
+                                        if (!dateValid || !timeValid || km == null || km !in 0.1..1000.0 || speed == null || speed !in 1.0..100.0 || elevation == null || elevation !in 0..50000 || minutes !in 1..59999 || finishAttendees.isEmpty() || finishSlowed.any { it !in finishAttendees } || !stravaValid) {
+                                            error = "Έλεγξε ημερομηνία, ώρα, στοιχεία διαδρομής, Strava και συμμετέχοντες."
+                                        } else {
+                                            val fields = JSONObject().put("date", historyDate).put("time", historyTime).put("title", historyTitle)
+                                                .put("km", km).put("speed", speed).put("elevationGain", elevation).put("movingMinutes", minutes)
+                                                .put("attendees", JSONArray(finishAttendees.toList())).put("slowed", JSONArray(finishSlowed.toList()))
+                                                .put("slowdownNotes", historyNotes).put("strava", finishStrava).put("routeTemplateId", historyRouteTemplateId)
+                                            rideAction("addHistoricalRide", fields, "Η παλιά βόλτα προστέθηκε.")
+                                            finishAttendees.clear(); finishSlowed.clear(); finishKm = ""; finishSpeed = ""; finishElevation = "0"; finishTime = ""; finishStrava = ""; historyTitle = ""; historyNotes = ""; historyRouteTemplateId = ""
+                                        }
+                                    }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Προσθήκη στο ιστορικό") }
+                                }
                                 "routes" -> {
                                     Text("Αποθηκευμένες διαδρομές", color = Color.White, fontWeight = FontWeight.Bold)
                                     routeTemplates.forEach { route ->
