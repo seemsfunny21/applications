@@ -922,8 +922,8 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                                                             busy = true
                                                             try {
                                                                 withContext(Dispatchers.IO) { NativeVoltesRepository.trashRestore(context, id) }
-                                                                refresh()
-                                                                loadTrash()
+                                                                rideState = withContext(Dispatchers.IO) { NativeVoltesRepository.state(context) }
+                                                                trashItems = withContext(Dispatchers.IO) { jsonObjects(NativeVoltesRepository.trashList(context)) }
                                                                 status = "Η καταχώριση επανήλθε."
                                                             } catch (e: Exception) { error = e.message ?: "Αδυναμία επαναφοράς." }
                                                             finally { busy = false }
