@@ -20,7 +20,9 @@ const modules = [
 ];
 for (const module of modules) assert.match(catalog, new RegExp("\\b" + module + "\\("), `Missing native catalog module: ${module}`);
 
-assert.match(manifest, /<activity android:name="\\.NativeApplicationActivity"[^>]*android:launchMode="singleTop"[^>]*>[\\s\\S]*?android\\.intent\\.action\\.MAIN[\\s\\S]*?android\\.intent\\.category\\.LAUNCHER/);
+const nativeActivityStart = manifest.indexOf('<activity android:name=".NativeApplicationActivity"');
+const nativeActivity = manifest.slice(nativeActivityStart, manifest.indexOf("</activity>", nativeActivityStart));
+assert.ok(nativeActivityStart >= 0 && nativeActivity.includes('android:launchMode="singleTop"') && nativeActivity.includes("android.intent.action.MAIN") && nativeActivity.includes("android.intent.category.LAUNCHER"), "NativeApplicationActivity must be the singleTop launcher");
 assert.doesNotMatch(manifest, /\.HomeActivity" android:exported="true">[\\s\\S]*?android\.intent\.action\.MAIN/);
 
 const screenRoutes = [
