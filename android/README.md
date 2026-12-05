@@ -1,46 +1,53 @@
 # seemsfunny Android Applications
 
-Το Android APK είναι η ενιαία εφαρμογή του οικοσυστήματος Applications. Ανοίγει την υπάρχουσα σελίδα Applications μέσα σε Android WebView και δρομολογεί την καρτέλα «Δραστηριότητα» στην ενσωματωμένη native λειτουργία Health Connect.
+Το προσωπικό Android APK προορίζεται να είναι η native έκδοση του οικοσυστήματος Applications. Οι browser/PWA εκδόσεις παραμένουν διαθέσιμες στους υπόλοιπους χρήστες.
 
-Οι υπάρχουσες εφαρμογές browser/PWA παραμένουν ανεξάρτητες και δεν τροποποιούνται από το Android wrapper.
+## Native αρχιτεκτονική
 
-## Native λειτουργίες που έχουν υλοποιηθεί
-- Ενιαίο Applications hub σε Android WebView, με system-bar insets, διαχείριση back navigation, runtime άδεια τοποθεσίας για το έμπιστο domain, επιλογή πολλαπλών αρχείων για uploads, λήψη HTTP/HTTPS αρχείων με Android DownloadManager και ασφαλή διαχείριση εξωτερικών συνδέσμων.
-- Ενσωματωμένη Δραστηριότητα με Health Connect: βήματα, καρδιακοί παλμοί, παλμοί ηρεμίας, SpO₂, ύπνος, ενεργές θερμίδες και συνεδρίες ποδηλασίας/απόσταση όταν τα αντίστοιχα δεδομένα παρέχονται από το Health Connect.
-- Ασφαλής σύνδεση Activity με το ήδη συνδεδεμένο προφίλ Ποδηλασίας μέσω κωδικού μίας χρήσης. Το token αποθηκεύεται κρυπτογραφημένο με Android Keystore.
-- Τοπικό ιδιωτικό ιστορικό, συγχώνευση/αποδιπλοποίηση εγγραφών και προγραμματισμένος βραδινός συγχρονισμός.
-- Αποστολή ημερήσιων συγκεντρωτικών βημάτων στην Ποδηλασία για τις ανταμοιβές.
-- Native dashboard με προβολή σημερινών μετρήσεων, ιστορικού και στατιστικών, εισαγωγή JSON / Apple Health XML / κρυπτογραφημένου ACTIVITY backup, εξαγωγή JSON / CSV / κρυπτογραφημένου backup και διαγραφή τοπικού ιστορικού.
-- Έλεγχος ενημερώσεων APK με επαλήθευση SHA-256 πριν από την εγκατάσταση.
+- Το launcher activity είναι το `NativeApplicationActivity` με Jetpack Compose και native πλοήγηση.
+- Οι 12 ενότητες Applications έχουν native Compose οθόνες και repositories: Admin, Ποδηλασία, Δραστηριότητα, Δρομολόγια, Υπενθυμίσεις, Πάρκινγκ, Καιρός, Πρόγραμμα TV, Προβλέψεις, Αποθήκη, Άδειες και Προσωπικό.
+- Στα παιχνίδια περιλαμβάνονται μόνο Sudoku και Reversi. Οι native οθόνες τους προστέθηκαν, αλλά απαιτούν ακόμη αντιπαραβολή με τις αρχικές εκδόσεις και αυτοματοποιημένες δοκιμές.
+- Το παλιό `HomeActivity` WebView παραμένει στον κώδικα ως legacy διαδρομή, αλλά δεν είναι πλέον το launcher.
+- Οι εφαρμογές web/PWA δεν πρέπει να τροποποιούνται για τις ανάγκες του προσωπικού APK, εκτός αν απαιτείται συμβατή αλλαγή σε κοινό backend.
 
-## Τι απομένει πριν θεωρηθεί ολοκληρωμένο
-1. Επιτυχής εκτέλεση των Android 15 instrumentation tests σε τρεις-κουμπιών και gesture navigation.
-2. Επιτυχής έλεγχος manifest / Health Connect permissions και δημιουργία APK με μόνιμη υπογραφή.
-3. Πραγματική δοκιμή σε Android συσκευή: πρώτη εκκίνηση, σύνδεση λογαριασμού, παραχώρηση/ανάκληση δικαιωμάτων, εισαγωγή και εξαγωγή αρχείων, διαγραφή ιστορικού, ενημέρωση APK και επανεκκίνηση.
-4. Επιβεβαίωση με το πραγματικό ρολόι ότι η εφαρμογή του κατασκευαστή γράφει τις διαθέσιμες μετρήσεις στο Health Connect και ότι ο βραδινός συγχρονισμός εκτελείται με τις πολιτικές εξοικονόμησης μπαταρίας της συσκευής.
-5. Έλεγχος πραγματικής αντιστοίχισης συνεδριών ποδηλασίας και απόστασης από τις πηγές που είναι ενεργές στο Health Connect.
+## Υπάρχουσες native λειτουργίες
 
-## Όρια συμβατότητας ρολογιών
-Το native Android διαβάζει τα δεδομένα που εκθέτει το Health Connect. Δεν υπάρχει καθολικό Bluetooth πρωτόκολλο που να επιτρέπει ανάγνωση όλων των ρολογιών απευθείας, ούτε υλοποιημένα ξεχωριστά SDK/OAuth για κάθε κατασκευαστή. Επομένως, GloryFit, Mi Fitness, Zepp, Samsung Health, Huawei Health, Garmin, Fitbit και άλλες εφαρμογές παρέχουν δεδομένα μόνο εφόσον τα συγχρονίζουν στο Health Connect. Για Apple Health υποστηρίζεται εισαγωγή του export.xml αφού αποσυμπιεστεί το ZIP· δεν υπάρχει απευθείας σύνδεση iOS από το Android APK. Δεν γίνεται ανάγνωση GPS διαδρομών.
+- Κοινό native launcher, dark Compose theme και native navigation.
+- Native Admin, Voltes, Activity, Dromologia, Reminder, Parking, Kairos, TV Guide, Predictions, Warehouse, Adeies και Staff screens.
+- Shared authentication/session repository για τις ενότητες που χρησιμοποιούν το κοινό Predictions identity.
+- Health Connect: βήματα, καρδιακοί παλμοί, παλμοί ηρεμίας, SpO₂, ύπνος, ενεργές θερμίδες, συνεδρίες άσκησης και απόσταση, με βάση τα δικαιώματα και τα δεδομένα που παρέχουν οι πηγές.
+- Τοπικό ιδιωτικό ιστορικό Activity, εισαγωγή JSON / Apple Health XML / κρυπτογραφημένου ACTIVITY backup, εξαγωγή JSON / CSV / κρυπτογραφημένου backup και διαγραφή ιστορικού.
+- Ασφαλής σύνδεση Activity με Ποδηλασία μέσω OTP και κρυπτογραφημένη αποθήκευση token.
+- Προγραμματισμένος συγχρονισμός ημερήσιων βημάτων.
+- Native FCM service για Voltes· η ενιαία κάλυψη push όλων των εφαρμογών δεν έχει ακόμη επαληθευτεί.
+
+## Εκκρεμότητες πριν από το 100%
+
+Η αναλυτική κατάσταση βρίσκεται στα:
+- [NATIVE_MIGRATION_AUDIT.md](NATIVE_MIGRATION_AUDIT.md)
+- [NATIVE_PARITY_MATRIX.md](NATIVE_PARITY_MATRIX.md)
+
+Κρίσιμα σημεία:
+1. Λειτουργική αντιπαραβολή κάθε native οθόνης με όλες τις λειτουργίες του αντίστοιχου source repository και του live backend.
+2. Έλεγχος ρόλων, συνεδριών, δικαιωμάτων και κοινών δεδομένων μεταξύ Voltes, Predictions, Δρομολογίων, Αποθήκης, Αδειών και Προσωπικού.
+3. Ενοποιημένη native ειδοποίηση FCM για Admin, Predictions, Δρομολόγια, Reminder και Apothiki, με κατάλληλη server-side καταχώριση συσκευής και προτιμήσεις ανά ενότητα.
+4. Έλεγχος των Sudoku / Reversi έναντι των αρχικών engines, συμπεριλαμβανομένων undo, pause, timers, hints, difficulty, statistics και persistence.
+5. Tests για κάθε λειτουργία, καθώς και επιβεβαίωση ότι κανένα άλλο παιχνίδι δεν εμφανίζεται.
+6. Έλεγχος build/manifest/signature και Android 15 UI tests μετά τις τελευταίες αλλαγές. Το τελευταίο επιτυχημένο signed build προηγήθηκε της μεταφοράς του launcher στο native activity και της προσθήκης των δύο native game screens.
+
+## Συμβατότητα ρολογιών
+
+Η Δραστηριότητα διαβάζει τα δεδομένα που εκθέτουν οι εφαρμογές κατασκευαστών μέσω Health Connect ή μέσω υποστηριζόμενων imports. Δεν υπάρχει καθολική απευθείας σύνδεση Bluetooth για κάθε ρολόι. Για να εμφανιστούν δεδομένα, η εφαρμογή του ρολογιού πρέπει να τα συγχρονίζει στο Health Connect ή να παρέχεται συμβατό export. Δεν γίνεται εισαγωγή GPS διαδρομών.
 
 ## Build
-Από αυτόν τον φάκελο με JDK 17 και Android SDK 36:
+
+Με JDK 17 και Android SDK 36:
 ```sh
 gradle :app:assembleDebug
 ```
 
-Το GitHub Actions εκτελεί τους αυτοματοποιημένους ελέγχους και, εφόσον υπάρχει ρυθμισμένο release keystore, δημοσιεύει το μόνιμα υπογεγραμμένο APK στο Release `latest` με όνομα `applications.apk`. Χωρίς keystore ανεβάζει debug artifact, το οποίο δεν πρέπει να θεωρείται τελική διανεμητέα έκδοση.
+Το GitHub Actions workflow `.github/workflows/android-apk.yml` εκτελείται χειροκίνητα. Όταν ολοκληρωθεί η μεταφορά και κλείσουν τα source-to-native acceptance criteria, θα εκτελεστεί το συνολικό build, Android 15 instrumentation tests και η δημιουργία μόνιμα υπογεγραμμένου APK.
 
-## Έλεγχοι πραγματικής συσκευής
-- Σύνδεση σε κάθε web εφαρμογή μέσα στο APK. Το Android WebView έχει δικό του cookie/storage και δεν κληρονομεί τις συνδέσεις του Chrome.
-- Έλεγχος iframe εφαρμογών, φορμών, uploads, εξωτερικών συνδέσμων και διατήρησης σύνδεσης.
-- Έλεγχος αδειών Health Connect, σύνδεσης Activity από την Ποδηλασία και αυτόματου συγχρονισμού WorkManager.
-- Το WebView δεν παρέχει την υλοποίηση Web Push του Chrome· οι ειδοποιήσεις browser πρέπει να ελεγχθούν ξεχωριστά.
+## Κανόνας ολοκλήρωσης
 
-
-## Native Voltes module and push notifications
-- Το native Voltes module χρησιμοποιεί τα ίδια backend endpoints για λογαριασμούς μελών, βόλτες, δηλώσεις συμμετοχής, δραστηριότητες/ανταμοιβές, ποδήλατα, σέρβις και σύνδεση Activity.
-- Τα session tokens μελών, Admin και τα device credentials FCM αποθηκεύονται μέσω Android Keystore.
-- Το Firebase Messaging SDK και η υπηρεσία λήψης ειδοποιήσεων είναι ενσωματωμένα. Το Google Services plugin ενεργοποιείται μόνο όταν υπάρχει `android/app/google-services.json`.
-- Για να ενεργοποιηθεί πραγματικό FCM, πρόσθεσε το Firebase Android configuration για package name `gr.seemsfunny.applications` στο `android/app/google-services.json`. Χωρίς αυτό, το APK χτίζεται κανονικά αλλά η οθόνη ειδοποιήσεων εμφανίζει ότι λείπει η ρύθμιση.
-- Η εφαρμογή ζητά runtime άδεια ειδοποιήσεων Android 13+ και καταχωρίζει το FCM token με τα device credentials στο `voltes-fcm`.
+Δεν δηλώνεται 100% επειδή υπάρχουν native οθόνες ή επειδή περνάει το Gradle build. Απαιτούνται 100% αντιστοίχιση του ελεγμένου feature checklist, tests για τις αποδεκτές λειτουργίες, απουσία WebView/remote iframe ως υλοποίησης των 12 ενοτήτων και επιτυχές τελικό signed APK. Η τελική δοκιμή με το πραγματικό ρολόι και τα βίντεο από το κινητό γίνεται από τον χρήστη μετά την παράδοση του APK.
