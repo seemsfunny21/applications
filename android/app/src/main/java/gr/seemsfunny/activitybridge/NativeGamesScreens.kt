@@ -163,6 +163,12 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
         })
     }
     var finished by rememberSaveable { mutableStateOf(saved?.optBoolean("finished", false) ?: false) }
+    var started by rememberSaveable { mutableStateOf(saved?.optBoolean("started", false) ?: false) }
+    var winRecorded by rememberSaveable { mutableStateOf(saved?.optBoolean("winRecorded", false) ?: false) }
+    var showErrors by rememberSaveable { mutableStateOf(saved?.optBoolean("showErrors", true) ?: true) }
+    var wins by remember { mutableIntStateOf(context.getSharedPreferences("native_sudoku_stats", Context.MODE_PRIVATE).getInt("wins", 0)) }
+    var losses by remember { mutableIntStateOf(context.getSharedPreferences("native_sudoku_stats", Context.MODE_PRIVATE).getInt("losses", 0)) }
+    var bestSeconds by remember { mutableIntStateOf(context.getSharedPreferences("native_sudoku_stats", Context.MODE_PRIVATE).getInt("best_" + difficulty, 0)) }
 
     LaunchedEffect(puzzle, cells, selected, notes, seconds, errors, finished, undo, difficulty) {
         val notesJson = JSONObject()
@@ -179,7 +185,10 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
             .put("undo", undoJson)
             .put("seconds", seconds)
             .put("errors", errors)
-            .put("finished", finished))
+            .put("finished", finished)
+            .put("started", started)
+            .put("winRecorded", winRecorded)
+            .put("showErrors", showErrors))
     }
 
     LaunchedEffect(paused, finished) {
@@ -193,7 +202,42 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
             (0..8).count { cells[it*9+c]==v }==1 &&
             (0..8).count { cells[(r/3*3+it/3)*9+c/3*3+it%3]==v }==1
     }
-    LaunchedEffect(complete) { if (complete) finished = true }
+    LaunchedEffect(complete) {
+        if (complete) {
+            finished = true
+            if (!winRecorded) {
+                val prefs = context.getSharedPreferences("native_sudoku_stats", Context.MODE_PRIVATE)
+                wins = prefs.getInt("wins", 0) + 1
+                prefs.edit().putInt("wins", wins).apply()
+                val oldBest = prefs.getInt("best_" + difficulty, 0)
+                if (oldBest == 0 || seconds < oldBest) {
+                    bestSeconds = seconds
+                    prefs.edit().putInt("best_" + difficulty, seconds).apply()
+                } else bestSeconds = oldBest
+                winRecorded = true
+            }
+        }
+    }
+
+    fun startNew(level: String) {
+        if (started && !finished) {
+            losses += 1
+            context.getSharedPreferences("native_sudoku_stats", Context.MODE_PRIVATE).edit().putInt("losses", losses).apply()
+        }
+        difficulty = level
+        puzzleNo++
+        puzzle = NativeSudokuEngine.generate(level)
+        cells = puzzle.puzzle
+        selected = -1
+        seconds = 0
+        errors = 0
+        undo = emptyList()
+        notes = emptyMap()
+        finished = false
+        started = false
+        winRecorded = false
+        bestSeconds = context.getSharedPreferences("native_sudoku_stats", Context.MODE_PRIVATE).getInt("best_" + level, 0)
+    }
 
     Column(Modifier.fillMaxSize().background(GameBg).padding(12.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceBetween, verticalAlignment=Alignment.CenterVertically) {
