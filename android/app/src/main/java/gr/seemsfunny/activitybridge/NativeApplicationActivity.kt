@@ -186,9 +186,9 @@ private fun NativeModuleHost(module: NativeModule, onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Start
         ) {
-            Surface(
+            Card(
                 onClick = onBack,
-                color = Color(0xFF173B61),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF173B61)),
                 shape = RoundedCornerShape(10.dp)
             ) {
                 Text(
