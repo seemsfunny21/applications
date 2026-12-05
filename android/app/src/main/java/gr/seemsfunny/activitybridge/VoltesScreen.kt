@@ -883,7 +883,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                             OutlinedTextField(value = adminPin, onValueChange = { adminPin = it.take(10) }, label = { Text("PIN Admin") }, visualTransformation = PasswordVisualTransformation())
                             Button(onClick = { scope.launch { busy = true; try { withContext(Dispatchers.IO) { NativeVoltesRepository.adminLogin(context, adminPin) }; refresh(); moreTab = "admin" } catch (e: Exception) { error = e.message ?: "Η είσοδος απέτυχε." } finally { busy = false } } }, enabled = !busy) { Text("Σύνδεση Admin") }
                         } else {
-                            Row { TextButton(onClick = { adminPanel = "overview" }) { Text("Επισκόπηση") }; TextButton(onClick = { adminPanel = "members" }) { Text("Μέλη") }; TextButton(onClick = { adminPanel = "backup" }) { Text("Backup") }; TextButton(onClick = { adminPanel = "routes" }) { Text("Διαδρομές") }; TextButton(onClick = { adminPanel = "trash"; loadTrash() }) { Text("Κάδος") } }
+                            Row { TextButton(onClick = { adminPanel = "overview" }) { Text("Επισκόπηση") }; TextButton(onClick = { adminPanel = "members" }) { Text("Μέλη") }; TextButton(onClick = { adminPanel = "backup" }) { Text("Backup") }; TextButton(onClick = { adminPanel = "routes" }) { Text("Διαδρομές") }; TextButton(onClick = { adminPanel = "stats" }) { Text("Στατιστικά") }; TextButton(onClick = { adminPanel = "trash"; loadTrash() }) { Text("Κάδος") } }
                             when (adminPanel) {
                                 "overview" -> {
                                     Text("${upcomingRides.size} προσεχείς · ${pastRides.size} ολοκληρωμένες · ${riders.size} ποδηλάτες", color = Color(0xFFB5CDE6))
@@ -910,6 +910,25 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                                     Button(onClick = { backupImportLauncher.launch("*/*") }) { Text("Επαναφορά backup") }
                                 }
 
+
+                                "stats" -> {
+                                    val totalKm = pastRides.sumOf { it.optDouble("km") }
+                                    val totalMinutes = pastRides.sumOf { it.optInt("moving_minutes") }
+                                    val averageSpeed = if (totalMinutes > 0) totalKm / (totalMinutes / 60.0) else 0.0
+                                    Text("Στατιστικά ομάδας", color = Color.White, fontWeight = FontWeight.Bold)
+                                    Text("${pastRides.size} ολοκληρωμένες βόλτες · ${String.format(Locale.US, "%.1f", totalKm)} km · ${totalMinutes / 60}ω ${totalMinutes % 60}λ", color = Color(0xFF8FC8FF), fontWeight = FontWeight.Bold)
+                                    Text("Σταθμισμένη μέση ταχύτητα: ${String.format(Locale.US, "%.1f", averageSpeed)} km/h", color = Color(0xFFB5CDE6), fontSize = 11.sp)
+                                    Text("Ανά ποδηλάτη", color = Color.White, fontWeight = FontWeight.SemiBold)
+                                    riders.sortedBy { it.optString("name") }.forEach { rider ->
+                                        val name = rider.optString("name")
+                                        val ridesForMember = pastRides.filter { name in jsonStrings(it.optJSONArray("attendees")) }
+                                        val memberKm = ridesForMember.sumOf { it.optDouble("km") }
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Text(name, color = Color(0xFFE7F3FF), fontSize = 10.sp, modifier = Modifier.weight(1f))
+                                            Text("${ridesForMember.size} βόλτες · ${String.format(Locale.US, "%.1f", memberKm)} km", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                                        }
+                                    }
+                                }
                                 "routes" -> {
                                     Text("Αποθηκευμένες διαδρομές", color = Color.White, fontWeight = FontWeight.Bold)
                                     routeTemplates.forEach { route ->
