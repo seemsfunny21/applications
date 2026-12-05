@@ -72,7 +72,6 @@ data class WeatherForecast(
 object KairosRepository {
     private const val PREFS = "native-kairos-v1"
     private const val PLACE_KEY = "place"
-    private const val UPDATED_KEY = "updated"
     private const val CACHE_MAX_AGE = 15 * 60 * 1000L
     private val defaultPlace = WeatherPlace("Ιωάννινα", "Ήπειρος", "Ελλάδα", 39.665, 20.8537)
 
@@ -95,13 +94,14 @@ object KairosRepository {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(PLACE_KEY, o.toString()).apply()
     }
 
-    private fun cacheKey(place: WeatherPlace) = "forecast-${place.latitude.toFixed(3)},${place.longitude.toFixed(3)}"
+    private fun cacheKey(place: WeatherPlace) = "forecast-${String.format(java.util.Locale.US, "%.3f", place.latitude)},${String.format(java.util.Locale.US, "%.3f", place.longitude)}"
+    private fun updatedKey(place: WeatherPlace) = cacheKey(place) + "-updated"
 
     fun cachedForecast(context: Context, place: WeatherPlace = loadPlace(context)): Pair<WeatherForecast, Boolean>? {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val raw = prefs.getString(cacheKey(place), null) ?: return null
         return runCatching {
-            val updated = prefs.getLong(UPDATED_KEY, 0L)
+            val updated = prefs.getLong(updatedKey(place), 0L)
             val forecast = parseCachedForecast(JSONObject(raw))
             forecast to (System.currentTimeMillis() - updated > CACHE_MAX_AGE)
         }.getOrNull()
@@ -110,7 +110,7 @@ object KairosRepository {
     private fun saveForecast(context: Context, place: WeatherPlace, forecast: WeatherForecast) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString(cacheKey(place), forecastJson(forecast).toString())
-            .putLong(UPDATED_KEY, forecast.updatedAt)
+            .putLong(updatedKey(place), forecast.updatedAt)
             .apply()
     }
 
@@ -293,7 +293,7 @@ object KairosRepository {
                 val h = hs.getJSONObject(i)
                 add(WeatherHour(h.getString("time"), h.getDouble("temperature"), h.getInt("code"),
                     h.getInt("rainProbability"), h.getDouble("precipitation"), h.getDouble("wind"),
-                    h.getDouble("gust"), h.getDouble("uv"), h.getBoolean("isDay")))
+                    h.getDouble("gust"), h.getDouble("uv"), h.getBoolean("isDay"), h.getInt("humidity"))
             }
         }
         val days = buildList {
