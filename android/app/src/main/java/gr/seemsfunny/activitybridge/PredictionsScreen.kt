@@ -662,6 +662,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                 Text("Πλαίσιο: ${cosmetics.optString("frame", "Προεπιλογή")} · Τρόπαιο: ${cosmetics.optString("trophy", "—")}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
                 Text("Χρώμα: ${appearance.optString("color", "Προεπιλογή")} · Φόντο: ${appearance.optString("background", "—")} · Εφέ: ${appearance.optString("effect", "—")}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
                 Text("Συλλογή: ${jsonStrings(cosmetics.optJSONArray("collection")).size} αντικείμενα", color = Color(0xFF91AAC4), fontSize = 10.sp)
+                if (!own) Button(onClick = { profileTarget = player.optString("id") }) { Text("Το προφίλ μου") }
                 if (own) {
                     Button(onClick = { avatarLauncher.launch("image/*") }) { Text("Αλλαγή φωτογραφίας") }
                     TextButton(onClick = { action("avatar", JSONObject().put("avatar", JSONObject.NULL), "Η φωτογραφία αφαιρέθηκε.") }) { Text("Αφαίρεση φωτογραφίας") }
