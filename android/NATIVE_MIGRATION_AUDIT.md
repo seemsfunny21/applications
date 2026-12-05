@@ -160,7 +160,7 @@ This is the initial source-derived inventory. Each module still needs a function
 
 ## Current Android implementation — first-pass comparison
 
-The Android project now contains a separate Compose-native launcher (`NativeApplicationActivity`) and Compose-native screens/repositories for the 12 application modules. The launcher intent has been moved from `HomeActivity` (the legacy WebView shell) to `NativeApplicationActivity`. The legacy WebView remains in the source but is no longer the launcher. Native file selection/download/location bridges remain relevant only to that legacy shell and must not be used as evidence of feature parity.
+The Android project uses `NativeApplicationActivity` as its only application launcher and Compose-native screens/repositories for the 12 application modules. The legacy `HomeActivity` WebView has been removed from the manifest and source; its unused WebKit dependency and Activity dashboard asset-packaging task have also been removed. The separate `DashboardActivity` is Compose-native and displays `ActivityScreen`.
 
 The Activity module has a developed native implementation:
 - Native Compose dashboard and settings screens.
