@@ -945,7 +945,7 @@ private fun jsonInts(rows: JSONArray?): List<Int> = buildList {
     for (i in 0 until rows.length()) add(rows.optInt(i))
 }
 
-private fun normalizePredictionSearch(value: String): String = java.text.Normalizer.normalize(value.trim(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").lowercase(Locale("el", "GR")).replace('ς', 'σ)
+private fun normalizePredictionSearch(value: String): String = java.text.Normalizer.normalize(value.trim(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").lowercase(Locale("el", "GR")).replace('ς', 'σ')
 
 private fun cappedReturn(stake: Long, odds: Double): Long = (stake * odds).toLong().coerceIn(0L, 10_000L)
 
