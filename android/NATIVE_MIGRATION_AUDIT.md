@@ -1,0 +1,196 @@
+# Native Android migration — feature inventory and completion gate
+
+## Scope and working method
+
+This is a full native Android migration of the Applications suite, not a WebView wrapper. The web/PWA applications remain available to other users. The personal Android APK must reproduce the existing user-facing functions in native Android screens and preserve the existing Supabase services, authorization rules, data formats, and shared records where applicable.
+
+Included:
+- All 12 non-game Applications sections: Admin, Voltes, Activity, Douleia, Reminder, Parking, Kairos, TV Guide, Predictions, Apothiki, Adeies, Staff.
+- Only SudokuFunny and ReversiFunny from the Games repository.
+- Excluded: all other 23 games. Their launcher entries remain hidden and their source repositories are not part of this migration.
+
+Build policy:
+1. Complete a source-level feature inventory for every included repository.
+2. Compare each feature with the current Android implementation.
+3. Implement all missing native screens, workflows, persistence, integrations, and permissions in batches.
+4. Run static checks and focused unit tests while implementing; do not generate repeated APKs during feature development.
+5. When every checklist item is implemented, run one complete Android build and automated test suite.
+6. Fix every build/test failure, rerunning only the relevant checks until green.
+7. Deliver the APK for physical-device testing. The user will record all screens; visual and interaction fixes follow from those recordings.
+
+“100%” means 100% of the verified feature checklist and acceptance criteria, not a subjective estimate of lines of code.
+
+## Repository topology discovered
+
+The Applications launcher is in `seemsfunny21/applications`. Its 12 non-game destinations are separate repositories or sub-applications:
+
+| Section | Source |
+|---|---|
+| Admin | `seemsfunny21/admin` |
+| Ποδηλασία | `seemsfunny21/voltes` |
+| Δραστηριότητα | `seemsfunny21/activity` |
+| Δρομολόγια | `seemsfunny21/douleia` |
+| Υπενθυμίσεις | `seemsfunny21/reminder` |
+| Πάρκινγκ | `seemsfunny21/Parking` |
+| Καιρός | `applications/kairos` |
+| Πρόγραμμα τηλεόρασης | `seemsfunny21/tvguide` |
+| Προβλέψεις | `seemsfunny21/predictions` |
+| Αποθήκη | `seemsfunny21/Apothiki` |
+| Άδειες | `seemsfunny21/adeies` |
+| Προσωπικό | `seemsfunny21/staff` |
+| Sudoku | `seemsfunny21/games/sudokufunny` |
+| Reversi | `seemsfunny21/games/reversifunny` |
+
+The Games repository contains 25 games. Only Sudoku and Reversi are in scope.
+
+## First-pass feature inventory
+
+This is the initial source-derived inventory. Each module still needs a function-by-function parity checklist against its full source and backend contract before implementation can be marked complete.
+
+### Admin
+- Admin PIN login and session/logout.
+- System health/status checks and per-app/version checks.
+- Repair/check actions and repair history.
+- Backup/restore status and guided full-backup workflow.
+- Admin push-notification preferences, enable/test/disable and startup prompt.
+
+### Ποδηλασία (Voltes)
+- Public upcoming rides, completed rides, ride details, sign-up/cancel, ride completion and participant details.
+- Ride creation, route templates, route editing, historical ride entry, ride history and statistics.
+- Weather/ride forecast information and route/meeting-place selection.
+- Admin PIN/session, member registration/login, member sessions, password change and one-hour password recovery.
+- Member directory, profiles, photos, participation and activity rankings.
+- Bicycle profiles, bicycle details, tyre pressures, components, service history, new service and scheduled maintenance.
+- Backup/restore with validation, deleted-items trash/recovery, Keep Alive and admin settings.
+- Activity/reward mini-games, appearance/inventory/shop, group/community functions, rankings, gifts/messages and admin economy/season tools.
+- Push notifications and preferences; theme and profile settings.
+- Activity pairing and daily step-reward integration with Activity.
+
+### Δραστηριότητα (Activity)
+- Health Connect permission-gated reads: steps, heart rate, resting heart rate, SpO₂, sleep, active calories, exercise sessions and distance.
+- Local measurement history, day/source filtering, summaries and charts.
+- Biking-session matching to cycling intervals and heart-rate source selection.
+- JSON and Apple Health XML import; encrypted Activity backup import/export; CSV export; clear-history action.
+- Watch-provider/source status and installation/help information.
+- Secure one-time pairing with Voltes and daily aggregate step rewards.
+- Background sync with Android scheduling constraints.
+- Explicit boundary: only data made available through Health Connect or supported file imports; no assumption of universal direct Bluetooth watch support and no GPS-route import.
+
+### Δρομολόγια (Douleia)
+- Daily route/driver schedule and role-aware access.
+- Route settings, route/driver assignment and driver selection.
+- Route start/end timing, service-day and time windows, corrections and reason capture.
+- Daily view, monthly statistics and historical route filtering/comparison.
+- CSV export and route-history retrieval.
+- Push notification preferences, test/enable/disable and standalone settings.
+
+### Υπενθυμίσεις (Reminder)
+- Quick-add and full reminder editor.
+- Title, notes, date, time, category and repeat rules.
+- Upcoming/today/overdue list, live countdowns and completion state.
+- Edit, delete, swipe actions and confirmation dialogs.
+- Local persistence, JSON import/export and notification categories.
+- Local notifications and optional web-push subscription/preferences. Device scheduling/Android notification behavior must be native.
+
+### Πάρκινγκ (Parking)
+- Explicit GPS capture and save of the parked-car position.
+- Preserve the previous saved position until a new one is confirmed.
+- Date/time/accuracy, timer/progress and saved-position history.
+- Map display, map theme, follow-location and navigation hand-off.
+- Reverse geocoding/address labels and optional Street View configuration/key handling.
+- Offline/online state and saved-position persistence.
+
+### Καιρός (Kairos)
+- Saved/default location (Ioannina), place search and location selection.
+- Current conditions, apparent temperature, min/max, rain probability, wind/gusts, humidity, UV, sunrise and sunset.
+- Hourly forecast, seven-day forecast and cycling suitability score/recommended time windows.
+- Refresh, cached forecast, stale-data indication and failure handling.
+- Open-Meteo forecast/geocoding integration.
+
+### Πρόγραμμα τηλεόρασης (TV Guide)
+- Daily EPG schedule and date navigation.
+- Channel cards with current programme, elapsed/remaining progress and next programme.
+- Programme detail/schedule expansion and refresh/source fallback handling.
+- Movie recommendations, metadata/rating lookup and trailer/search links.
+- TMDB/EPG data-source integration and update status.
+
+### Προβλέψεις (Predictions)
+- Player registration/login, session persistence and profile/avatar.
+- Daily/round prediction questions, answer submission, ticket history and settlement/results.
+- Virtual balance, credits, protected funds, loans, returns and economy rules.
+- Casino games and limits, shop/collectibles, XP/achievements and profile appearance.
+- Chat/private messaging and community interactions.
+- Admin approval, player/account administration, grants, results, economy and season tools.
+- Push notification setup/preferences and quiet-hours behavior.
+- Important audit item: reconcile the current README's “standalone preview” wording with the active app code and Supabase function endpoints before porting; do not assume any preview-only rules are production-authoritative.
+
+### Αποθήκη (Apothiki)
+- Worker login/session and shared staff/leave directory.
+- Daily route selection, one or multiple routes, work areas and task selection.
+- Work assignment, start-time capture, fixed-person rules and immutable first-start records.
+- Date navigation, daily work history and statistics.
+- Weekly routes/schedule, settings and admin controls.
+- Push notification preferences and backup/restore.
+- Preserve the shared staff integration and backend task/route rules.
+
+### Άδειες (Adeies)
+- Employee login and session.
+- Staff directory/search with Greek accent/case-insensitive matching.
+- Leave calendar/list and employee-specific leave information.
+- Role/active-state management and permitted staff editing.
+- Shared work-directory integration and role-aware visibility.
+
+### Προσωπικό (Staff)
+- Employee login/session and shared staff directory.
+- Profile and role information, active/inactive state and search.
+- Employee editing and leave-aware data shared with Adeies, Douleia and Apothiki.
+- Preserve existing access restrictions and shared source of truth.
+
+### SudokuFunny
+- 9×9 Sudoku game, difficulty selection, puzzle validation and completion.
+- Number pad, notes, erase, undo, pause/resume and timer.
+- Error display, game status, new game and fullscreen.
+- Settings and local win/loss/statistics persistence.
+
+### ReversiFunny
+- Reversi board and legal-move engine.
+- CPU and local two-player modes; difficulty selection and hints.
+- Turn indicator, score, undo, pause/resume, timer and new game.
+- Settings and local win/loss/draw statistics persistence.
+
+## Current Android implementation — first-pass comparison
+
+The current Android launcher is still a WebView shell loading the Applications website. The web launcher then creates remote iframes for the individual sections. Native file selection, downloads, location permission handling, back navigation and a step-sync bridge exist, but those do not make the app screens native.
+
+The Activity module has a more developed Android implementation:
+- Native Health Connect reader, permission handling, local app-private history and background worker.
+- Secure Voltes pairing/token storage and daily-step upload.
+- Native Activity settings screen.
+- The Activity dashboard itself is currently HTML/JavaScript packaged as Android assets inside a WebView, not a fully native screen.
+
+Therefore, the current code is a foundation to reuse, not a completed native port of the suite. No non-Activity business screen is yet verified as a full native Android implementation.
+
+## Native architecture and parity requirements
+
+- Native Android navigation and screens; no remote app iframes/WebView as the implementation of the 12 sections.
+- Shared typed networking layer for the existing Supabase Edge Functions and external APIs. Preserve server-side authorization; never replace it with client-only checks.
+- Encrypted credential/session storage and explicit role/permission handling.
+- Room-backed local data for reminders, parking and Activity history where appropriate; preserve import/export compatibility.
+- WorkManager for deferred background work; native notification channels, runtime notification permission and FCM/Web Push migration where required.
+- Health Connect for Activity; Android location APIs and map/navigation intents for Parking; forecast/EPG/movie providers for Kairos and TV Guide.
+- Preserve shared staff/leave/route data relationships across Voltes, Douleia, Apothiki, Adeies and Staff.
+- Keep the existing web/PWA projects unchanged for other users unless a backend compatibility fix is necessary.
+
+## Completion gates
+
+- [ ] Detailed function-by-function inventory completed for all 14 included destinations.
+- [ ] Existing backend endpoints, request/response shapes, authentication and role permissions documented.
+- [ ] Native navigation and shared application architecture implemented.
+- [ ] All 12 non-game modules implemented in native UI and behavior.
+- [ ] Sudoku and Reversi implemented in native UI and behavior.
+- [ ] Local persistence, import/export, offline behavior and background work covered.
+- [ ] Every feature has at least one relevant unit/instrumentation or contract test.
+- [ ] No excluded game appears in the Android launcher.
+- [ ] Static analysis, JavaScript legacy syntax checks where retained for shared engines, Kotlin compilation, instrumentation tests and APK signing all pass.
+- [ ] One final signed APK built and delivered for real-device video acceptance.
+- [ ] User-recorded device videos reviewed; visual/interaction defects fixed in a consolidated pass.
