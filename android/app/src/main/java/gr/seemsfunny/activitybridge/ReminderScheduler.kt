@@ -26,6 +26,32 @@ import java.util.concurrent.TimeUnit
 
 object ReminderScheduler {
     private const val CHANNEL_ID = "native-reminders-v1"
+    private const val PREFS = "native-reminder-notification-preferences-v1"
+
+    fun notificationKindEnabled(context: Context, kind: String): Boolean {
+        require(kind == "once" || kind == "recurring")
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(kind, true)
+    }
+
+    fun setNotificationKindEnabled(context: Context, kind: String, enabled: Boolean) {
+        require(kind == "once" || kind == "recurring")
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(kind, enabled).apply()
+    }
+
+    fun sendTestNotification(context: Context) {
+        ensureChannel(context)
+        val permitted = Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (!permitted || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("Δοκιμή υπενθυμίσεων")
+            .setContentText("Οι ειδοποιήσεις της εφαρμογής λειτουργούν.")
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .build()
+        NotificationManagerCompat.from(context).notify(0x524D, notification)
+    }
 
     fun scheduleAll(context: Context) {
         NativeLocalDatabase.get(context).reminders().forEach { scheduleInternal(context, it, ExistingWorkPolicy.KEEP) }
@@ -65,7 +91,8 @@ object ReminderScheduler {
         ensureChannel(context)
         val permitted = Build.VERSION.SDK_INT < 33 ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        if (permitted) {
+        val kindEnabled = notificationKindEnabled(context, if (reminder.repeat == "once") "once" else "recurring")
+        if (permitted && kindEnabled && NotificationManagerCompat.from(context).areNotificationsEnabled()) {
             val intent = Intent(context, NativeApplicationActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra("open_module", "reminder")
@@ -110,6 +137,7 @@ object ReminderScheduler {
     }
 
     fun nextOccurrenceAt(reminder: NativeReminder, nowMillis: Long = System.currentTimeMillis()): Long? {
+        if (!reminder.enabled || reminder.completed) return null
         val start = runCatching { LocalDate.parse(reminder.date) }.getOrNull() ?: return null
         val time = runCatching { LocalTime.parse(reminder.time) }.getOrNull() ?: return null
         val zone = ZoneId.systemDefault()
