@@ -3,6 +3,10 @@ name: Deploy Applications to GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "android/**"
+      - "tests/native-module-catalog.cjs"
+      - ".github/workflows/native-preflight.yml"
   workflow_dispatch:
 
 permissions:
