@@ -14,6 +14,8 @@ const reminder = read("android/app/src/main/java/gr/seemsfunny/activitybridge/Re
 const admin = read("android/app/src/main/java/gr/seemsfunny/activitybridge/AdminScreen.kt");
 const adminRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeAdminRepository.kt");
 const voltes = read("android/app/src/main/java/gr/seemsfunny/activitybridge/VoltesScreen.kt");
+const warehouse = read("android/app/src/main/java/gr/seemsfunny/activitybridge/WarehouseScreen.kt");
+const dromologia = read("android/app/src/main/java/gr/seemsfunny/activitybridge/DromologiaScreen.kt");
 const updater = read("android/app/src/main/java/gr/seemsfunny/activitybridge/AppUpdater.kt");
 const gradle = read("android/app/build.gradle.kts");
 
@@ -62,4 +64,6 @@ assert.ok(admin.includes("checkApps()") && admin.includes("loadVersions()") && a
 assert.ok(admin.includes("backupSql && backupFiles && backupCode"), "Native Admin backup confirmation checklist is missing");
 assert.ok(voltes.includes('"routes" ->') && voltes.includes('"trash" ->') && voltes.includes('"stats" ->') && voltes.includes('"history" ->'), "Native Voltes Admin routes, trash, statistics or historical entry is missing");
 assert.ok(voltes.includes('rideAction("addHistoricalRide"') && voltes.includes('if (routeEditId.isBlank()) "saveRoute" else "editRoute"') && voltes.includes('rideAction("deleteRoute"'), "Native Voltes route and historical ride actions are missing");
+assert.ok(warehouse.includes("Εξαγωγή CSV περιόδου") && warehouse.includes("taskStartedAt") && warehouse.includes("csvField"), "Native Warehouse CSV start-time export is missing");
+assert.ok(dromologia.includes("Ημερομηνία;Δρομολόγιο;Οδηγός;Αναχώρηση;Άφιξη") && dromologia.includes("\\uFEFF"), "Native Dromologia CSV compatibility is missing");
 console.log("Native module catalog, launcher manifest and screen routing checks passed.");
