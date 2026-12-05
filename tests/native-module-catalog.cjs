@@ -8,6 +8,11 @@ const manifest = read("android/app/src/main/AndroidManifest.xml");
 const catalog = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeModuleCatalog.kt");
 const host = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeApplicationActivity.kt");
 const games = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeGamesScreens.kt");
+const activity = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeApplicationActivity.kt");
+const fcm = read("android/app/src/main/java/gr/seemsfunny/activitybridge/VoltesFcmService.kt");
+const reminder = read("android/app/src/main/java/gr/seemsfunny/activitybridge/ReminderScheduler.kt");
+const admin = read("android/app/src/main/java/gr/seemsfunny/activitybridge/AdminScreen.kt");
+const adminRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeAdminRepository.kt");
 
 const modules = [
   "ADMIN", "VOLTES", "ACTIVITY", "DOULEIA", "REMINDER", "PARKING", "KAIROS",
@@ -39,4 +44,8 @@ for (const [screen, call] of screenRoutes) {
 }
 assert.ok(!host.includes("Η native οθόνη αυτής της ενότητας βρίσκεται σε φάση υλοποίησης."), "Generic placeholder screen remains reachable");
 assert.ok(games.includes("NativeSudokuEngine") && games.includes("reversiMinimax"), "Native game engines are missing");
+assert.ok(activity.includes('intent.getStringExtra("open_module")') && activity.includes("NativeApplicationsRoot(initialRoute = requestedModule)"), "Native notification deep-link handling is missing");
+assert.ok(fcm.includes("NativeApplicationActivity::class.java") && fcm.includes('putExtra("open_module", "voltes")'), "Voltes notifications do not open native Voltes");
+assert.ok(reminder.includes("NativeApplicationActivity::class.java") && reminder.includes('putExtra("open_module", "reminder")'), "Reminder notifications do not open native Reminder");
+assert.ok(admin.includes("checkApps()") && admin.includes("loadVersions()") && adminRepository.includes("checkPublishedApps") && adminRepository.includes("latestVersions"), "Native Admin diagnostics are incomplete");
 console.log("Native module catalog, launcher manifest and screen routing checks passed.");
