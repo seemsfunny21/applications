@@ -207,11 +207,11 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
                 }
                 val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
                     if (uri != null) {
-                        val csv = buildString {
+                        val csv = "\uFEFF" + buildString {
                             appendLine("Ημερομηνία;Δρομολόγιο;Οδηγός;Αναχώρηση;Άφιξη")
                             history.forEach { row ->
                                 appendLine(listOf(row.serviceDate, row.routeCode, driverNames[row.driverId] ?: row.driverId, row.departureAt, row.arrivalAt.orEmpty())
-                                    .joinToString(",") { "\"" + it.replace("\"", "\"\"") + "\"" })
+                                    .joinToString(";") { "\"" + it.replace("\"", "\"\"") + "\"" })
                             }
                         }
                         scope.launch { withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri)?.use { it.write(csv.toByteArray()) } } }
