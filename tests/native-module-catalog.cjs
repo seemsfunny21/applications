@@ -57,6 +57,17 @@ assert.ok(games.includes("nativeSignedIntList(64, -1, 1)"), "Reversi signed boar
 assert.ok(activity.includes('intent.getStringExtra("open_module")') && activity.includes("NativeApplicationsRoot(initialRoute = requestedModule, routeRequest = routeRequest)") && activity.includes("routeRequest++"), "Native notification deep-link handling is missing");
 assert.ok(activity.includes("AppUpdater.check(this@NativeApplicationActivity)") && activity.includes("AppUpdater.installPending(this)") && updater.includes("ComponentActivity"), "Native launcher auto-update flow is missing");
 assert.doesNotMatch(manifest, /HomeActivity|WebView/);
+assert.ok(!fs.existsSync(path.join(root, "android/app/src/main/java/gr/seemsfunny/activitybridge/HomeActivity.kt")), "Legacy WebView Activity source still exists");
+const kotlinFiles = [];
+function collectKotlin(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) collectKotlin(full);
+    else if (entry.isFile() && entry.name.endsWith(".kt")) kotlinFiles.push(full);
+  }
+}
+collectKotlin(path.join(root, "android/app/src/main/java"));
+for (const file of kotlinFiles) assert.doesNotMatch(fs.readFileSync(file, "utf8"), /android\\.webkit\\.WebView|\\bWebView\\s*\\(/, `WebView implementation remains in ${path.relative(root, file)}`);
 assert.ok(!gradle.includes("androidx.webkit:webkit") && !gradle.includes("copyActivityDashboard"), "Legacy WebView assets/dependency are still packaged");
 assert.ok(fcm.includes("NativeApplicationActivity::class.java") && fcm.includes('putExtra("open_module", module)') && fcm.includes('?: "voltes"'), "FCM notifications do not route to native modules");
 assert.ok(reminder.includes("NativeApplicationActivity::class.java") && reminder.includes('putExtra("open_module", "reminder")'), "Reminder notifications do not open native Reminder");
