@@ -36,3 +36,11 @@ gradle :app:assembleDebug
 - Έλεγχος iframe εφαρμογών, φορμών, uploads, εξωτερικών συνδέσμων και διατήρησης σύνδεσης.
 - Έλεγχος αδειών Health Connect, σύνδεσης Activity από την Ποδηλασία και αυτόματου συγχρονισμού WorkManager.
 - Το WebView δεν παρέχει την υλοποίηση Web Push του Chrome· οι ειδοποιήσεις browser πρέπει να ελεγχθούν ξεχωριστά.
+
+
+## Native Voltes module and push notifications
+- Το native Voltes module χρησιμοποιεί τα ίδια backend endpoints για λογαριασμούς μελών, βόλτες, δηλώσεις συμμετοχής, δραστηριότητες/ανταμοιβές, ποδήλατα, σέρβις και σύνδεση Activity.
+- Τα session tokens μελών, Admin και τα device credentials FCM αποθηκεύονται μέσω Android Keystore.
+- Το Firebase Messaging SDK και η υπηρεσία λήψης ειδοποιήσεων είναι ενσωματωμένα. Το Google Services plugin ενεργοποιείται μόνο όταν υπάρχει `android/app/google-services.json`.
+- Για να ενεργοποιηθεί πραγματικό FCM, πρόσθεσε το Firebase Android configuration για package name `gr.seemsfunny.applications` στο `android/app/google-services.json`. Χωρίς αυτό, το APK χτίζεται κανονικά αλλά η οθόνη ειδοποιήσεων εμφανίζει ότι λείπει η ρύθμιση.
+- Η εφαρμογή ζητά runtime άδεια ειδοποιήσεων Android 13+ και καταχωρίζει το FCM token με τα device credentials στο `voltes-fcm`.
