@@ -420,7 +420,7 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
                                 Text(dayKey, color = Color.White, fontWeight = FontWeight.Bold)
                                 Text("$count εργασίες", color = Color(0xFF8FC8FF), fontSize = 10.sp)
                             }
-                            (routeTasks.filter { it.route in jsonStrings(day.optJSONArray("routes")) } + jobsForDate(dayKey) + putawayTasks).forEach { ref ->
+                            (jsonStrings(day.optJSONArray("routes")).flatMap { route -> listOf("freezer" to "Κατάψυξη", "other" to "Άλλοι χώροι", "dry" to "Ξηρό", "chill" to "Συντήρηση").map { (category, title) -> WarehouseTask(category, route, "$title · $route") } } + jobsForDate(dayKey) + putawayTasks).forEach { ref ->
                                 val assigned = entries(day, ref.category, ref.route)
                                 val skipped = isSkipped(day, ref.category, ref.route)
                                 if (assigned.isNotEmpty() || skipped) {
