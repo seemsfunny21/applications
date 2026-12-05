@@ -118,6 +118,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     var departureWorker by rememberSaveable { mutableStateOf("") }
     var departureBucket by rememberSaveable { mutableStateOf(1) }
     var departureStake by rememberSaveable { mutableStateOf("50") }
+    var departureDate by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
     var showConfirm by remember { mutableStateOf(false) }
     var confirmMessage by remember { mutableStateOf("") }
     var confirmAction by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -741,11 +742,34 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                         }
                         if (isAdmin) {
                             Text("Συγκαταθέσεις εργαζομένων", color = Color.White, fontWeight = FontWeight.Bold)
+                            OutlinedTextField(value = adminPin, onValueChange = { adminPin = it.take(15) }, label = { Text("PIN Admin") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
+                            OutlinedTextField(value = departureDate, onValueChange = { }, label = { Text("Ημερομηνία αποχώρησης") }, readOnly = true, singleLine = true)
+                            Button(onClick = {
+                                val d = runCatching { LocalDate.parse(departureDate) }.getOrDefault(LocalDate.now())
+                                DatePickerDialog(context, { _, y, m, day -> departureDate = LocalDate.of(y, m + 1, day).toString() }, d.year, d.monthValue - 1, d.dayOfMonth).show()
+                            }) { Text("Επιλογή ημερομηνίας") }
                             jsonObjects(departure.optJSONArray("admin_subjects")).forEach { worker ->
-                                Text("${worker.optString("name")} · ${if (worker.optBoolean("enabled")) "Ενεργή" else "Ανενεργή"}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                                Text("${worker.optString("name")} · ${if (worker.optBoolean("enabled")) "Ενεργή" else "Ανενεργή"} · ${if (worker.optBoolean("confirmed")) "Επιβεβαιωμένη" else "Σε εκκρεμότητα"}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
                                 Row {
-                                    TextButton(onClick = { adminPin = ""; confirm("Ενεργοποίηση συγκατάθεσης για ${worker.optString("name")};") { action("departure", JSONObject().put("operation", "enable").put("worker_id", worker.optString("id")).put("admin_pin", adminPin).put("consent", true), "Η συγκατάθεση ενεργοποιήθηκε.") } }) { Text("Ενεργοποίηση") }
-                                    TextButton(onClick = { confirm("Ανάκληση συγκατάθεσης;") { action("departure", JSONObject().put("operation", "disable").put("worker_id", worker.optString("id")).put("admin_pin", adminPin), "Η συγκατάθεση ανακλήθηκε.") } }) { Text("Ανάκληση") }
+                                    if (!worker.optBoolean("enabled")) TextButton(onClick = {
+                                        if (adminPin.isBlank()) error = "Συμπλήρωσε PIN Admin."
+                                        else confirm("Έχεις λάβει ρητή συγκατάθεση από ${worker.optString("name")} για ενεργοποίηση;") {
+                                            action("departure", JSONObject().put("operation", "enable").put("worker_id", worker.optString("id")).put("admin_pin", adminPin).put("consent", true), "Η συγκατάθεση ενεργοποιήθηκε.")
+                                        }
+                                    }) { Text("Ενεργοποίηση") }
+                                    if (worker.optBoolean("enabled")) TextButton(onClick = {
+                                        if (adminPin.isBlank()) error = "Συμπλήρωσε PIN Admin."
+                                        else confirm("Ανάκληση συγκατάθεσης για ${worker.optString("name")};") {
+                                            action("departure", JSONObject().put("operation", "disable").put("worker_id", worker.optString("id")).put("admin_pin", adminPin), "Η συγκατάθεση ανακλήθηκε.")
+                                        }
+                                    }) { Text("Ανάκληση") }
+                                    if (worker.optBoolean("enabled") && !worker.optBoolean("confirmed")) TextButton(onClick = {
+                                        if (adminPin.isBlank()) error = "Συμπλήρωσε PIN Admin."
+                                        else confirm("Επιβεβαίωση αποχώρησης ${worker.optString("name")} στις ${departureDate};") {
+                                            action("departure", JSONObject().put("operation", "confirm").put("worker_id", worker.optString("id"))
+                                                .put("admin_pin", adminPin).put("confirmed", true).put("departed_on", departureDate), "Η αποχώρηση επιβεβαιώθηκε.")
+                                        }
+                                    }) { Text("Επιβεβαίωση αποχώρησης") }
                                 }
                             }
                         }
