@@ -168,7 +168,7 @@ The Activity module has a developed native implementation:
 - Secure Voltes pairing/token storage and daily-step upload.
 - JSON / Apple Health XML / encrypted backup import, JSON / CSV / encrypted backup export and history deletion.
 
-Other Compose-native business screens and repositories are also present for Admin, Voltes, Dromologia, Reminder, Parking, Kairos, TV Guide, Predictions, Warehouse, Adeies and Staff. The retained Sudoku and Reversi screens have now been added to the native host. Presence of a screen does not prove complete feature parity: every module still requires function-by-function comparison and acceptance tests. The main native launcher change and the new game screens have not yet been compiled or run through Android instrumentation tests.
+Other Compose-native business screens and repositories are present for Admin, Voltes, Dromologia, Reminder, Parking, Kairos, TV Guide, Predictions, Warehouse, Adeies and Staff. The native Voltes screen now includes route-template editing, trash recovery, group/rider statistics and historical ride entry. Warehouse includes first-start time reporting and CSV export. Sudoku and Reversi now have native game state persistence and statistics. Presence of a screen does not prove complete feature parity: every module still requires function-by-function comparison and acceptance tests. These recent edits have passed the Node-based native preflight, but have not yet been compiled or run through Android instrumentation tests.
 
 ## Live backend and existing native source audit
 
@@ -200,18 +200,19 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - The shared staff/leave/warehouse/route APIs use the Predictions session as a cross-app credential. Preserve this identity/session flow across the native suite instead of creating incompatible per-module logins.
 
 ### Native notification gap requiring resolution
-- The existing Android WebView shell does not provide the browser Service Worker Web Push behavior used by the PWA modules.
-- Voltes has a deployed native FCM registration endpoint and FCM delivery path (`voltes-fcm` plus `voltes-push`), but the current Applications Android Gradle project does not include Firebase Messaging or a native FCM service/registration flow.
-- The Voltes setup note currently specifies Firebase Android application ID `gr.seemsfunny.applications.native`, while the existing signed Applications APK uses `gr.seemsfunny.applications`. Do not change the APK applicationId casually: that would break in-place updates. Resolve Firebase registration against the existing package before implementing FCM.
-- Reminder, Predictions, Douleia, Apothiki and Admin currently expose Web Push backends/preferences; their deployed dispatch paths must be extended or routed through a shared native FCM service if equivalent push behavior is required in the native APK.
-- Device registration, per-module categories/preferences, token rotation, disable/logout and server-side authorization need a unified acceptance checklist. A successful build alone cannot prove push delivery.
+- Firebase Messaging dependencies and a native `VoltesFcmService` are present. The service can route module-tagged FCM payloads to the corresponding Compose screen.
+- The current Applications Android project does not contain `android/app/google-services.json`. The build only applies the Google Services plugin when that file exists, and the Voltes UI explicitly reports that FCM cannot be enabled without it. Therefore FCM delivery is not yet verified or operational in the delivered APK.
+- The Android package ID is `gr.seemsfunny.applications`. Firebase configuration must be created/confirmed for this exact package; do not change the APK `applicationId`, because that would break in-place updates.
+- The deployed `voltes-fcm` endpoint registers and sends Voltes notifications and Admin Keep Alive alerts. Module-aware client routing alone does not mean Predictions, Admin backup, Dromologia, Reminder or Apothiki have FCM registration and server-side delivery.
+- Those modules currently expose separate Web Push registration/preferences/dispatch paths. Native FCM requires an authenticated device registration path, module preferences, token rotation/disable/logout, server dispatch changes and acceptance tests. Dromologia/Apothiki also use a separate Supabase project, so cross-project dispatch requires a secure server-to-server credential; do not embed a service-role key or hard-coded shared secret in the APK or public source.
+- Until the correct Firebase Android configuration and server-side module dispatch are available, report these push capabilities as incomplete rather than implying that the existing service handles every module.
 
 ## Native architecture and parity requirements
 
 - Native Android navigation and screens; no remote app iframes/WebView as the implementation of the 12 sections.
 - Shared typed networking layer for the existing Supabase Edge Functions and external APIs. Preserve server-side authorization; never replace it with client-only checks.
 - Encrypted credential/session storage and explicit role/permission handling.
-- Room-backed local data for reminders, parking and Activity history where appropriate; preserve import/export compatibility.
+- App-private local persistence for reminders, parking, games and Activity history; preserve import/export compatibility.
 - WorkManager for deferred background work; native notification channels, runtime notification permission and FCM/Web Push migration where required.
 - Health Connect for Activity; Android location APIs and map/navigation intents for Parking; forecast/EPG/movie providers for Kairos and TV Guide.
 - Preserve shared staff/leave/route data relationships across Voltes, Douleia, Apothiki, Adeies and Staff.
