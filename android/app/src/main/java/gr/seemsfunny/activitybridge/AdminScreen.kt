@@ -12,6 +12,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,20 +47,23 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
     var action by remember { mutableStateOf("status") }
     var confirmRepair by remember { mutableStateOf(false) }
     var confirmBackup by remember { mutableStateOf(false) }
+    var backupSql by remember { mutableStateOf(false) }
+    var backupFiles by remember { mutableStateOf(false) }
+    var backupCode by remember { mutableStateOf(false) }
     var auditBusy by remember { mutableStateOf(false) }
     var auditError by remember { mutableStateOf("") }
     var appHealth by remember { mutableStateOf(emptyList<NativeAppHealth>()) }
     var versions by remember { mutableStateOf(emptyList<NativeRepoVersion>()) }
     var versionsLoaded by remember { mutableStateOf(false) }
 
-    fun runAction(name: String) {
+    fun runAction(name: String, confirm: Boolean = false) {
         if (busy) return
         busy = true
         action = name
         error = ""
         scope.launch {
             try {
-                result = withContext(Dispatchers.IO) { NativeAuthRepository.adminAction(context, name) }
+                result = withContext(Dispatchers.IO) { NativeAuthRepository.adminAction(context, name, confirm) }
             } catch (e: Exception) {
                 error = e.message ?: "Η εργασία απέτυχε."
                 if (error.contains("Απαιτείται νέα σύνδεση")) authenticated = false
@@ -217,9 +221,28 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
         AlertDialog(
             onDismissRequest = { confirmBackup = false },
             title = { Text("Επιβεβαίωση backup;") },
-            text = { Text("Επιβεβαιώνει την καταγραφή του τελευταίου αντιγράφου ασφαλείας στο σύστημα.") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Η επιβεβαίωση καταγράφεται μόνο αφού ελέγξεις τα αντίγραφα εκτός Supabase.")
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(checked = backupSql, onCheckedChange = { backupSql = it })
+                        Text("Και οι δύο βάσεις SQL")
+                    }
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(checked = backupFiles, onCheckedChange = { backupFiles = it })
+                        Text("Storage και Edge Functions")
+                    }
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(checked = backupCode, onCheckedChange = { backupCode = it })
+                        Text("GitHub και ασφαλής φύλαξη ρυθμίσεων")
+                    }
+                }
+            },
             confirmButton = {
-                TextButton(onClick = { confirmBackup = false; runAction("backup_confirm") }) { Text("Επιβεβαίωση") }
+                TextButton(
+                    enabled = backupSql && backupFiles && backupCode,
+                    onClick = { confirmBackup = false; backupSql = false; backupFiles = false; backupCode = false; runAction("backup_confirm", true) }
+                ) { Text("Επιβεβαίωση") }
             },
             dismissButton = { TextButton(onClick = { confirmBackup = false }) { Text("Άκυρο") } }
         )
