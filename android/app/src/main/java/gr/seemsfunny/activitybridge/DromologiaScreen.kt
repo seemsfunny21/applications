@@ -108,7 +108,11 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
                 error = ""
                 busy = false
                 refresh()
-                if (tab == "history") loadHistory()
+                if (tab == "history") {
+                    val rows = withContext(Dispatchers.IO) { NativeDromologiaRepository.history(fromDate, toDate) }
+                    history.clear()
+                    history.addAll(rows)
+                }
             } catch (e: Exception) { error = e.message ?: "Η ενέργεια απέτυχε." }
             finally { busy = false }
         }
