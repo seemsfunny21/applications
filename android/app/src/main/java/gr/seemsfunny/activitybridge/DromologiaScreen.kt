@@ -106,6 +106,7 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
                 withContext(Dispatchers.IO) { NativeDromologiaRepository.action(action, fields) }
                 status = success
                 error = ""
+                busy = false
                 refresh()
                 if (tab == "history") loadHistory()
             } catch (e: Exception) { error = e.message ?: "Η ενέργεια απέτυχε." }
@@ -125,8 +126,9 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
     LaunchedEffect(tab) { if (tab == "history") loadHistory() }
 
     val snapshot = state
-    val drivers = snapshot?.drivers?.filter { it.active }.orEmpty()
-    val driverNames = drivers.associate { it.id to it.name }
+    val allDrivers = snapshot?.drivers.orEmpty()
+    val drivers = allDrivers.filter { it.active }
+    val driverNames = allDrivers.associate { it.id to it.name }
 
     Column(
         modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
@@ -316,6 +318,7 @@ private fun RouteRunCard(
 ) {
     var selectedDriver by remember(route.code) { mutableStateOf(drivers.firstOrNull()?.id.orEmpty()) }
     var menuOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(drivers) { if (selectedDriver !in drivers.map { it.id }) selectedDriver = drivers.firstOrNull()?.id.orEmpty() }
     Card(colors = CardDefaults.cardColors(containerColor = if (run?.arrivalAt != null) Color(0xFF163A42) else Color(0xFF102743))) {
         Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
