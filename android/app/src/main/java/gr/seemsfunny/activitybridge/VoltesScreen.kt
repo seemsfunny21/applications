@@ -1006,6 +1006,11 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                                                         routeEstimate = route.optString("estimate")
                                                     }) { Text("Επεξεργασία") }
                                                     TextButton(onClick = { createTemplate = route.optString("id"); moreTab = "newRide"; tab = "more" }) { Text("Νέα βόλτα") }
+                                                    TextButton(onClick = {
+                                                        confirm("Να διαγραφεί η αποθηκευμένη διαδρομή «" + route.optString("name") + "»;") {
+                                                            rideAction("deleteRoute", JSONObject().put("id", route.optString("id")), "Η διαδρομή διαγράφηκε.")
+                                                        }
+                                                    }) { Text("Διαγραφή", color = Color(0xFFFFA8B5)) }
                                                 }
                                             }
                                         }
