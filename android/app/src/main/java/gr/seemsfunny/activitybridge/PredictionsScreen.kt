@@ -315,7 +315,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                     },
                     color = Color(0xFFB5CDE6), fontSize = 10.sp
                 )
-                if (casino.optJSONArray("draws")?.length() ?: 0 > 0) {
+                if ((casino.optJSONArray("draws")?.length() ?: 0) > 0) {
                     val draw = casino.optJSONArray("draws")!!.optJSONObject(0)!!
                     Text("🎁 Ημερήσια κλήρωση · ${draw.optString("day")} · ${draw.optString("winner_name")}", color = Color(0xFFFFD28A), fontSize = 11.sp)
                 }
@@ -417,7 +417,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                         }
                         val total = (0 until ticketCount).sumOf { ticketStakes[it].toLong() }
                         Button(onClick = {
-                            val groupsValid = groups.all { it.isNotEmpty() } && groups.allIndexed { _, rows -> rows.size <= 6 }
+                            val groupsValid = groups.all { it.isNotEmpty() } && groups.all { it.size <= 6 }
                             val stakesValid = (0 until ticketCount).all { ticketStakes[it] in 10..1000 }
                             if (!groupsValid || !stakesValid || total > available) error = "Κάθε δελτίο χρειάζεται επιλογές και διαθέσιμο ποντάρισμα."
                             else {
@@ -823,8 +823,8 @@ private fun marketOptions(event: JSONObject): List<JSONObject> {
     val rows = event.optJSONArray("options")
     if (rows != null && rows.length() > 0) return jsonObjects(rows)
     return listOf(
-        JSONObject().put("key", "yes").put("label", "Ναι").put("odds", event.optDouble("odds_yes", 1.0)),
-        JSONObject().put("key", "no").put("label", "Όχι").put("odds", event.optDouble("odds_no", 1.0))
+        JSONObject().put("key", "yes").put("label", "Θα έρθει").put("odds", event.optDouble("odds_yes", 1.0)),
+        JSONObject().put("key", "no").put("label", "Δεν θα έρθει").put("odds", event.optDouble("odds_no", 1.0))
     )
 }
 
