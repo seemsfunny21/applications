@@ -44,7 +44,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -91,6 +90,8 @@ fun ReminderScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
     var categoryMenu by remember { mutableStateOf(false) }
     var editorError by remember { mutableStateOf("") }
     var permissionGranted by remember { mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled()) }
+    var onceNotifications by remember { mutableStateOf(ReminderScheduler.notificationKindEnabled(context, "once")) }
+    var recurringNotifications by remember { mutableStateOf(ReminderScheduler.notificationKindEnabled(context, "recurring")) }
 
     fun reload() {
         reminders.clear()
@@ -154,7 +155,10 @@ fun ReminderScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
                     context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                         ?: error("Δεν ήταν δυνατή η ανάγνωση του αρχείου.")
                 }
+                val previousIds = reminders.map { it.id }.toSet()
                 database.importReminders(raw)
+                val newIds = database.reminders().map { it.id }.toSet()
+                (previousIds - newIds).forEach { ReminderScheduler.cancel(context, it) }
                 reload()
             } catch (_: Exception) {
                 editorError = "Το αρχείο δεν είναι έγκυρο αντίγραφο υπενθυμίσεων."
@@ -179,14 +183,14 @@ fun ReminderScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
         val past = ReminderScheduler.isPastOneTime(item, now)
         when (filter) {
             "today" -> item.enabled && !item.completed && !past &&
-                ReminderScheduler.occurrenceOn(item, today)?.let { it > now } == true
+                ReminderScheduler.occurrenceOn(item, today) != null
             "upcoming" -> ReminderScheduler.nextOccurrenceAt(item, now) != null
             "completed" -> item.completed || past
             else -> !item.completed && !past
         }
     }.sortedBy { item ->
         ReminderScheduler.nextOccurrenceAt(item, now)
-            ?: runCatching { LocalDate.parse(item.date).atTime(LocalTime.parse(item.time)).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() }.getOrDefault(Long.MAX_VALUE)
+            ?: if (ReminderScheduler.isPastOneTime(item, now)) runCatching { LocalDate.parse(item.date).atTime(LocalTime.parse(item.time)).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() }.getOrDefault(Long.MAX_VALUE) else Long.MAX_VALUE
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
@@ -214,6 +218,28 @@ fun ReminderScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
                     TextButton(onClick = {
                         if (Build.VERSION.SDK_INT >= 33) permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }) { Text("Ενεργοποίηση") }
+                }
+            }
+        }
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+            Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Ειδοποιήσεις", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("Μεμονωμένες", color = Color(0xFFB5CDE6), fontSize = 11.sp)
+                    TextButton(onClick = {
+                        onceNotifications = !onceNotifications
+                        ReminderScheduler.setNotificationKindEnabled(context, "once", onceNotifications)
+                    }) { Text(if (onceNotifications) "✓ Ενεργές" else "○ Ανενεργές", fontSize = 11.sp) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("Επαναλαμβανόμενες", color = Color(0xFFB5CDE6), fontSize = 11.sp)
+                    TextButton(onClick = {
+                        recurringNotifications = !recurringNotifications
+                        ReminderScheduler.setNotificationKindEnabled(context, "recurring", recurringNotifications)
+                    }) { Text(if (recurringNotifications) "✓ Ενεργές" else "○ Ανενεργές", fontSize = 11.sp) }
+                }
+                TextButton(onClick = { ReminderScheduler.sendTestNotification(context) }, enabled = permissionGranted) {
+                    Text("Δοκιμή ειδοποίησης", fontSize = 11.sp)
                 }
             }
         }
