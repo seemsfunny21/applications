@@ -97,6 +97,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     var chatText by remember { mutableStateOf("") }
     var chatBusy by remember { mutableStateOf(false) }
     var profileTarget by rememberSaveable { mutableStateOf("") }
+    var memberSearch by rememberSaveable { mutableStateOf("") }
     var shopCategory by rememberSaveable { mutableStateOf("frame") }
     var giftGroup by rememberSaveable { mutableStateOf("general") }
     var giftRecipient by rememberSaveable { mutableStateOf("") }
@@ -609,6 +610,11 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                 }
                 val stat = jsonObjects(game.optJSONArray("stats")).firstOrNull { it.optString("id") == target.optString("id") } ?: JSONObject()
                 Text("Νίκες ${stat.optInt("wins")} · Ήττες ${stat.optInt("losses")} · Καθαρά ${formatCoins(stat.optLong("net"))} 🪙", color = Color(0xFFB5CDE6), fontSize = 11.sp)
+                val appearance = cosmetics.optJSONObject("appearance") ?: JSONObject()
+                Text("Εμφάνιση προφίλ", color = Color(0xFFE7F3FF), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text("Πλαίσιο: ${cosmetics.optString("frame", "Προεπιλογή")} · Τρόπαιο: ${cosmetics.optString("trophy", "—")}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                Text("Χρώμα: ${appearance.optString("color", "Προεπιλογή")} · Φόντο: ${appearance.optString("background", "—")} · Εφέ: ${appearance.optString("effect", "—")}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                Text("Συλλογή: ${jsonStrings(cosmetics.optJSONArray("collection")).size} αντικείμενα", color = Color(0xFF91AAC4), fontSize = 10.sp)
                 if (own) {
                     Button(onClick = { avatarLauncher.launch("image/*") }) { Text("Αλλαγή φωτογραφίας") }
                     TextButton(onClick = { action("avatar", JSONObject().put("avatar", JSONObject.NULL), "Η φωτογραφία αφαιρέθηκε.") }) { Text("Αφαίρεση φωτογραφίας") }
@@ -620,17 +626,33 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
             }
             "more" -> {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    listOf("menu" to "Μενού", "chat" to "Chat", "departures" to "Παραιτήσεις", "shop" to "Κατάστημα", "settings" to "Ρυθμίσεις").forEach { (key, label) ->
+                    listOf("menu" to "Μενού", "chat" to "Chat", "departures" to "Παραιτήσεις", "members" to "Μέλη", "shop" to "Κατάστημα", "settings" to "Ρυθμίσεις").forEach { (key, label) ->
                         TextButton(onClick = { moreTab = key }) { Text(if (moreTab == key) "● $label" else label, fontSize = 9.sp) }
                     }
                     if (isAdmin) TextButton(onClick = { moreTab = "admin" }) { Text("Admin", fontSize = 9.sp) }
                 }
                 when (moreTab) {
                     "menu" -> {
-                        listOf("chat" to "Μηνύματα", "departures" to "Μακροχρόνιες προβλέψεις", "shop" to "Κατάστημα", "settings" to "Ρυθμίσεις").forEach { (key, label) ->
+                        listOf("chat" to "Μηνύματα", "departures" to "Μακροχρόνιες προβλέψεις", "members" to "Μέλη", "shop" to "Κατάστημα", "settings" to "Ρυθμίσεις").forEach { (key, label) ->
                             Button(onClick = { moreTab = key }, modifier = Modifier.fillMaxWidth()) { Text(label) }
                         }
                         if (isAdmin) Button(onClick = { moreTab = "admin" }, modifier = Modifier.fillMaxWidth()) { Text("Διαχείριση Admin") }
+                    }
+                    "members" -> {
+                        Text("Μέλη", color = Color.White, fontWeight = FontWeight.Bold)
+                        OutlinedTextField(value = memberSearch, onValueChange = { memberSearch = it.take(50) }, label = { Text("Αναζήτηση μέλους") }, singleLine = true)
+                        players.filter { normalizePredictionSearch(it.optString("nickname")).contains(normalizePredictionSearch(memberSearch)) }
+                            .sortedBy { it.optString("nickname").lowercase(Locale("el", "GR")) }
+                            .forEach { person ->
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    PredictionAvatar(person)
+                                    Column(Modifier.weight(1f)) {
+                                        Text(person.optString("nickname"), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                        Text("${formatCoins(person.optLong("chips"))} 🪙", color = Color(0xFF91AAC4), fontSize = 9.sp)
+                                    }
+                                    TextButton(onClick = { profileTarget = person.optString("id"); tab = "profile" }) { Text("Προφίλ") }
+                                }
+                            }
                     }
                     "chat" -> {
                         Text("Μηνύματα", color = Color.White, fontWeight = FontWeight.Bold)
@@ -922,6 +944,8 @@ private fun jsonInts(rows: JSONArray?): List<Int> = buildList {
     if (rows == null) return@buildList
     for (i in 0 until rows.length()) add(rows.optInt(i))
 }
+
+private fun normalizePredictionSearch(value: String): String = java.text.Normalizer.normalize(value.trim(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").lowercase(Locale("el", "GR")).replace('ς', 'σ)
 
 private fun cappedReturn(stake: Long, odds: Double): Long = (stake * odds).toLong().coerceIn(0L, 10_000L)
 
