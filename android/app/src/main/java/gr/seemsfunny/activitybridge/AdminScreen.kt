@@ -47,9 +47,11 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
     var action by remember { mutableStateOf("status") }
     var confirmRepair by remember { mutableStateOf(false) }
     var confirmBackup by remember { mutableStateOf(false) }
-    var backupSql by remember { mutableStateOf(false) }
-    var backupFiles by remember { mutableStateOf(false) }
-    var backupCode by remember { mutableStateOf(false) }
+    var backupCoreDb by remember { mutableStateOf(false) }
+    var backupDromologiaDb by remember { mutableStateOf(false) }
+    var backupStorage by remember { mutableStateOf(false) }
+    var backupFunctions by remember { mutableStateOf(false) }
+    var backupGitHub by remember { mutableStateOf(false) }
     var auditBusy by remember { mutableStateOf(false) }
     var auditError by remember { mutableStateOf("") }
     var appHealth by remember { mutableStateOf(emptyList<NativeAppHealth>()) }
@@ -161,7 +163,7 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
                     Text("Αντίγραφα ασφαλείας", color = Color.White, fontWeight = FontWeight.Bold)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Button(onClick = { runAction("backup_status") }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Κατάσταση backup") }
-                        Button(onClick = { backupSql = false; backupFiles = false; backupCode = false; confirmBackup = true }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Επιβεβαίωση") }
+                        Button(onClick = { backupCoreDb = false; backupDromologiaDb = false; backupStorage = false; backupFunctions = false; backupGitHub = false; confirmBackup = true }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Επιβεβαίωση") }
                     }
                 }
             }
@@ -225,22 +227,30 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Η επιβεβαίωση καταγράφεται μόνο αφού ελέγξεις τα αντίγραφα εκτός Supabase.")
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Checkbox(checked = backupSql, onCheckedChange = { backupSql = it })
-                        Text("Και οι δύο βάσεις SQL")
+                        Checkbox(checked = backupCoreDb, onCheckedChange = { backupCoreDb = it })
+                        Text("Κεντρική βάση Supabase")
                     }
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Checkbox(checked = backupFiles, onCheckedChange = { backupFiles = it })
-                        Text("Storage και Edge Functions")
+                        Checkbox(checked = backupDromologiaDb, onCheckedChange = { backupDromologiaDb = it })
+                        Text("Βάση Δρομολογίων")
                     }
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Checkbox(checked = backupCode, onCheckedChange = { backupCode = it })
-                        Text("GitHub και ασφαλής φύλαξη ρυθμίσεων")
+                        Checkbox(checked = backupStorage, onCheckedChange = { backupStorage = it })
+                        Text("Supabase Storage")
+                    }
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(checked = backupFunctions, onCheckedChange = { backupFunctions = it })
+                        Text("Edge Functions και ρυθμίσεις")
+                    }
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(checked = backupGitHub, onCheckedChange = { backupGitHub = it })
+                        Text("GitHub repositories και secrets")
                     }
                 }
             },
             confirmButton = {
                 TextButton(
-                    enabled = backupSql && backupFiles && backupCode,
+                    enabled = backupCoreDb && backupDromologiaDb && backupStorage && backupFunctions && backupGitHub,
                     onClick = { confirmBackup = false; backupSql = false; backupFiles = false; backupCode = false; runAction("backup_confirm", true) }
                 ) { Text("Επιβεβαίωση") }
             },
