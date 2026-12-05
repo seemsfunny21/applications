@@ -182,7 +182,7 @@ private fun NativeModuleHost(module: NativeModule, onBack: () -> Unit) {
         AdminScreen(context = context, onBack = onBack)
         return
     }
-    if (module == NativeModule.STAFF || module == NativeModule.ADEIES || module == NativeModule.DOULEIA || module == NativeModule.APOTHIKI) {
+    if (module == NativeModule.STAFF || module == NativeModule.ADEIES || module == NativeModule.DOULEIA || module == NativeModule.APOTHIKI || module == NativeModule.PREDICTIONS) {
         var authenticated by remember(module.route) {
             mutableStateOf(!NativeAuthRepository.sessionToken(context).isNullOrBlank())
         }
@@ -196,6 +196,7 @@ private fun NativeModuleHost(module: NativeModule, onBack: () -> Unit) {
             when (module) {
                 NativeModule.DOULEIA -> DromologiaScreen(context, onBack, logout)
                 NativeModule.APOTHIKI -> WarehouseScreen(context, onBack, logout)
+                NativeModule.PREDICTIONS -> PredictionsScreen(context, onBack, logout)
                 else -> WorkDirectoryScreen(context, module.route, onBack, logout)
             }
         }
