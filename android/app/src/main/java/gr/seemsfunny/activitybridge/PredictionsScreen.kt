@@ -840,47 +840,155 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                     "admin" -> {
                         if (!isAdmin) Text("Δεν έχεις δικαιώματα Admin.", color = Color(0xFFFFA8B5))
                         else {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                listOf("requests" to "Αιτήματα", "members" to "Μέλη", "tools" to "Εργαλεία", "stats" to "Στατιστικά").forEach { (key, label) ->
+                            OutlinedTextField(value = adminPin, onValueChange = { adminPin = it.take(15) }, label = { Text("PIN Admin") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                listOf("requests" to "Αιτήματα", "members" to "Μέλη", "economy" to "Οικονομία", "season" to "Σεζόν", "tools" to "Εργαλεία", "stats" to "Στατιστικά").forEach { (key, label) ->
                                     TextButton(onClick = { adminPanel = key }) { Text(if (adminPanel == key) "● $label" else label, fontSize = 9.sp) }
                                 }
                             }
                             when (adminPanel) {
                                 "requests", "members" -> {
-                                    val list = accounts.filter { if (adminPanel == "requests") it.optString("status") == "pending" else it.optString("status") != "pending" && it.optString("status") != "rejected" && !it.optBoolean("is_admin") }
+                                    val list = accounts.filter {
+                                        if (adminPanel == "requests") it.optString("status") == "pending"
+                                        else it.optString("status") == "approved" || it.optString("status") == "suspended"
+                                    }
+                                    if (list.isEmpty()) Text("Δεν υπάρχουν μέλη σε αυτή την κατηγορία.", color = Color(0xFFB5CDE6), fontSize = 11.sp)
                                     list.forEach { account ->
+                                        val target = account.optString("id")
                                         Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
-                                            Column(Modifier.padding(9.dp)) {
+                                            Column(Modifier.fillMaxWidth().padding(9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                                 Text(account.optString("nickname"), color = Color.White, fontWeight = FontWeight.Bold)
-                                                Text(account.optString("status"), color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                                                Text("${account.optString("status")} · ${if (account.optBoolean("is_admin")) "Admin" else "Μέλος"}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
                                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                                    if (account.optString("status") == "pending" || account.optString("status") == "suspended") {
-                                                        TextButton(onClick = { action("manage", JSONObject().put("target", account.optString("id")).put("operation", "approve").put("admin_pin", adminPin), "Το μέλος εγκρίθηκε.") }) { Text("Έγκριση") }
-                                                    }
                                                     if (account.optString("status") == "pending") {
-                                                        TextButton(onClick = { action("manage", JSONObject().put("target", account.optString("id")).put("operation", "reject").put("admin_pin", adminPin), "Το αίτημα απορρίφθηκε.") }) { Text("Απόρριψη") }
+                                                        TextButton(onClick = { action("manage", JSONObject().put("target", target).put("operation", "approve"), "Το μέλος εγκρίθηκε.") }) { Text("Έγκριση") }
+                                                        TextButton(onClick = { action("manage", JSONObject().put("target", target).put("operation", "reject"), "Το αίτημα απορρίφθηκε.") }) { Text("Απόρριψη") }
                                                     }
                                                     if (account.optString("status") == "approved") {
-                                                        TextButton(onClick = { action("manage", JSONObject().put("target", account.optString("id")).put("operation", "suspend").put("admin_pin", adminPin), "Το μέλος τέθηκε σε αναστολή.") }) { Text("Αναστολή") }
+                                                        TextButton(onClick = { action("manage", JSONObject().put("target", target).put("operation", "suspend"), "Το μέλος τέθηκε σε αναστολή.") }) { Text("Αναστολή") }
+                                                    }
+                                                    if (account.optString("status") == "suspended") {
+                                                        TextButton(onClick = { action("manage", JSONObject().put("target", target).put("operation", "approve"), "Το μέλος ενεργοποιήθηκε.") }) { Text("Επαναφορά") }
+                                                    }
+                                                }
+                                                if (adminPanel == "members") {
+                                                    OutlinedTextField(value = adminRename, onValueChange = { adminRename = it.take(40) }, label = { Text("Νέο όνομα") }, singleLine = true)
+                                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                        TextButton(onClick = {
+                                                            if (adminRename.trim().length !in 2..40 || adminPin.isBlank()) error = "Συμπλήρωσε όνομα και PIN Admin."
+                                                            else action("member_manage", JSONObject().put("target", target).put("operation", "rename").put("nickname", adminRename.trim()).put("admin_pin", adminPin), "Το όνομα ενημερώθηκε.")
+                                                        }) { Text("Μετονομασία") }
+                                                        TextButton(onClick = { confirm("Να αρχειοθετηθεί το μέλος ${account.optString("nickname")};") {
+                                                            action("member_manage", JSONObject().put("target", target).put("operation", "archive").put("admin_pin", adminPin), "Το μέλος αρχειοθετήθηκε.")
+                                                        } }) { Text("Αρχειοθέτηση") }
+                                                    }
+                                                    OutlinedTextField(value = adminNewPin, onValueChange = { adminNewPin = it.filter(Char::isDigit).take(8) }, label = { Text("Νέο PIN μέλους") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
+                                                    TextButton(onClick = {
+                                                        if (adminNewPin.length !in 4..8 || adminPin.isBlank()) error = "Νέο PIN 4–8 ψηφίων και PIN Admin."
+                                                        else action("manage", JSONObject().put("target", target).put("operation", "reset_pin").put("new_pin", adminNewPin).put("admin_pin", adminPin), "Το PIN μέλους επαναφέρθηκε.")
+                                                    }) { Text("Επαναφορά PIN") }
+                                                    OutlinedTextField(value = adminAmount, onValueChange = { adminAmount = it.filter(Char::isDigit).take(6) }, label = { Text("Μάρκες") }, singleLine = true)
+                                                    Row {
+                                                        TextButton(onClick = {
+                                                            val amount = adminAmount.toIntOrNull() ?: 0
+                                                            if (amount !in 1..100000 || adminPin.isBlank()) error = "Ποσό 1–100.000 και PIN Admin."
+                                                            else action("admin_grant", JSONObject().put("target", target).put("amount", amount).put("admin_pin", adminPin).put("request_id", UUID.randomUUID().toString()), "Οι μάρκες πιστώθηκαν.")
+                                                        }) { Text("Πίστωση") }
+                                                        TextButton(onClick = {
+                                                            val amount = adminAmount.toIntOrNull() ?: 0
+                                                            if (amount !in 1..100000 || adminPin.isBlank()) error = "Ποσό 1–100.000 και PIN Admin."
+                                                            else confirm("Αφαίρεση ${formatCoins(amount.toLong())} μαρκών από ${account.optString("nickname")};") {
+                                                                action("admin_remove", JSONObject().put("target", target).put("amount", amount).put("admin_pin", adminPin).put("request_id", UUID.randomUUID().toString()), "Οι μάρκες αφαιρέθηκαν.")
+                                                            }
+                                                        }) { Text("Αφαίρεση") }
                                                     }
                                                 }
                                             }
                                         }
                                     }
                                 }
+                                "economy" -> {
+                                    Text("Οικονομία παιχνιδιού", color = Color.White, fontWeight = FontWeight.Bold)
+                                    OutlinedTextField(value = adminWeekly, onValueChange = { adminWeekly = it.filter(Char::isDigit).take(4) }, label = { Text("Εβδομαδιαία πίστωση 500–5.000") }, singleLine = true)
+                                    OutlinedTextField(value = adminPace, onValueChange = { adminPace = it.filter { ch -> ch.isDigit() || ch == '.' }.take(3) }, label = { Text("Δυσκολία 1–3") }, singleLine = true)
+                                    Button(onClick = {
+                                        val weekly = adminWeekly.toIntOrNull() ?: 0
+                                        val pace = adminPace.toDoubleOrNull() ?: 0.0
+                                        if (weekly !in 500..5000 || pace !in 1.0..3.0) error = "Έλεγξε πίστωση και δυσκολία."
+                                        else adminRequest("admin_economy", JSONObject().put("weekly", weekly).put("pace", pace).put("apply", false))
+                                    }, enabled = !adminBusy) { Text("Προεπισκόπηση αλλαγών") }
+                                    Button(onClick = {
+                                        val weekly = adminWeekly.toIntOrNull() ?: 0
+                                        val pace = adminPace.toDoubleOrNull() ?: 0.0
+                                        if (adminExpected.isBlank() || adminPin.isBlank()) error = "Πρώτα προεπισκόπηση και PIN Admin."
+                                        else confirm("Εφαρμογή νέας οικονομίας;") {
+                                            adminRequest("admin_economy", JSONObject().put("weekly", weekly).put("pace", pace).put("apply", true).put("expected", adminExpected).put("admin_pin", adminPin))
+                                        }
+                                    }, enabled = !adminBusy && adminExpected.matches(Regex("^[a-f0-9]{32}$"))) { Text("Εφαρμογή") }
+                                    adminResult?.let {
+                                        adminExpected = it.optString("expected", adminExpected)
+                                        Text(it.toString(2), color = Color(0xFFB5CDE6), fontSize = 9.sp)
+                                    }
+                                }
+                                "season" -> {
+                                    Text("Σεζόν παιχνιδιού", color = Color.White, fontWeight = FontWeight.Bold)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Button(onClick = { action("season", JSONObject().put("season", "winter"), "Η σεζόν άλλαξε σε χειμερινή.") }) { Text("Χειμερινή") }
+                                        Button(onClick = { action("season", JSONObject().put("season", "summer"), "Η σεζόν άλλαξε σε καλοκαιρινή.") }) { Text("Καλοκαιρινή") }
+                                    }
+                                    Button(onClick = { adminRequest("admin_game_season", JSONObject().put("apply", false)) }, enabled = !adminBusy) { Text("Έλεγχος επόμενης σεζόν") }
+                                    Button(onClick = {
+                                        if (adminGameExpected < 1 || adminPin.isBlank()) error = "Πρώτα έλεγχος σεζόν και PIN Admin."
+                                        else confirm("Να εφαρμοστεί η μετάβαση σεζόν;") {
+                                            adminRequest("admin_game_season", JSONObject().put("apply", true).put("expected", adminGameExpected).put("admin_pin", adminPin))
+                                        }
+                                    }, enabled = !adminBusy && adminGameExpected > 0) { Text("Εφαρμογή μετάβασης") }
+                                    adminResult?.let {
+                                        adminGameExpected = it.optInt("expected", adminGameExpected)
+                                        Text(it.toString(2), color = Color(0xFFB5CDE6), fontSize = 9.sp)
+                                    }
+                                }
                                 "tools" -> {
-                                    OutlinedTextField(value = adminPin, onValueChange = { adminPin = it.take(15) }, label = { Text("PIN / κωδικός Admin") }, visualTransformation = PasswordVisualTransformation())
-                                    Button(onClick = { action("admin_overview", JSONObject(), "Φορτώθηκε η επισκόπηση.") }) { Text("Επισκόπηση συστήματος") }
-                                    Button(onClick = { confirm("Να σταλεί ανακοίνωση σε όλα τα μέλη;") { action("admin_announcement", JSONObject().put("body", "Ανακοίνωση Admin"), "Η ανακοίνωση στάλθηκε.") } }) { Text("Ανακοίνωση") }
-                                    Button(onClick = { action("admin_game_season", JSONObject(), "Φορτώθηκαν τα στοιχεία σεζόν.") }) { Text("Κατάσταση σεζόν") }
+                                    Text("Εργαλεία Admin", color = Color.White, fontWeight = FontWeight.Bold)
+                                    Button(onClick = { adminRequest("admin_overview") }, enabled = !adminBusy) { Text("Επισκόπηση συστήματος") }
+                                    OutlinedTextField(value = adminAnnouncement, onValueChange = { adminAnnouncement = it.take(1000) }, label = { Text("Κείμενο ανακοίνωσης") })
+                                    Button(onClick = {
+                                        if (adminAnnouncement.trim().isBlank() || adminPin.isBlank()) error = "Συμπλήρωσε ανακοίνωση και PIN Admin."
+                                        else confirm("Αποστολή ανακοίνωσης σε όλα τα μέλη;") {
+                                            action("admin_announcement", JSONObject().put("body", adminAnnouncement.trim()).put("admin_pin", adminPin).put("request_id", UUID.randomUUID().toString()), "Η ανακοίνωση στάλθηκε.")
+                                        }
+                                    }, enabled = !busy) { Text("Αποστολή ανακοίνωσης") }
+                                    Text("Ακύρωση ερώτησης", color = Color(0xFFE7F3FF), fontWeight = FontWeight.Bold)
+                                    events.filter { !it.optBoolean("settled") }.forEach { event ->
+                                        TextButton(onClick = {
+                                            if (adminPin.isBlank()) error = "Συμπλήρωσε PIN Admin."
+                                            else confirm("Ακύρωση ερώτησης ${event.optString("name")};") {
+                                                action("admin_cancel", JSONObject().put("event_id", event.optString("id")).put("admin_pin", adminPin).put("request_id", UUID.randomUUID().toString()), "Η ερώτηση ακυρώθηκε.")
+                                            }
+                                        }) { Text("Ακύρωση · ${event.optString("name")}") }
+                                    }
                                 }
                                 "stats" -> {
-                                    Button(onClick = { adminBusy = true; scope.launch { try { adminResult = withContext(Dispatchers.IO) { PredictionsRepository.action(context, "admin_stats", JSONObject().put("days", adminStatsDays).put("season", adminStatsSeason)) } } catch (e: Exception) { error = e.message ?: "Σφάλμα στατιστικών." } finally { adminBusy = false } } }, enabled = !adminBusy) { Text("Φόρτωση στατιστικών") }
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        listOf(0, 7, 30, 90).forEach { days ->
+                                            TextButton(onClick = { adminStatsDays = days }) { Text(if (adminStatsDays == days) "● $days" else "$days", fontSize = 10.sp) }
+                                        }
+                                    }
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        listOf("all" to "Όλα", "winter" to "Χειμώνας", "summer" to "Καλοκαίρι").forEach { (key, label) ->
+                                            TextButton(onClick = { adminStatsSeason = key }) { Text(if (adminStatsSeason == key) "● $label" else label, fontSize = 10.sp) }
+                                        }
+                                    }
+                                    Button(onClick = { adminRequest("admin_stats", JSONObject().put("days", adminStatsDays).put("season", adminStatsSeason)) }, enabled = !adminBusy) { Text("Φόρτωση στατιστικών") }
                                     adminResult?.let { Text(it.toString(2), color = Color(0xFFB5CDE6), fontSize = 9.sp) }
                                 }
                             }
+                            adminResult?.takeIf { adminPanel == "tools" }?.let {
+                                Text(it.toString(2), color = Color(0xFFB5CDE6), fontSize = 9.sp)
+                            }
                         }
                     }
+
                     "results" -> {
                         val today = openDate
                         val prior = events.filter { it.optString("open_date") != today && it.optString("date") == today && !it.optBoolean("settled") }
