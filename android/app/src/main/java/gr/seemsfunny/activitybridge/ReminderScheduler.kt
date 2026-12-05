@@ -41,7 +41,7 @@ object ReminderScheduler {
             WorkManager.getInstance(context).cancelUniqueWork(workName)
             return
         }
-        val next = nextOccurrence(reminder, System.currentTimeMillis()) ?: run {
+        val next = nextOccurrenceAt(reminder, System.currentTimeMillis()) ?: run {
             WorkManager.getInstance(context).cancelUniqueWork(workName)
             return
         }
@@ -109,7 +109,7 @@ object ReminderScheduler {
         }
     }
 
-    private fun nextOccurrence(reminder: NativeReminder, nowMillis: Long): Long? {
+    fun nextOccurrenceAt(reminder: NativeReminder, nowMillis: Long = System.currentTimeMillis()): Long? {
         val start = runCatching { LocalDate.parse(reminder.date) }.getOrNull() ?: return null
         val time = runCatching { LocalTime.parse(reminder.time) }.getOrNull() ?: return null
         val zone = ZoneId.systemDefault()
@@ -123,6 +123,20 @@ object ReminderScheduler {
             day = day.plusDays(1)
         }
         return null
+    }
+
+    fun occurrenceOn(reminder: NativeReminder, date: LocalDate): Long? {
+        val start = runCatching { LocalDate.parse(reminder.date) }.getOrNull() ?: return null
+        val time = runCatching { LocalTime.parse(reminder.time) }.getOrNull() ?: return null
+        if (!matches(reminder.repeat, start, date)) return null
+        return LocalDateTime.of(date, time).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    }
+
+    fun isPastOneTime(reminder: NativeReminder, nowMillis: Long = System.currentTimeMillis()): Boolean {
+        if (!reminder.enabled || reminder.completed || reminder.repeat != "once") return false
+        val start = runCatching { LocalDate.parse(reminder.date) }.getOrNull() ?: return false
+        val time = runCatching { LocalTime.parse(reminder.time) }.getOrNull() ?: return false
+        return LocalDateTime.of(start, time).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() <= nowMillis
     }
 
     private fun matches(rule: String, start: LocalDate, day: LocalDate): Boolean {
