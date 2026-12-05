@@ -711,8 +711,8 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                                 }
                             }
                         }
+                        val recipients = players.filter { it.optString("id") != player.optString("id") }
                         if (shopCategory == "gift") {
-                            val recipients = players.filter { it.optString("id") != player.optString("id") }
                             var recipientMenu by remember { mutableStateOf(false) }
                             Box {
                                 TextButton(onClick = { recipientMenu = true }) {
