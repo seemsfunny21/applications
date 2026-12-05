@@ -126,6 +126,9 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
     var planDuration by rememberSaveable { mutableStateOf("90") }
     var gameMessage by rememberSaveable { mutableStateOf("") }
     var shopCategory by rememberSaveable { mutableStateOf("all") }
+    var giftTarget by rememberSaveable { mutableStateOf("") }
+    var giftVisible by rememberSaveable { mutableStateOf(false) }
+    var giftItem by rememberSaveable { mutableStateOf("") }
     var bikeName by rememberSaveable { mutableStateOf("") }
     var selectedBikeId by rememberSaveable { mutableStateOf("") }
     var serviceWork by rememberSaveable { mutableStateOf("") }
@@ -303,6 +306,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
     val gameActivities = jsonObjects(gameState.optJSONArray("activities"))
     val gamePlans = jsonObjects(gameState.optJSONArray("plans"))
     val gameMessages = jsonObjects(gameState.optJSONArray("messages"))
+    val gameGroups = jsonObjects(gameState.optJSONArray("groups"))
     val bikes = jsonObjects(bikeState.optJSONArray("bikes"))
     val services = jsonObjects(bikeState.optJSONArray("services"))
     val maintenance = jsonObjects(bikeState.optJSONArray("maintenance"))
@@ -571,6 +575,18 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                                     }
                                 }
                                 Text("Νομίσματα ${gameMember.optLong("coins")} · XP ${gameMember.optLong("xp")}", color = Color(0xFF8FC8FF), fontWeight = FontWeight.Bold)
+                                val giftRecipients = gameMembers.filter { it.optString("id") != gameMember.optString("id") }
+                                if (giftTarget.isNotBlank()) {
+                                    var giftMenu by remember { mutableStateOf(false) }
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        TextButton(onClick = { giftMenu = true }) { Text("Παραλήπτης: ${giftRecipients.firstOrNull { it.optString("id") == giftTarget }?.optString("name") ?: "Επίλεξε"}") }
+                                        DropdownMenu(expanded = giftMenu, onDismissRequest = { giftMenu = false }) {
+                                            giftRecipients.forEach { recipient -> DropdownMenuItem(text = { Text(recipient.optString("name")) }, onClick = { giftTarget = recipient.optString("id"); giftMenu = false }) }
+                                        }
+                                        Checkbox(checked = giftVisible, onCheckedChange = { giftVisible = it })
+                                        Text("Δημόσιο δώρο", color = Color(0xFFB5CDE6), fontSize = 9.sp)
+                                    }
+                                }
                                 gameCatalog.filter { shopCategory == "all" || it.optString("category") == shopCategory }.forEach { item ->
                                     val id = item.optString("id")
                                     val owned = id in gameOwned
@@ -579,9 +595,27 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                                             Text(item.optString("name"), color = Color.White, fontWeight = FontWeight.Bold)
                                             Text("${item.optString("description")} · ${item.optInt("price")} 🪙", color = Color(0xFFB5CDE6), fontSize = 9.sp)
                                             if (owned) TextButton(onClick = { gameAction("equip", JSONObject().put("item", id).put("category", item.optString("category")), success = "Το αντικείμενο εξοπλίστηκε.") }) { Text("Εξοπλισμός") }
-                                            else TextButton(onClick = { confirm("Αγορά ${item.optString("name")};") { gameAction("buy", JSONObject().put("item", id).put("expectedPrice", item.optInt("price")), success = "Η αγορά ολοκληρώθηκε.") } }) { Text("Αγορά") }
+                                            else {
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    TextButton(onClick = { confirm("Αγορά ${item.optString("name")};") {
+                                                        gameAction("buy", JSONObject().put("item", id).put("expectedPrice", item.optInt("price")).put("requestId", UUID.randomUUID().toString()), success = "Η αγορά ολοκληρώθηκε.")
+                                                    } }) { Text("Αγορά") }
+                                                    TextButton(onClick = { giftItem = id; giftTarget = gameMembers.firstOrNull { it.optString("id") != gameMember.optString("id") }?.optString("id").orEmpty() }) { Text("Δώρο") }
+                                                }
+                                            }
                                         }
                                     }
+                                }
+                                if (giftTarget.isNotBlank() && giftItem.isNotBlank()) {
+                                    Button(onClick = {
+                                        val item = gameCatalog.firstOrNull { it.optString("id") == giftItem }
+                                        if (item == null) error = "Το αντικείμενο δεν βρέθηκε."
+                                        else confirm("Να σταλεί ${item.optString("name")} στο επιλεγμένο μέλος;") {
+                                            gameAction("gift", JSONObject().put("item", giftItem).put("target", giftTarget).put("visible", giftVisible)
+                                                .put("expectedPrice", item.optInt("price")).put("requestId", UUID.randomUUID().toString()), success = "Το δώρο στάλθηκε.")
+                                            giftItem = ""; giftTarget = ""; giftVisible = false
+                                        }
+                                    }, enabled = !busy) { Text("Αποστολή δώρου") }
                                 }
                             }
                             "chat" -> {
