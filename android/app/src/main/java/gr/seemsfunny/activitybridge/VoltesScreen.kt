@@ -986,7 +986,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                                                 .put("km", km).put("speed", speed).put("elevationGain", elevation).put("movingMinutes", minutes)
                                                 .put("attendees", JSONArray(finishAttendees.toList())).put("slowed", JSONArray(finishSlowed.toList()))
                                                 .put("slowdownNotes", historyNotes).put("strava", finishStrava).put("routeTemplateId", historyRouteTemplateId)
-                                            rideAction("addHistoricalRide", fields, "Η παλιά βόλτα προστέθηκε.")
+                                            rideAction("addHistoricalRide", fields, "Η παλιά βόλτα προστέθηκε.", onSuccess = { finishAttendees.clear(); finishSlowed.clear(); finishKm = ""; finishSpeed = ""; finishElevation = "0"; finishTime = ""; finishStrava = ""; historyTitle = ""; historyNotes = ""; historyRouteTemplateId = "" })
                                         }
                                     }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Προσθήκη στο ιστορικό") }
                                 }
