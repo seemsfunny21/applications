@@ -650,7 +650,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                             val windows = jsonObjects(departure.optJSONArray("windows"))
                             windows.forEach { window ->
                                 TextButton(onClick = { departureBucket = window.optInt("bucket") }) {
-                                    Text(if (departureBucket == window.optInt("bucket")) "● " else "" + "${window.optString("label", "Περίοδος ${window.optInt("bucket")}")}")
+                                    Text("${if (departureBucket == window.optInt("bucket")) "● " else ""}${window.optString("label", "Περίοδος ${window.optInt("bucket")}")}")
                                 }
                             }
                             OutlinedTextField(value = departureStake, onValueChange = { departureStake = it.filter(Char::isDigit).take(3) }, label = { Text("Ποντάρισμα 10–100") }, singleLine = true)
