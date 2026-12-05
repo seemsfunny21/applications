@@ -51,11 +51,3 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }
-val copyActivityDashboard by tasks.registering(Sync::class) {
-    from(rootProject.projectDir.resolve("activity-assets")) {
-        include("index.html","core.js","adapters.js","vault.js","manifest.webmanifest","icon.svg","sw.js")
-    }
-    into(layout.buildDirectory.dir("generated/activityDashboard"))
-}
-android.sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/activityDashboard"))
-tasks.named("preBuild").configure { dependsOn(copyActivityDashboard) }
