@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 
 class NativeApplicationActivity : ComponentActivity() {
     private var requestedModule by mutableStateOf<String?>(null)
+    private var routeRequest by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,7 +54,7 @@ class NativeApplicationActivity : ComponentActivity() {
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, true)
         setContent {
             ApplicationsNativeTheme {
-                NativeApplicationsRoot(initialRoute = requestedModule)
+                NativeApplicationsRoot(initialRoute = requestedModule, routeRequest = routeRequest)
             }
         }
     }
@@ -62,6 +63,7 @@ class NativeApplicationActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         requestedModule = intent.getStringExtra("open_module")
+        routeRequest++
     }
 }
 
@@ -89,9 +91,9 @@ private fun ApplicationsNativeTheme(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun NativeApplicationsRoot(initialRoute: String? = null) {
+private fun NativeApplicationsRoot(initialRoute: String? = null, routeRequest: Int = 0) {
     var selected by rememberSaveable { mutableStateOf(initialRoute) }
-    androidx.compose.runtime.LaunchedEffect(initialRoute) { if (!initialRoute.isNullOrBlank()) selected = initialRoute }
+    androidx.compose.runtime.LaunchedEffect(initialRoute, routeRequest) { if (!initialRoute.isNullOrBlank()) selected = initialRoute }
     val module = NativeModule.entries.firstOrNull { it.route == selected }
 
     BackHandler(enabled = selected != null) { selected = null }
