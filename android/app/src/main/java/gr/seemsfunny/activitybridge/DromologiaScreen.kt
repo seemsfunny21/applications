@@ -208,7 +208,7 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
                 val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
                     if (uri != null) {
                         val csv = buildString {
-                            appendLine("date,route,driver,departure,arrival")
+                            appendLine("Ημερομηνία;Δρομολόγιο;Οδηγός;Αναχώρηση;Άφιξη")
                             history.forEach { row ->
                                 appendLine(listOf(row.serviceDate, row.routeCode, driverNames[row.driverId] ?: row.driverId, row.departureAt, row.arrivalAt.orEmpty())
                                     .joinToString(",") { "\"" + it.replace("\"", "\"\"") + "\"" })
