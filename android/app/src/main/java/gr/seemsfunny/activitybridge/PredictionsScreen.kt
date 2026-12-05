@@ -108,6 +108,13 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
+    val pushDisabled = remember { mutableStateListOf<String>() }
+    var pushPrefsLoaded by remember { mutableStateOf(false) }
+    var pushPrefsBusy by remember { mutableStateOf(false) }
+    var fcmBusy by remember { mutableStateOf(false) }
+    var fcmEnabled by remember { mutableStateOf(false) }
+    var fcmPredictionsEnabled by remember { mutableStateOf(false) }
+    var fcmMessage by remember { mutableStateOf("") }
     val picks = remember { mutableStateMapOf<String, String>() }
     var ticketStake by rememberSaveable { mutableStateOf("10") }
     var bankAmount by rememberSaveable { mutableStateOf("100") }
