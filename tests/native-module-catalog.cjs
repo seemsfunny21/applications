@@ -47,6 +47,9 @@ for (const [screen, call] of screenRoutes) {
 }
 assert.ok(!host.includes("Η native οθόνη αυτής της ενότητας βρίσκεται σε φάση υλοποίησης."), "Generic placeholder screen remains reachable");
 assert.ok(games.includes("NativeSudokuEngine") && games.includes("reversiMinimax"), "Native game engines are missing");
+assert.ok(games.includes('NativeGameStore.save(context, "sudoku"') && games.includes('NativeGameStore.save(context, "reversi"'), "Native game persistence is missing");
+assert.ok(games.includes("native_sudoku_stats") && games.includes("native_reversi_stats"), "Native game statistics are missing");
+assert.ok(games.includes("nativeSignedIntList(64, -1, 1)"), "Reversi signed board restoration is missing");
 assert.ok(activity.includes('intent.getStringExtra("open_module")') && activity.includes("NativeApplicationsRoot(initialRoute = requestedModule)"), "Native notification deep-link handling is missing");
 assert.ok(fcm.includes("NativeApplicationActivity::class.java") && fcm.includes('putExtra("open_module", "voltes")'), "Voltes notifications do not open native Voltes");
 assert.ok(reminder.includes("NativeApplicationActivity::class.java") && reminder.includes('putExtra("open_module", "reminder")'), "Reminder notifications do not open native Reminder");
