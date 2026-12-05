@@ -70,6 +70,8 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
     var error by remember { mutableStateOf("") }
     var tab by rememberSaveable { mutableStateOf("today") }
     var filterType by rememberSaveable { mutableStateOf("all") }
+    var selectedDay by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
+    var historyPage by rememberSaveable { mutableStateOf(0) }
     var sourceFilter by rememberSaveable { mutableStateOf("all") }
     var sourceMenu by remember { mutableStateOf(false) }
     var fromDate by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(29).toString()) }
@@ -247,6 +249,7 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
     }
 
     val today = LocalDate.now()
+    val selectedLocalDay = runCatching { LocalDate.parse(selectedDay) }.getOrDefault(today)
     val from = runCatching { LocalDate.parse(fromDate) }.getOrDefault(today.minusDays(29))
     val to = runCatching { LocalDate.parse(toDate) }.getOrDefault(today)
     val rangeValid = !from.isAfter(to)
@@ -254,16 +257,18 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
     val sourceSelected = sourceFilter.takeIf { it != "all" }
     val selectedRecords = if (rangeValid) ActivityData.select(records, sourceSelected, from, to) else emptyList()
     val todayRows = records.filter {
-        runCatching { ActivityData.dateOf(it) == today }.getOrDefault(false) &&
+        runCatching { ActivityData.dateOf(it) == selectedLocalDay }.getOrDefault(false) &&
             (sourceSelected == null || it.source == sourceSelected)
     }
     val latest = ActivityData.latestByType(todayRows)
-    val todaySteps = if (sourceSelected == null) dailySteps.firstOrNull { it.first == today.toString() }?.second
+    val todaySteps = if (sourceSelected == null) dailySteps.firstOrNull { it.first == selectedDay }?.second
         ?: todayRows.filter { it.type == "steps" }.sumOf { it.value }.toLong()
         else todayRows.filter { it.type == "steps" }.sumOf { it.value }.toLong()
     val stepRows = dailySteps.takeLast(7)
     val maxSteps = stepRows.maxOfOrNull { it.second }?.coerceAtLeast(1L) ?: 1L
-    val filteredRecords = selectedRecords.filter { filterType == "all" || it.type == filterType }.take(100)
+    val filteredRecords = selectedRecords.filter { filterType == "all" || it.type == filterType }
+    val historyPages = maxOf(1, (filteredRecords.size + 39) / 40)
+    val pageRecords = filteredRecords.drop(historyPage.coerceIn(0, historyPages - 1) * 40).take(40)
     val summaries = ActivityData.summarize(selectedRecords)
     val cyclingRecords = records.filter { it.type == "cycling_distance" && it.id.startsWith("ride:") }.sortedByDescending { it.start }
     val heartRateSources = records.filter { it.type == "heart_rate" }.map { it.source }.distinct().sorted()
@@ -288,6 +293,11 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
 
         when (tab) {
             "today" -> {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { selectedDay = selectedLocalDay.minusDays(1).toString() }) { Text("‹") }
+                    Text(selectedLocalDay.format(DateTimeFormatter.ofPattern("EEEE d/M", Locale("el", "GR"))), color = Color.White, fontWeight = FontWeight.Bold)
+                    TextButton(onClick = { selectedDay = selectedLocalDay.plusDays(1).toString() }, enabled = selectedLocalDay < today) { Text("›") }
+                }
                 Box {
                     TextButton(onClick = { sourceMenu = true }) {
                         Text(if (sourceFilter == "all") "Πηγή: Όλες" else "Πηγή: ${sourceFilter}", color = Color(0xFF8FC8FF), fontSize = 11.sp)
@@ -363,14 +373,14 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
                 }
                 if (!rangeValid) Text("Η ημερομηνία έναρξης πρέπει να προηγείται της λήξης.", color = Color(0xFFFFA8B5), fontSize = 10.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    listOf("all" to "Όλα", "steps" to "Βήματα", "heart_rate" to "Παλμοί", "sleep" to "Ύπνος", "cycling_distance" to "Ποδήλατο").forEach { (key, label) ->
+                    listOf("all" to "Όλα", "steps" to "Βήματα", "heart_rate" to "Παλμοί", "resting_heart_rate" to "Ηρεμίας", "spo2" to "SpO₂", "sleep" to "Ύπνος", "active_calories" to "Θερμίδες", "cycling_distance" to "Ποδήλατο").forEach { (key, label) ->
                         TextButton(onClick = { filterType = key }) {
                             Text(if (filterType == key) "● $label" else label, fontSize = 10.sp)
                         }
                     }
                 }
                 if (filteredRecords.isEmpty()) Text("Δεν υπάρχουν καταγεγραμμένες μετρήσεις.", color = Color(0xFFB5CDE6), fontSize = 12.sp)
-                filteredRecords.forEach { record ->
+                pageRecords.forEach { record ->
                     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
                         Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
@@ -380,6 +390,13 @@ fun ActivityScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
                             }
                             Text("${formatActivityValue(record)}", color = Color(0xFF8FC8FF), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
+                    }
+                }
+                if (filteredRecords.isNotEmpty()) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { historyPage = (historyPage - 1).coerceAtLeast(0) }, enabled = historyPage > 0) { Text("‹ Προηγούμενα") }
+                        Text("§{historyPage + 1}/§{historyPages}", color = Color(0xFF91AAC4), fontSize = 10.sp)
+                        TextButton(onClick = { historyPage = (historyPage + 1).coerceAtMost(historyPages - 1) }, enabled = historyPage < historyPages - 1) { Text("Επόμενα ›") }
                     }
                 }
             }
