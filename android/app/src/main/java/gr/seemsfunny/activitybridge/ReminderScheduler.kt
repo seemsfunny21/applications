@@ -28,10 +28,14 @@ object ReminderScheduler {
     private const val CHANNEL_ID = "native-reminders-v1"
 
     fun scheduleAll(context: Context) {
-        NativeLocalDatabase.get(context).reminders().forEach { schedule(context, it) }
+        NativeLocalDatabase.get(context).reminders().forEach { scheduleInternal(context, it, ExistingWorkPolicy.KEEP) }
     }
 
     fun schedule(context: Context, reminder: NativeReminder) {
+        scheduleInternal(context, reminder, ExistingWorkPolicy.REPLACE)
+    }
+
+    private fun scheduleInternal(context: Context, reminder: NativeReminder, policy: ExistingWorkPolicy) {
         val workName = workName(reminder.id)
         if (!reminder.enabled || reminder.completed) {
             WorkManager.getInstance(context).cancelUniqueWork(workName)
@@ -47,7 +51,7 @@ object ReminderScheduler {
             .setInitialDelay(delay, TimeUnit.MILLISECONDS)
             .addTag("native-reminder")
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(workName, ExistingWorkPolicy.REPLACE, request)
+        WorkManager.getInstance(context).enqueueUniqueWork(workName, policy, request)
     }
 
     fun cancel(context: Context, id: String) {
