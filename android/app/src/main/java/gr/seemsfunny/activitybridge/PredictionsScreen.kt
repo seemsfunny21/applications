@@ -101,6 +101,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     var chatBusy by remember { mutableStateOf(false) }
     var profileTarget by rememberSaveable { mutableStateOf("") }
     var memberSearch by rememberSaveable { mutableStateOf("") }
+    var newEventWorker by rememberSaveable { mutableStateOf("") }
     var shopCategory by rememberSaveable { mutableStateOf("frame") }
     var giftGroup by rememberSaveable { mutableStateOf("general") }
     var giftRecipient by rememberSaveable { mutableStateOf("") }
@@ -404,6 +405,26 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                                 Text(options.joinToString(" · ") { "${it.optString("label")} ${formatOdds(it.optDouble("odds"))}" }, color = Color(0xFF91AAC4), fontSize = 10.sp)
                             }
                         }
+                    }
+                }
+                if (phase == "open" && !game.optBoolean("market_v2") && currentEvents.size < 7) {
+                    val workers = jsonObjects(game.optJSONArray("workers"))
+                    if (workers.isNotEmpty()) {
+                        var workerMenu by remember { mutableStateOf(false) }
+                        Box {
+                            TextButton(onClick = { workerMenu = true }) {
+                                Text("Πρόσθεσε εργαζόμενο: ${workers.firstOrNull { it.optString("id") == newEventWorker }?.optString("name") ?: "Επίλεξε"}")
+                            }
+                            DropdownMenu(expanded = workerMenu, onDismissRequest = { workerMenu = false }) {
+                                workers.forEach { worker ->
+                                    DropdownMenuItem(text = { Text(worker.optString("name")) }, onClick = { newEventWorker = worker.optString("id"); workerMenu = false })
+                                }
+                            }
+                        }
+                        Button(onClick = {
+                            if (newEventWorker.isBlank()) error = "Επίλεξε εργαζόμενο."
+                            else action("add_event", JSONObject().put("worker_id", newEventWorker), "Προστέθηκε νέα ερώτηση.")
+                        }, enabled = !busy && newEventWorker.isNotBlank()) { Text("Προσθήκη ερώτησης") }
                     }
                 }
                 if (picks.isNotEmpty()) Button(onClick = { tab = "ticket" }, modifier = Modifier.fillMaxWidth()) {
@@ -839,7 +860,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                         } else {
                             val appearance = shopCategory in setOf("frame", "trophy", "color", "background", "title", "effect")
                             val items = shopCatalog.filter {
-                                it.optString("category") == shopCategory && it.optBoolean("active", true) &&
+                                it.optString("category") == shopCategory && it.optBoolean("active", true) && !(shopCategory == "title" && it.optString("code") == "title_custom") &&
                                     (shopCategory != "gift" || it.optString("gift_group", "general") == giftGroup)
                             }.sortedBy { it.optLong("price") }
                             if (items.isEmpty()) Text("Δεν υπάρχουν διαθέσιμα αντικείμενα σε αυτή την κατηγορία.", color = Color(0xFFB5CDE6), fontSize = 11.sp)
