@@ -98,6 +98,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     var chatBusy by remember { mutableStateOf(false) }
     var profileTarget by rememberSaveable { mutableStateOf("") }
     var shopCategory by rememberSaveable { mutableStateOf("frame") }
+    var giftGroup by rememberSaveable { mutableStateOf("general") }
     var giftRecipient by rememberSaveable { mutableStateOf("") }
     var adminPanel by rememberSaveable { mutableStateOf("requests") }
     var adminPin by remember { mutableStateOf("") }
@@ -693,29 +694,91 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                     }
                     "shop" -> {
                         Text("Κατάστημα", color = Color.White, fontWeight = FontWeight.Bold)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                            listOf("frame", "trophy", "background", "effect", "color", "title", "gift").forEach { key ->
-                                TextButton(onClick = { shopCategory = key }) { Text(if (shopCategory == key) "● $key" else key, fontSize = 9.sp) }
+                        val categories = listOf(
+                            "gift" to "Δώρα", "trophy" to "Τρόπαια", "color" to "Χρώματα", "frame" to "Πλαίσια",
+                            "background" to "Φόντα", "title" to "Τίτλοι", "effect" to "Εφέ", "home" to "Σπίτι",
+                            "car" to "Αυτοκίνητο", "motorcycle" to "Μηχανή", "pet" to "Κατοικίδιο", "phone" to "Κινητό",
+                            "watch" to "Ρολόι", "bicycle" to "Ποδήλατο", "technology" to "Τεχνολογία", "travel" to "Ταξίδια",
+                            "amenity" to "Ανέσεις", "luxury" to "Πολυτέλεια", "art" to "Συλλεκτικά",
+                            "seasonal" to "Εποχιακά", "donation" to "Προσφορές", "achievements" to "Επιτεύγματα"
+                        )
+                        categories.chunked(4).forEach { group ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                group.forEach { (key, label) ->
+                                    TextButton(onClick = { shopCategory = key }) {
+                                        Text(if (shopCategory == key) "● $label" else label, fontSize = 9.sp)
+                                    }
+                                }
                             }
                         }
-                        shopCatalog.filter { it.optString("category") == shopCategory && it.optBoolean("active", true) }.forEach { item ->
-                            val code = item.optString("code")
-                            val owned = code in shopOwned
-                            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
-                                Column(Modifier.padding(9.dp)) {
-                                    Text(item.optString("name"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                    Text("${item.optString("icon")} · ${formatCoins(item.optLong("price"))} 🪙", color = Color(0xFFB5CDE6), fontSize = 10.sp)
-                                    if (owned && shopCategory != "gift") {
-                                        Button(onClick = { action("shop", JSONObject().put("operation", "equip_$shopCategory").put("code", code), "Το αντικείμενο ενεργοποιήθηκε.") }) { Text("Εμφάνιση") }
-                                    } else if (!owned) {
-                                        Button(onClick = { confirm("Αγορά ${item.optString("name")} για ${formatCoins(item.optLong("price"))} μάρκες;") {
-                                            action("shop", JSONObject().put("operation", "buy").put("code", code).put("expected_price", item.optLong("price")).put("request_id", UUID.randomUUID().toString()), "Η αγορά ολοκληρώθηκε.")
-                                        } }, enabled = !busy && available >= item.optLong("price")) { Text("Αγορά") }
+                        if (shopCategory == "gift") {
+                            val recipients = players.filter { it.optString("id") != player.optString("id") }
+                            var recipientMenu by remember { mutableStateOf(false) }
+                            Box {
+                                TextButton(onClick = { recipientMenu = true }) {
+                                    Text("Παραλήπτης: ${recipients.firstOrNull { it.optString("id") == giftRecipient }?.optString("nickname") ?: "Επίλεξε μέλος"}")
+                                }
+                                DropdownMenu(expanded = recipientMenu, onDismissRequest = { recipientMenu = false }) {
+                                    recipients.forEach { person ->
+                                        DropdownMenuItem(text = { Text(person.optString("nickname")) }, onClick = { giftRecipient = person.optString("id"); recipientMenu = false })
+                                    }
+                                }
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                listOf("men" to "Ανδρικά", "women" to "Γυναικεία", "general" to "Γενικά").forEach { (key, label) ->
+                                    TextButton(onClick = { giftGroup = key }) { Text(if (giftGroup == key) "● $label" else label, fontSize = 10.sp) }
+                                }
+                            }
+                            Text("Το δώρο εμφανίζεται μόνο στον παραλήπτη και στον αποστολέα.", color = Color(0xFF91AAC4), fontSize = 9.sp)
+                        }
+                        if (shopCategory == "achievements") {
+                            val achievements = jsonObjects(cosmetics.optJSONArray("achievements"))
+                            if (achievements.isEmpty()) Text("Δεν έχουν ξεκλειδωθεί ακόμη επιτεύγματα.", color = Color(0xFFB5CDE6), fontSize = 11.sp)
+                            achievements.forEach { item ->
+                                Text("✓ ${item.optString("name", item.optString("code"))}", color = Color(0xFF8FD9B6), fontSize = 11.sp)
+                            }
+                        } else {
+                            val appearance = shopCategory in setOf("frame", "trophy", "color", "background", "title", "effect")
+                            val items = shopCatalog.filter {
+                                it.optString("category") == shopCategory && it.optBoolean("active", true) &&
+                                    (shopCategory != "gift" || it.optString("gift_group", "general") == giftGroup)
+                            }.sortedBy { it.optLong("price") }
+                            if (items.isEmpty()) Text("Δεν υπάρχουν διαθέσιμα αντικείμενα σε αυτή την κατηγορία.", color = Color(0xFFB5CDE6), fontSize = 11.sp)
+                            items.forEach { item ->
+                                val code = item.optString("code")
+                                val owned = code in shopOwned
+                                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+                                    Column(Modifier.fillMaxWidth().padding(9.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text("${item.optString("icon")} ${item.optString("name")}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text(if (owned) "✓ Αποκτήθηκε" else "${formatCoins(item.optLong("price"))} 🪙", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                                        when {
+                                            shopCategory == "gift" && !owned -> Button(
+                                                onClick = {
+                                                    if (giftRecipient.isBlank()) error = "Επίλεξε παραλήπτη."
+                                                    else confirm("Να στείλεις ${item.optString("name")} στον ${recipients.firstOrNull { it.optString("id") == giftRecipient }?.optString("nickname")};") {
+                                                        action("shop", JSONObject().put("operation", "gift").put("code", code).put("recipient", giftRecipient)
+                                                            .put("expected_price", item.optLong("price")).put("request_id", UUID.randomUUID().toString()), "Το δώρο στάλθηκε.")
+                                                    }
+                                                }, enabled = !busy && giftRecipient.isNotBlank() && available >= item.optLong("price")
+                                            ) { Text("Αποστολή δώρου") }
+                                            appearance && owned -> Button(
+                                                onClick = { action("shop", JSONObject().put("operation", "equip_$shopCategory").put("code", code), "Η εμφάνιση ενημερώθηκε.") },
+                                                enabled = !busy
+                                            ) { Text("Εφαρμογή") }
+                                            !owned && shopCategory != "achievements" -> Button(
+                                                onClick = { confirm("Αγορά ${item.optString("name")} για ${formatCoins(item.optLong("price"))} μάρκες;") {
+                                                    action("shop", JSONObject().put("operation", "buy").put("code", code)
+                                                        .put("expected_price", item.optLong("price")).put("request_id", UUID.randomUUID().toString()), "Η αγορά ολοκληρώθηκε.")
+                                                } },
+                                                enabled = !busy && available >= item.optLong("price")
+                                            ) { Text("Αγορά") }
+                                        }
                                     }
                                 }
                             }
                         }
                     }
+
                     "settings" -> {
                         Text("Ρυθμίσεις λογαριασμού", color = Color.White, fontWeight = FontWeight.Bold)
                         Text("Οι ειδοποιήσεις Push λειτουργούν στην PWA μέσω Web Push. Το Android APK δεν έχει ακόμη δική του σύνδεση Firebase Cloud Messaging, επομένως δεν εμφανίζω ψεύτικη κατάσταση ενεργοποίησης.", color = Color(0xFF91AAC4), fontSize = 10.sp)
