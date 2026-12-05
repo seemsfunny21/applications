@@ -170,7 +170,7 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
             Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text("Έλεγχος εφαρμογών", color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("Έλεγχος HTTP των native ενοτήτων και των δύο παιχνιδιών που διατηρούνται.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                    Text("Έλεγχος διαθεσιμότητας των 12 δημοσιευμένων εφαρμογών και των δύο παιχνιδιών που διατηρούνται.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Button(onClick = { checkApps() }, enabled = !auditBusy, modifier = Modifier.weight(1f)) { Text("Έλεγχος") }
                         Button(onClick = { loadVersions() }, enabled = !auditBusy, modifier = Modifier.weight(1f)) { Text("Ενημερώσεις GitHub") }
