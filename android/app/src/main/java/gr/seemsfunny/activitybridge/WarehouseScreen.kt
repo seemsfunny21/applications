@@ -498,7 +498,8 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
                                 TextButton(onClick = { planDay = day }) { Text(if (planDay == day) "● ${day}" else day.toString()) }
                             }
                         }
-                        val plan = NativeWarehouseRepository.weeklyAt(data, today).optJSONArray(planDay.toString()) ?: JSONArray()
+                        val storedPlan = NativeWarehouseRepository.weeklyAt(data, today).optJSONArray(planDay.toString()) ?: JSONArray()
+                        val plan = if (storedPlan.length() == 0) JSONArray().apply { NativeWarehouseRepository.baseRoutes.forEach { put(JSONObject().put("name", it).put("enabled", true)) } } else storedPlan
                         for (i in 0 until plan.length()) {
                             val row = plan.optJSONObject(i) ?: continue
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
