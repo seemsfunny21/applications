@@ -170,6 +170,35 @@ The Activity module has a more developed Android implementation:
 
 Therefore, the current code is a foundation to reuse, not a completed native port of the suite. No non-Activity business screen is yet verified as a full native Android implementation.
 
+## Live backend and existing native source audit
+
+Two active Supabase projects were inspected read-only. Their public tables are reported with RLS enabled. The native client must call the existing Edge Functions and must not connect using service-role credentials or bypass server-side authorization.
+
+### Central project: `zrbmsziipzabnniqcpav`
+- Voltes rides/admin API: `rapid-responder` (state, login/logout, sign-up/cancel, create/edit/delete rides, route templates, rider/member management, finish/history, backup/restore and trash recovery).
+- Bike/service API: `bike-services` (bike list/create, details, odometer, maintenance create/edit/delete/complete, default bike and service history/import).
+- Member accounts: `member-accounts` (register/login/session/logout, avatar, password change/recovery, Activity pairing-code create/exchange, link status/revoke and admin account controls).
+- Activity rewards: `activity-sync` (status and daily step sync).
+- Voltes game/economy API: `voltes-game` (season state/start and economy plan/apply).
+- Push/FCM, weather and keepalive: `voltes-push`, `voltes-fcm`, `voltes-weather`, `voltes-keepalive`.
+- Predictions API: deployed `predictions-account` version 41 (login profiles, registration/login/logout/state, staff access/roster/photos, batch placements/votes, casino, bank, shop, season, chat, member management, avatar and admin operations); `predictions-push` handles push delivery/preferences.
+- Admin: `system-maintenance` (login/verify/backup confirmation/logout) and `admin-backup-push` (backup/health push configuration, subscription, preferences and tests).
+- Reminder: `reminder-push` handles subscription sync, test and scheduled dispatch.
+
+### Dromologia project: `oikcdjnxkmgrpyedxera`
+- `dromologia` is the live route-timing application/API (today, history, departure/arrival capture, corrections, statistics, driver management and CSV export). Its deployed version 7 contains the HTML application inside the Edge Function; the GitHub `douleia` repository is not the only source of truth for this module.
+- `admin-routes` provides admin-only route state/history/audit/correction/removal and verifies the Predictions session server-side.
+- `work-directory` provides warehouse snapshot read/write, staff directory/avatar links and leave/staff updates; it validates the Predictions session and approval server-side.
+- `douleia-leaves` supplies staff, canonical staff mapping and leave records.
+- `douleia-push` and `apothiki-push` handle their respective notification registration, preferences and dispatch.
+- `system-maintenance` provides the linked Admin verification/health relay.
+
+### Source-of-truth cautions
+- Some live Edge Functions (notably `work-directory`, `dromologia`, `admin-routes`, and the central admin/Predictions services) are deployed directly in Supabase and are not fully represented by source files in the individual GitHub repositories. The live deployed function source was inspected where available and must be treated as authoritative for request/response and authorization contracts.
+- The standalone `seemsfunny21/activity` repository also contains a separate Android Health Connect implementation. Its `MainActivity`, `HealthSync`, `ActivityCloud` and dashboard assets must be compared with the copy in `applications/android` before consolidating; do not silently fork or discard either implementation.
+- The Predictions GitHub README describes a standalone preview, while the central Supabase project has an active deployed Predictions API and the app source calls it. Confirm the currently deployed behavior and rules from the live service before deciding which UI paths are production features.
+- The shared staff/leave/warehouse/route APIs use the Predictions session as a cross-app credential. Preserve this identity/session flow across the native suite instead of creating incompatible per-module logins.
+
 ## Native architecture and parity requirements
 
 - Native Android navigation and screens; no remote app iframes/WebView as the implementation of the 12 sections.
