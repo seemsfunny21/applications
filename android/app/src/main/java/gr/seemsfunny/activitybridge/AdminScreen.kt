@@ -161,7 +161,7 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
                     Text("Αντίγραφα ασφαλείας", color = Color.White, fontWeight = FontWeight.Bold)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Button(onClick = { runAction("backup_status") }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Κατάσταση backup") }
-                        Button(onClick = { confirmBackup = true }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Επιβεβαίωση") }
+                        Button(onClick = { backupSql = false; backupFiles = false; backupCode = false; confirmBackup = true }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Επιβεβαίωση") }
                     }
                 }
             }
@@ -244,7 +244,7 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
                     onClick = { confirmBackup = false; backupSql = false; backupFiles = false; backupCode = false; runAction("backup_confirm", true) }
                 ) { Text("Επιβεβαίωση") }
             },
-            dismissButton = { TextButton(onClick = { confirmBackup = false }) { Text("Άκυρο") } }
+            dismissButton = { TextButton(onClick = { confirmBackup = false; backupSql = false; backupFiles = false; backupCode = false }) { Text("Άκυρο") } }
         )
     }
 }
