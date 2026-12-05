@@ -1,13 +1,8 @@
 name: Build and publish Applications Android APK
-# Rebuild Android APK when native WebView permission handling changes.
+# During the full native migration, run the APK pipeline manually only after the feature checklist is complete.
+# This avoids rebuilding the APK for every intermediate code commit.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "android/**"
-      - "index.html"
-      - ".github/workflows/android-apk.yml"
   workflow_dispatch:
 
 permissions:
