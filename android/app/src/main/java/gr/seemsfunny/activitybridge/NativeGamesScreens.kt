@@ -148,7 +148,7 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
     var cells by remember { mutableStateOf(saved?.optJSONArray("cells")?.nativeIntList(81) ?: puzzle.puzzle) }
     var selected by rememberSaveable { mutableIntStateOf(saved?.optInt("selected", -1)?.coerceIn(-1, 80) ?: -1) }
     var notesMode by rememberSaveable { mutableStateOf(false) }
-    var paused by rememberSaveable { mutableStateOf(false) }
+    var paused by rememberSaveable { mutableStateOf(saved?.optBoolean("paused", true) ?: true) }
     var seconds by rememberSaveable { mutableIntStateOf(saved?.optInt("seconds", 0)?.coerceAtLeast(0) ?: 0) }
     var errors by rememberSaveable { mutableIntStateOf(saved?.optInt("errors", 0)?.coerceAtLeast(0) ?: 0) }
     var undo by remember {
@@ -190,6 +190,7 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
             .put("notes", notesJson)
             .put("undo", undoJson)
             .put("seconds", seconds)
+            .put("paused", paused)
             .put("errors", errors)
             .put("finished", finished)
             .put("started", started)
@@ -431,7 +432,7 @@ fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
             }
         })
     }
-    var paused by rememberSaveable { mutableStateOf(false) }
+    var paused by rememberSaveable { mutableStateOf(saved?.optBoolean("paused", true) ?: true) }
     var hint by rememberSaveable { mutableStateOf(saved?.optBoolean("hint", true) ?: true) }
     var seconds by rememberSaveable { mutableIntStateOf(saved?.optInt("seconds", 0)?.coerceAtLeast(0) ?: 0) }
     var resultRecorded by rememberSaveable { mutableStateOf(saved?.optBoolean("resultRecorded", false) ?: false) }
@@ -469,6 +470,7 @@ fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
             .put("player", player)
             .put("mode", mode)
             .put("difficulty", difficulty)
+            .put("paused", paused)
             .put("hint", hint)
             .put("seconds", seconds)
             .put("resultRecorded", resultRecorded)
