@@ -19,6 +19,7 @@ const dromologia = read("android/app/src/main/java/gr/seemsfunny/activitybridge/
 const predictions = read("android/app/src/main/java/gr/seemsfunny/activitybridge/PredictionsScreen.kt");
 const predictionsRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/PredictionsRepository.kt");
 const voltesRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeVoltesRepository.kt");
+const nativePushCard = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeModulePushCard.kt");
 const updater = read("android/app/src/main/java/gr/seemsfunny/activitybridge/AppUpdater.kt");
 const gradle = read("android/app/build.gradle.kts");
 
@@ -91,4 +92,8 @@ assert.ok(voltesRepository.includes("fun hasPushIdentity(context: Context)") && 
 assert.ok(admin.includes("requestAdminPush()") && admin.includes('NativeVoltesRepository.fcm(context, "adminBackupEnabled", enabled = true)') && voltesRepository.includes('action == "adminBackupEnabled"'), "Native Admin FCM enable/test/disable controls are missing");
 assert.ok(admin.includes("Απαιτείται Firebase Android configuration") && admin.includes("ενεργή εγκεκριμένη σύνδεση Admin στις Προβλέψεις"), "Native Admin FCM prerequisites must be explicit to the user");
 assert.ok(admin.includes('includePredictionsSession = false') && voltesRepository.includes("includePredictionsSession: Boolean = false") && predictions.includes('includePredictionsSession = true'), "Only explicit Predictions opt-in may bind/enable Predictions notifications");
+assert.ok(dromologia.includes("requestDromologiaPush()") && dromologia.includes('NativeVoltesRepository.fcm(context, "dromologiaEnabled", enabled = true)') && dromologia.includes("NativeModulePushCard("), "Native Dromologia FCM enable/test/disable controls are missing");
+assert.ok(warehouse.includes("requestApothikiPush()") && warehouse.includes('NativeVoltesRepository.fcm(context, "apothikiEnabled", enabled = true)') && warehouse.includes("NativeModulePushCard("), "Native Apothiki FCM enable/test/disable controls are missing");
+assert.ok(nativePushCard.includes("onEnable: () -> Unit") && nativePushCard.includes("onTest: () -> Unit") && nativePushCard.includes("onDisable: () -> Unit"), "Shared native module notification card is incomplete");
+assert.ok(voltesRepository.includes('action == "dromologiaEnabled"') && voltesRepository.includes('action == "apothikiEnabled"'), "Native Dromologia and Apothiki FCM actions must carry the authenticated work session");
 console.log("Native module catalog, launcher manifest and screen routing checks passed.");
