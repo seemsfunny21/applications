@@ -15,6 +15,7 @@ const admin = read("android/app/src/main/java/gr/seemsfunny/activitybridge/Admin
 const adminRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeAdminRepository.kt");
 const voltes = read("android/app/src/main/java/gr/seemsfunny/activitybridge/VoltesScreen.kt");
 const warehouse = read("android/app/src/main/java/gr/seemsfunny/activitybridge/WarehouseScreen.kt");
+const warehouseRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeWarehouseRepository.kt");
 const dromologia = read("android/app/src/main/java/gr/seemsfunny/activitybridge/DromologiaScreen.kt");
 const predictions = read("android/app/src/main/java/gr/seemsfunny/activitybridge/PredictionsScreen.kt");
 const predictionsRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/PredictionsRepository.kt");
@@ -95,5 +96,7 @@ assert.ok(admin.includes('includePredictionsSession = false') && voltesRepositor
 assert.ok(dromologia.includes("requestDromologiaPush()") && dromologia.includes('NativeVoltesRepository.fcm(context, "dromologiaEnabled", enabled = true)') && dromologia.includes("NativeModulePushCard("), "Native Dromologia FCM enable/test/disable controls are missing");
 assert.ok(warehouse.includes("requestApothikiPush()") && warehouse.includes('NativeVoltesRepository.fcm(context, "apothikiEnabled", enabled = true)') && warehouse.includes("NativeModulePushCard("), "Native Apothiki FCM enable/test/disable controls are missing");
 assert.ok(nativePushCard.includes("onEnable: () -> Unit") && nativePushCard.includes("onTest: () -> Unit") && nativePushCard.includes("onDisable: () -> Unit"), "Shared native module notification card is incomplete");
+assert.ok(warehouse.includes("Πρόγραμμα ειδοποιήσεων") && warehouse.includes("savePushSchedule()") && warehouse.includes("pushScheduleTimes.size < 24"), "Native Apothiki Admin schedule controls are incomplete");
+assert.ok(warehouseRepository.includes("fun pushSettings(context: Context)") && warehouseRepository.includes("fun savePushSettings(context: Context") && warehouseRepository.includes('setRequestProperty("x-predictions-session", session)'), "Native Apothiki push schedule must use the authenticated work session");
 assert.ok(voltesRepository.includes('action == "dromologiaEnabled"') && voltesRepository.includes('action == "apothikiEnabled"'), "Native Dromologia and Apothiki FCM actions must carry the authenticated work session");
 console.log("Native module catalog, launcher manifest and screen routing checks passed.");
