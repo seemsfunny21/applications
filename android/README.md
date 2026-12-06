@@ -22,7 +22,7 @@
 - Native Admin έλεγχος διαθεσιμότητας των δημοσιευμένων εφαρμογών και τελευταίων ενημερώσεων GitHub.
 - Native Voltes route-template editor, trash recovery, historical ride entry και rider/group statistics.
 - Native Apothiki first-start time statistics και CSV export περιόδου.
-- Native FCM receiver με module deep links και αυτόματη ενημέρωση APK. Υπάρχει native εγγραφή/αποστολή για Voltes, Predictions και Admin backup/Keep Alive. Απαιτείται `google-services.json` για το package `gr.seemsfunny.applications`· οι ειδοποιήσεις Δρομολογίων και Αποθήκης δεν έχουν ακόμη native server dispatch, ενώ οι Υπενθυμίσεις χρησιμοποιούν προς το παρόν τοπικές WorkManager ειδοποιήσεις.
+- Native FCM receiver με module deep links και αυτόματη ενημέρωση APK. Υπάρχει native εγγραφή/αποστολή για Voltes, Predictions, Admin backup/Keep Alive, Δρομολόγια και Αποθήκη. Οι υπάρχοντες dispatchers Δρομολογίων και Αποθήκης στέλνουν πλέον και σε native συσκευές, παράλληλα με Web Push για browser χρήστες. Απαιτείται `google-services.json` για το package `gr.seemsfunny.applications`· οι Υπενθυμίσεις χρησιμοποιούν προς το παρόν τοπικές WorkManager ειδοποιήσεις.
 
 ## Εκκρεμότητες πριν από το 100%
 
@@ -33,7 +33,7 @@
 Κρίσιμα σημεία:
 1. Λειτουργική αντιπαραβολή κάθε native οθόνης με όλες τις λειτουργίες του αντίστοιχου source repository και του live backend.
 2. Έλεγχος ρόλων, συνεδριών, δικαιωμάτων και κοινών δεδομένων μεταξύ Voltes, Predictions, Δρομολογίων, Αποθήκης, Αδειών και Προσωπικού.
-3. Προσθήκη `google-services.json` από Firebase για το ακριβές package ID και ολοκλήρωση native server dispatch για Δρομολόγια, Reminder και Apothiki. Τα Admin backup/Keep Alive και Predictions έχουν πλέον native FCM actions, αλλά η πραγματική συσκευή δεν μπορεί να τα επαληθεύσει χωρίς το Firebase configuration.
+3. Προσθήκη `google-services.json` από Firebase για το ακριβές package ID και ολοκλήρωση native server dispatch για Reminder. Τα Admin backup/Keep Alive, Predictions, Δρομολόγια και Αποθήκη έχουν πλέον native FCM actions/dispatch, αλλά η πραγματική συσκευή δεν μπορεί να τα επαληθεύσει χωρίς το Firebase configuration.
 4. Έλεγχος των Sudoku / Reversi έναντι των αρχικών engines, συμπεριλαμβανομένων undo, pause, timers, hints, difficulty, statistics και persistence.
 5. Tests για κάθε λειτουργία, καθώς και επιβεβαίωση ότι κανένα άλλο παιχνίδι δεν εμφανίζεται.
 6. Έλεγχος build/manifest/signature και Android 15 UI tests μετά τις τελευταίες αλλαγές. Το τελευταίο επιτυχημένο signed build προηγήθηκε της αφαίρεσης του WebView και των πρόσφατων native αλλαγών.
