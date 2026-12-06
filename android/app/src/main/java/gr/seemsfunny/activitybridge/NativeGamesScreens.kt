@@ -176,7 +176,7 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
     var losses by remember { mutableIntStateOf(context.getSharedPreferences("native_sudoku_stats", Context.MODE_PRIVATE).getInt("losses", 0)) }
     var bestSeconds by remember { mutableIntStateOf(context.getSharedPreferences("native_sudoku_stats", Context.MODE_PRIVATE).getInt("best_" + difficulty, 0)) }
 
-    LaunchedEffect(puzzle, cells, selected, notes, seconds, errors, finished, undo, difficulty, started, winRecorded, showErrors) {
+    LaunchedEffect(puzzle, cells, selected, notes, seconds, errors, finished, undo, difficulty, started, winRecorded, showErrors, paused) {
         val notesJson = JSONObject()
         notes.forEach { (index, values) -> notesJson.put(index.toString(), JSONArray(values.sorted())) }
         val undoJson = JSONArray()
@@ -460,7 +460,7 @@ fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
             player=if(reversiLegal(board,1).isEmpty() && reversiLegal(board,-1).isNotEmpty()) -1 else 1
         }
     }
-    LaunchedEffect(board, player, mode, difficulty, hint, seconds, resultRecorded, history) {
+    LaunchedEffect(board, player, mode, difficulty, hint, seconds, resultRecorded, history, paused) {
         val historyJson = JSONArray()
         history.forEach { (prior, priorPlayer) ->
             historyJson.put(JSONObject().put("board", JSONArray(prior)).put("player", priorPlayer))
