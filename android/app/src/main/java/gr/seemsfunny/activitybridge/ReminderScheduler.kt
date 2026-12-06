@@ -95,14 +95,18 @@ object ReminderScheduler {
             return
         }
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        if (exactAlarmAvailable(context)) {
-            workManager.cancelUniqueWork(workName)
+        val exactScheduled = if (exactAlarmAvailable(context)) {
             val pending = alarmPendingIntent(context, reminder.id)
-            if (Build.VERSION.SDK_INT >= 23) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
-            } else {
-                alarmManager.setExact(AlarmManager.RTC_WAKEUP, next, pending)
-            }
+            runCatching {
+                if (Build.VERSION.SDK_INT >= 23) {
+                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
+                } else {
+                    alarmManager.setExact(AlarmManager.RTC_WAKEUP, next, pending)
+                }
+            }.isSuccess
+        } else false
+        if (exactScheduled) {
+            workManager.cancelUniqueWork(workName)
         } else {
             cancelAlarm(context, reminder.id)
             val delay = (next - System.currentTimeMillis()).coerceAtLeast(0L)
