@@ -265,6 +265,14 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - Restricted the new Admin economy RPC to `postgres` and `service_role`; direct execution by `PUBLIC`, `anon` and `authenticated` is revoked. Verified the resulting function ACL.
 - Native preflight run #129 (`47613766217`) passed after adding the daily-limit input and invalidating stale economy previews when any proposed value is edited.
 
+## Scheduled native Admin backup and health alerts — 2026-12-06
+
+- Connected the existing `admin-backup-push` weekly schedule and daily system-health alerts to the central native FCM service, while preserving browser Web Push delivery.
+- Native Admin FCM now uses per-device idempotent delivery claims for each weekly slot and health day; failed device sends release their claims for retry on the next dispatch.
+- Added separate native preferences for weekly Backup reminders and system-health alerts. The server filters delivery to devices linked to currently approved Admin accounts.
+- Added the `admin_backup_disabled_kinds` device preference column and extended the FCM delivery ledger to include the Admin module.
+- Deployed `voltes-fcm` version 8 and `admin-backup-push` version 5; both are ACTIVE. Real device delivery still requires Firebase Android configuration.
+
 ## Completion gates
 
 - [ ] Detailed function-by-function inventory completed for all 14 included destinations.
