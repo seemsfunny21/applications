@@ -23,6 +23,7 @@ const dromologiaRepository = read("android/app/src/main/java/gr/seemsfunny/activ
 const predictions = read("android/app/src/main/java/gr/seemsfunny/activitybridge/PredictionsScreen.kt");
 const predictionsRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/PredictionsRepository.kt");
 const voltesRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeVoltesRepository.kt");
+const authRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeAuthRepository.kt");
 const nativePushCard = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeModulePushCard.kt");
 const updater = read("android/app/src/main/java/gr/seemsfunny/activitybridge/AppUpdater.kt");
 const gradle = read("android/app/build.gradle.kts");
@@ -118,4 +119,5 @@ assert.ok(dromologiaRepository.includes('JSONObject().put("action", "audit")') &
 assert.ok(dromologia.includes('if (isAdmin) TextButton(onClick = { onEdit(run) })') && dromologia.includes('if (isAdmin) TextButton(onClick = { openCorrection(run) })'), "Native Dromologia correction actions must be Admin-gated");
 assert.ok(dromologia.includes('?: JSONObject.NULL') && dromologia.includes("editReason.trim().length < 4"), "Native Dromologia correction must support clearing arrival and enforce server reason length");
 assert.ok(voltesRepository.includes('action == "dromologiaEnabled"') && voltesRepository.includes('action == "apothikiEnabled"'), "Native Dromologia and Apothiki FCM actions must carry the authenticated work session");
+assert.ok(authRepository.includes('NativeVoltesRepository.fcm(context, "predictionsEnabled", enabled = false)') && authRepository.includes('NativeVoltesRepository.fcm(context, "dromologiaEnabled", enabled = false)') && authRepository.includes('NativeVoltesRepository.fcm(context, "apothikiEnabled", enabled = false)') && authRepository.includes('NativeVoltesRepository.fcm(context, "adminBackupEnabled", enabled = false)'), "Shared logout must disable account-bound native notification subscriptions");
 console.log("Native module catalog, launcher manifest and screen routing checks passed.");
