@@ -1174,9 +1174,9 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                                 "economy" -> {
                                     Text("Οικονομία παιχνιδιού", color = Color.White, fontWeight = FontWeight.Bold)
                                     Button(onClick = { adminRequest("admin_economy") }, enabled = !adminBusy) { Text("Φόρτωση τρεχουσών ρυθμίσεων") }
-                                    OutlinedTextField(value = adminWeekly, onValueChange = { adminWeekly = it.filter(Char::isDigit).take(4) }, label = { Text("Εβδομαδιαία πίστωση 500–5.000") }, singleLine = true)
-                                    OutlinedTextField(value = adminPace, onValueChange = { adminPace = it.filter { ch -> ch.isDigit() || ch == '.' }.take(3) }, label = { Text("Δυσκολία 1–3") }, singleLine = true)
-                                    OutlinedTextField(value = adminCasinoLimit, onValueChange = { adminCasinoLimit = it.filter(Char::isDigit).take(4) }, label = { Text("Συνολικό ημερήσιο ποντάρισμα καζίνο 100–2.000") }, singleLine = true)
+                                    OutlinedTextField(value = adminWeekly, onValueChange = { adminWeekly = it.filter(Char::isDigit).take(4); adminExpected = "" }, label = { Text("Εβδομαδιαία πίστωση 500–5.000") }, singleLine = true)
+                                    OutlinedTextField(value = adminPace, onValueChange = { adminPace = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }.take(3); adminExpected = "" }, label = { Text("Δυσκολία 1–3") }, singleLine = true)
+                                    OutlinedTextField(value = adminCasinoLimit, onValueChange = { adminCasinoLimit = it.filter(Char::isDigit).take(4); adminExpected = "" }, label = { Text("Συνολικό ημερήσιο ποντάρισμα καζίνο 100–2.000") }, singleLine = true)
                                     Button(onClick = {
                                         val weekly = adminWeekly.toIntOrNull() ?: 0
                                         val pace = adminPace.replace(',', '.').toDoubleOrNull() ?: 0.0
