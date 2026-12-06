@@ -29,7 +29,7 @@ Snapshot: 2026-12-05. This is a working implementation and gap inventory, not a 
 - Secure session/token storage and typed repositories for the central services.
 - Health Connect, Activity pairing and scheduled synchronization.
 - Native location/map handling, local reminder scheduling, TV guide and weather repositories.
-- Voltes FCM registration, test and Admin Keep Alive preference. The service can route module-tagged FCM payloads, but other modules are not yet registered/delivered through FCM.
+- Voltes FCM registration, test and Admin Keep Alive preference. FCM token rotation now recognizes Voltes-member, Predictions-session and Admin-session identities. The service can route module-tagged FCM payloads, but server-side registration/delivery is still not implemented for every module; Firebase Android configuration is also absent from the repository.
 
 ## Known blockers to a 100% declaration
 
