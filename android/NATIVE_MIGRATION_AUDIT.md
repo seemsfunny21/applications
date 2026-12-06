@@ -311,3 +311,10 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - Native Voltes needs a separate push-preference control for Voltes ride/weather alerts. It must not use the global FCM disable action because that would also disable Dromologia, Apothiki, Predictions and Admin notification categories.
 - Firebase Android configuration for application ID `gr.seemsfunny.applications.native` is absent. FCM token registration and physical delivery cannot be completed until a valid `google-services.json` for that exact application ID is supplied/configured. The live Supabase project currently has active `voltes-fcm`, `rapid-responder`, `bike-services` and `voltes-game` Edge Functions; its `voltes_fcm_devices` schema has no independent Voltes-only notification preference, so the global FCM disable action must not be used as a Voltes toggle.
 - Native feature contract tests against deployed Supabase Edge Functions, Android emulator/instrumentation checks, and real-device Health Connect/watch, GPS, exact-alarm and notification checks remain required. A successful Kotlin compile alone is not a 100% acceptance result. The live database audit also reports `public.voltes_fcm_module_deliveries` with RLS disabled; do not enable RLS blindly without designing the service-role-only access policy.
+
+
+## CI instrumentation coverage added
+
+- The Android build workflow now has a separate emulator-backed instrumentation job, dependent on a successful debug/release assemble job.
+- `NativeSuiteLaunchTest` launches every one of the 13 native suite entries from the real launcher, verifies that no entry falls through to the placeholder screen, and returns to the launcher through the shared Applications button.
+- This is a startup/navigation smoke test, not a substitute for feature-level data-contract tests or physical-device checks. The first run must pass before this test can be treated as an established regression gate.
