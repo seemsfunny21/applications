@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -67,6 +68,7 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
     var versionsLoaded by remember { mutableStateOf(false) }
     var pushBusy by remember { mutableStateOf(false) }
     var adminPushEnabled by remember { mutableStateOf(false) }
+    val adminPushDisabledKinds = remember { mutableStateListOf<String>() }
     var pushMessage by remember { mutableStateOf("") }
 
     fun runAction(name: String, confirm: Boolean = false) {
@@ -116,6 +118,9 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
             try {
                 val status = withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "status") }
                 adminPushEnabled = status.optBoolean("adminBackupEnabled")
+                adminPushDisabledKinds.clear()
+                val disabled = status.optJSONArray("adminBackupDisabledKinds") ?: org.json.JSONArray()
+                for (i in 0 until disabled.length()) disabled.optString(i).takeIf { it.isNotBlank() }?.let { adminPushDisabledKinds.add(it) }
             } catch (e: Exception) {
                 adminPushEnabled = false
                 pushMessage = if (e.message?.contains("Device credentials rejected") == true) "" else e.message ?: "Δεν φορτώθηκε η κατάσταση ειδοποιήσεων Admin."
@@ -170,6 +175,24 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
                 pushMessage = "Στάλθηκε δοκιμαστική ειδοποίηση Admin."
             } catch (e: Exception) {
                 pushMessage = e.message ?: "Η δοκιμή ειδοποίησης Admin απέτυχε."
+            } finally { pushBusy = false }
+        }
+    }
+
+    fun saveAdminPushPreferences() {
+        if (pushBusy || !adminPushEnabled) return
+        pushBusy = true
+        scope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    NativeVoltesRepository.fcm(context, "adminBackupPreferences", disabledKinds = adminPushDisabledKinds.toList())
+                }
+                adminPushDisabledKinds.clear()
+                val values = result.optJSONArray("adminBackupDisabledKinds") ?: org.json.JSONArray()
+                for (i in 0 until values.length()) values.optString(i).takeIf { it.isNotBlank() }?.let { adminPushDisabledKinds.add(it) }
+                pushMessage = "Οι προτιμήσεις ειδοποιήσεων Admin αποθηκεύτηκαν."
+            } catch (e: Exception) {
+                pushMessage = e.message ?: "Δεν αποθηκεύτηκαν οι προτιμήσεις ειδοποιήσεων."
             } finally { pushBusy = false }
         }
     }
@@ -259,6 +282,21 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text("Native ειδοποιήσεις Admin", color = Color.White, fontWeight = FontWeight.Bold)
                     Text(if (adminPushEnabled) "✓ Ενεργές ειδοποιήσεις αντιγράφων ασφαλείας" else "○ Ανενεργές ειδοποιήσεις αντιγράφων ασφαλείας", color = if (adminPushEnabled) Color(0xFF65D6A4) else Color(0xFFB5CDE6), fontSize = 11.sp)
+                    if (adminPushEnabled) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = !adminPushDisabledKinds.contains("backup"), onCheckedChange = { enabled ->
+                                if (enabled) adminPushDisabledKinds.remove("backup") else if (!adminPushDisabledKinds.contains("backup")) adminPushDisabledKinds.add("backup")
+                            })
+                            Text("Εβδομαδιαία υπενθύμιση Backup", color = Color(0xFFB5DFFF), fontSize = 10.sp)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = !adminPushDisabledKinds.contains("health"), onCheckedChange = { enabled ->
+                                if (enabled) adminPushDisabledKinds.remove("health") else if (!adminPushDisabledKinds.contains("health")) adminPushDisabledKinds.add("health")
+                            })
+                            Text("Ειδοποιήσεις ελέγχου υγείας συστήματος", color = Color(0xFFB5DFFF), fontSize = 10.sp)
+                        }
+                        Button(onClick = { saveAdminPushPreferences() }, enabled = !pushBusy, modifier = Modifier.fillMaxWidth()) { Text("Αποθήκευση προτιμήσεων") }
+                    }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Button(onClick = { requestAdminPush() }, enabled = !pushBusy && !adminPushEnabled, modifier = Modifier.weight(1f)) { Text("Ενεργοποίηση") }
                         Button(onClick = { testAdminPush() }, enabled = !pushBusy && adminPushEnabled, modifier = Modifier.weight(1f)) { Text("Δοκιμή") }
