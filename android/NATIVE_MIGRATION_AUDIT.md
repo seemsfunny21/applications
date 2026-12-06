@@ -317,7 +317,7 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 ## CI instrumentation coverage added
 
 - The Android build workflow now has a separate emulator-backed instrumentation job, dependent on a successful debug/release assemble job.
-- `NativeSuiteLaunchTest` launches every one of the 13 native suite entries from the real launcher, verifies that no entry falls through to the placeholder screen, and returns to the launcher through the shared Applications button.
+- `NativeSuiteLaunchTest` launches every one of the 13 native launcher entries from the real launcher, verifies that no entry falls through to the placeholder screen, returns through the shared Applications button, and separately opens/returns from both included game screens (Sudoku and Reversi), covering all 14 included destinations.
 - This is a startup/navigation smoke test, not a substitute for feature-level data-contract tests or physical-device checks. The first run must pass before this test can be treated as an established regression gate.
 
 
