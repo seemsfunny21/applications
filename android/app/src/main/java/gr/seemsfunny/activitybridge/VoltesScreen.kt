@@ -217,8 +217,8 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
 
     fun previewEconomy() {
         if (NativeVoltesRepository.adminToken(context).isNullOrBlank() || busy) return
-        val reward = economyReward.toDoubleOrNull()
-        val pace = economyPace.toDoubleOrNull()
+        val reward = economyReward.replace(',', '.').toDoubleOrNull()
+        val pace = economyPace.replace(',', '.').toDoubleOrNull()
         if (reward == null || pace == null || reward !in 0.5..3.0 || pace !in 1.0..3.0) {
             error = "Η ανταμοιβή πρέπει να είναι 0,5–3 και ο ρυθμός 1–3."
             return
@@ -1149,8 +1149,8 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                                         }
                                         "economy" -> {
                                             Text("Οδηγός εξισορρόπησης οικονομίας", color = Color.White, fontWeight = FontWeight.Bold)
-                                            OutlinedTextField(value = economyReward, onValueChange = { economyReward = it.filter { ch -> ch.isDigit() || ch == '.' }.take(4) }, label = { Text("Πολλαπλασιαστής ανταμοιβής (0,5–3)") }, singleLine = true)
-                                            OutlinedTextField(value = economyPace, onValueChange = { economyPace = it.filter { ch -> ch.isDigit() || ch == '.' }.take(4) }, label = { Text("Ρυθμός τιμών (1–3)") }, singleLine = true)
+                                            OutlinedTextField(value = economyReward, onValueChange = { economyReward = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }.take(4) }, label = { Text("Πολλαπλασιαστής ανταμοιβής (0.5–3)") }, singleLine = true)
+                                            OutlinedTextField(value = economyPace, onValueChange = { economyPace = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }.take(4) }, label = { Text("Ρυθμός τιμών (1–3)") }, singleLine = true)
                                             Button(onClick = { previewEconomy() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Προεπισκόπηση χωρίς αλλαγές") }
                                             if (economyPreview.has("fingerprint")) {
                                                 Text("Σύνολο τιμών: " + economyPreview.optLong("old_total") + " → " + economyPreview.optLong("new_total"), color = Color(0xFFB5DFFF), fontSize = 10.sp)
