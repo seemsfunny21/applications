@@ -1,6 +1,9 @@
 package gr.seemsfunny.activitybridge
 
 import android.content.Context
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,6 +41,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import com.google.firebase.FirebaseApp
+import com.google.firebase.messaging.FirebaseMessaging
 
 @Composable
 fun AdminScreen(context: Context, onBack: () -> Unit) {
@@ -57,6 +65,9 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
     var appHealth by remember { mutableStateOf(emptyList<NativeAppHealth>()) }
     var versions by remember { mutableStateOf(emptyList<NativeRepoVersion>()) }
     var versionsLoaded by remember { mutableStateOf(false) }
+    var pushBusy by remember { mutableStateOf(false) }
+    var adminPushEnabled by remember { mutableStateOf(false) }
+    var pushMessage by remember { mutableStateOf("") }
 
     fun runAction(name: String, confirm: Boolean = false) {
         if (busy) return
@@ -74,7 +85,7 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
     }
 
     LaunchedEffect(authenticated) {
-        if (authenticated) runAction("status")
+        if (authenticated) { runAction("status"); loadAdminPushStatus() }
     }
 
     fun checkApps() {
@@ -104,6 +115,82 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
         }
     }
 
+    fun loadAdminPushStatus() {
+        scope.launch {
+            try {
+                val status = withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "status") }
+                adminPushEnabled = status.optBoolean("adminBackupEnabled")
+            } catch (e: Exception) {
+                pushMessage = e.message ?: "Δεν φορτώθηκε η κατάσταση ειδοποιήσεων Admin."
+            }
+        }
+    }
+
+    fun enableAdminPush() {
+        if (pushBusy) return
+        if (FirebaseApp.getApps(context).isEmpty()) {
+            pushMessage = "Λείπει το Firebase Android configuration για το package gr.seemsfunny.applications."
+            return
+        }
+        pushBusy = true
+        FirebaseMessaging.getInstance().token
+            .addOnSuccessListener { token ->
+                scope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            NativeVoltesRepository.fcm(context, "register", token)
+                            NativeVoltesRepository.fcm(context, "adminBackupEnabled", enabled = true)
+                        }
+                        adminPushEnabled = true
+                        pushMessage = "Οι ειδοποιήσεις Backup Admin ενεργοποιήθηκαν."
+                    } catch (e: Exception) {
+                        pushMessage = e.message ?: "Δεν ενεργοποιήθηκαν οι ειδοποιήσεις Admin."
+                    } finally { pushBusy = false }
+                }
+            }
+            .addOnFailureListener { e ->
+                pushBusy = false
+                pushMessage = e.message ?: "Δεν λήφθηκε Firebase device token."
+            }
+    }
+
+    val adminPushPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) enableAdminPush() else pushMessage = "Δεν δόθηκε άδεια ειδοποιήσεων Android."
+    }
+
+    fun requestAdminPush() {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            adminPushPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else enableAdminPush()
+    }
+
+    fun testAdminPush() {
+        if (pushBusy) return
+        pushBusy = true
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "adminBackupTest") }
+                pushMessage = "Στάλθηκε δοκιμαστική ειδοποίηση Admin."
+            } catch (e: Exception) {
+                pushMessage = e.message ?: "Η δοκιμή ειδοποίησης Admin απέτυχε."
+            } finally { pushBusy = false }
+        }
+    }
+
+    fun disableAdminPush() {
+        if (pushBusy) return
+        pushBusy = true
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "adminBackupEnabled", enabled = false) }
+                adminPushEnabled = false
+                pushMessage = "Οι ειδοποιήσεις Backup Admin απενεργοποιήθηκαν."
+            } catch (e: Exception) {
+                pushMessage = e.message ?: "Δεν απενεργοποιήθηκαν οι ειδοποιήσεις Admin."
+            } finally { pushBusy = false }
+        }
+    }
+
     Column(
         modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -112,7 +199,7 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
             TextButton(onClick = onBack) { Text("‹ Εφαρμογές") }
             Text("Admin", color = Color(0xFFF2F8FF), fontSize = 22.sp, fontWeight = FontWeight.Bold)
             if (authenticated) TextButton(onClick = {
-                scope.launch { withContext(Dispatchers.IO) { NativeAuthRepository.adminLogout(context) }; authenticated = false; result = null }
+                scope.launch { runCatching { withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "adminBackupEnabled", enabled = false) } }; withContext(Dispatchers.IO) { NativeAuthRepository.adminLogout(context) }; authenticated = false; adminPushEnabled = false; result = null }
             }) { Text("Έξοδος") }
         }
         if (!authenticated) {
@@ -165,6 +252,20 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
                         Button(onClick = { runAction("backup_status") }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Κατάσταση backup") }
                         Button(onClick = { backupCoreDb = false; backupDromologiaDb = false; backupStorage = false; backupFunctions = false; backupGitHub = false; confirmBackup = true }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Επιβεβαίωση") }
                     }
+                }
+            }
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("Native ειδοποιήσεις Admin", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(if (adminPushEnabled) "✓ Ενεργές ειδοποιήσεις αντιγράφων ασφαλείας" else "○ Ανενεργές ειδοποιήσεις αντιγράφων ασφαλείας", color = if (adminPushEnabled) Color(0xFF65D6A4) else Color(0xFFB5CDE6), fontSize = 11.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Button(onClick = { requestAdminPush() }, enabled = !pushBusy && !adminPushEnabled, modifier = Modifier.weight(1f)) { Text("Ενεργοποίηση") }
+                        Button(onClick = { testAdminPush() }, enabled = !pushBusy && adminPushEnabled, modifier = Modifier.weight(1f)) { Text("Δοκιμή") }
+                        Button(onClick = { disableAdminPush() }, enabled = !pushBusy && adminPushEnabled, modifier = Modifier.weight(1f)) { Text("Κλείσιμο") }
+                    }
+                    if (pushBusy) Text("Επεξεργασία ειδοποιήσεων…", color = Color(0xFF8FC8FF), fontSize = 10.sp)
+                    if (pushMessage.isNotBlank()) Text(pushMessage, color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                    Text("Απαιτείται Firebase Android configuration και ενεργή εγκεκριμένη σύνδεση Admin στις Προβλέψεις.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
                 }
             }
             if (busy) Text("Εκτέλεση: $action…", color = Color(0xFF8FC8FF), fontSize = 11.sp)
