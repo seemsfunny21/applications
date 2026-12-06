@@ -336,3 +336,11 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - Activity now has the browser-matched four-tab navigation (Today, History, Stats, Settings) with a daily metrics dashboard; the Health Connect connection, encrypted import/export, and background-sync controls are grouped under Settings.
 - Parking now has a live follow-location map mode and a scrollable screen so map actions and history remain reachable on short displays.
 - Added individual Sudoku and Reversi launches, Dromologia internal tabs, Voltes More/member-directory/achievements/history/bike/Activity navigation to `NativeSuiteLaunchTest`. The current GitHub Actions build and emulator instrumentation run must pass before these changes are accepted.
+
+## Release candidate status — 2026-12-06
+
+- Signed Android release `v2.0.6` is published for package `gr.seemsfunny.applications.native` (versionCode 12). The release contains `app-release.apk` and its SHA-256 file.
+- Debug and signed release assembly both pass on the current native source.
+- The first emulator smoke attempt did not reach test execution: the API 35 emulator failed to boot (`Timeout waiting for emulator to boot`, device `emulator-5554` not found). This is an emulator provisioning failure, not an app assertion failure.
+- The workflow has been switched to the stable API 34 Google APIs image, SwiftShader, no snapshots, and a 15-minute boot timeout. The replacement emulator run is pending.
+- `app/google-services.json` is not present. Firebase Cloud Messaging remote delivery therefore remains unconfigured; local notifications and app-side notification controls are separate. Final device acceptance still requires Firebase configuration and real Android-device testing.
