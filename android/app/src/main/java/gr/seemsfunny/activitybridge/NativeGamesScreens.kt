@@ -131,6 +131,7 @@ private object NativeSudokuEngine {
 @Composable
 fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
     val saved = remember { NativeGameStore.load(context, "sudoku") }
+    var showHelp by rememberSaveable { mutableStateOf(false) }
     var puzzleNo by rememberSaveable { mutableIntStateOf(0) }
     var difficulty by rememberSaveable {
         mutableStateOf(saved?.optString("difficulty")?.takeIf { it in setOf("Εύκολο", "Κανονικό", "Μέτριο", "Δύσκολο", "Ειδικός") } ?: "Κανονικό")
@@ -248,7 +249,10 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceBetween, verticalAlignment=Alignment.CenterVertically) {
             TextButton(onClick=onBack) { Text("‹ Εφαρμογές") }
             Text("Sudoku", color=GameText, fontSize=22.sp, fontWeight=FontWeight.Bold)
-            TextButton(onClick={paused=!paused}) { Text(if(paused) "▶" else "Ⅱ") }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick={showHelp=true}) { Text("?") }
+                TextButton(onClick={paused=!paused}) { Text(if(paused) "▶" else "Ⅱ") }
+            }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceBetween) {
             Text("Χρόνος: ${seconds/60}:${(seconds%60).toString().padStart(2,'0')}", color=GameText)
@@ -320,6 +324,12 @@ fun NativeSudokuScreen(context: Context, onBack: () -> Unit) {
         if(finished) Text("Ολοκληρώθηκε! Μπράβο!", color=Color(0xFF65D6A4), fontWeight=FontWeight.Bold)
         Button(onClick={startNew(difficulty)}, modifier=Modifier.fillMaxWidth()) { Text("Νέο παιχνίδι") }
     }
+    if (showHelp) AlertDialog(
+        onDismissRequest = { showHelp = false },
+        title = { Text("Κανόνες Sudoku") },
+        text = { Text("Συμπλήρωσε το πλέγμα 9×9 με αριθμούς 1–9. Κάθε γραμμή, στήλη και τετράγωνο 3×3 πρέπει να περιέχει κάθε αριθμό ακριβώς μία φορά. Τα αρχικά στοιχεία δεν αλλάζουν. Επίλεξε κελί και αριθμό· οι Σημειώσεις κρατούν προσωρινές υποψήφιες τιμές. Η Αναίρεση επαναφέρει την προηγούμενη κίνηση.") },
+        confirmButton = { TextButton(onClick = { showHelp = false }) { Text("Κλείσιμο") } }
+    )
 }
 
 private fun reversiLegal(board: List<Int>, player: Int): Set<Int> {
@@ -404,6 +414,7 @@ private fun reversiMove(board: List<Int>, at: Int, player: Int): List<Int> {
 @Composable
 fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
     val saved = remember { NativeGameStore.load(context, "reversi") }
+    var showHelp by rememberSaveable { mutableStateOf(false) }
     val opening = List(64){0}.toMutableList().also { it[27]=-1;it[36]=-1;it[28]=1;it[35]=1 }
     var board by remember { mutableStateOf(saved?.optJSONArray("board")?.nativeSignedIntList(64, -1, 1) ?: opening) }
     var player by rememberSaveable { mutableIntStateOf(saved?.optInt("player", 1)?.takeIf { it == 1 || it == -1 } ?: 1) }
@@ -487,7 +498,10 @@ fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
             TextButton(onClick=onBack){Text("‹ Εφαρμογές")}
             Text("Reversi",color=GameText,fontSize=22.sp,fontWeight=FontWeight.Bold)
-            TextButton(onClick={paused=!paused}){Text(if(paused) "▶" else "Ⅱ")}
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick={showHelp=true}){Text("?")}
+                TextButton(onClick={paused=!paused}){Text(if(paused) "▶" else "Ⅱ")}
+            }
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
             Text("● $black",color=GameText,fontWeight=FontWeight.Bold)
@@ -530,4 +544,10 @@ fun NativeReversiScreen(context: Context, onBack: () -> Unit) {
             Button(onClick={board=List(64){0}.toMutableList().also{it[27]=-1;it[36]=-1;it[28]=1;it[35]=1};player=1;history=emptyList();paused=false;seconds=0;resultRecorded=false}){Text("Νέο παιχνίδι")}
         }
     }
+    if (showHelp) AlertDialog(
+        onDismissRequest = { showHelp = false },
+        title = { Text("Κανόνες Reversi") },
+        text = { Text("Παίζουν εναλλάξ τα μαύρα και τα λευκά. Τοποθέτησε δίσκο σε κενό τετράγωνο ώστε να περικλείσεις έναν ή περισσότερους αντίπαλους δίσκους σε ευθεία γραμμή· οι περικλεισμένοι δίσκοι αλλάζουν χρώμα. Αν δεν υπάρχει νόμιμη κίνηση, η σειρά περνά στον αντίπαλο. Η παρτίδα τελειώνει όταν κανείς δεν μπορεί να παίξει και κερδίζει το χρώμα με τους περισσότερους δίσκους. Η Υπόδειξη επισημαίνει νόμιμες κινήσεις.") },
+        confirmButton = { TextButton(onClick = { showHelp = false }) { Text("Κλείσιμο") } }
+    )
 }
