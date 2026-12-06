@@ -318,3 +318,10 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - The Android build workflow now has a separate emulator-backed instrumentation job, dependent on a successful debug/release assemble job.
 - `NativeSuiteLaunchTest` launches every one of the 13 native suite entries from the real launcher, verifies that no entry falls through to the placeholder screen, and returns to the launcher through the shared Applications button.
 - This is a startup/navigation smoke test, not a substitute for feature-level data-contract tests or physical-device checks. The first run must pass before this test can be treated as an established regression gate.
+
+
+## Backend notification regression verification
+
+- The Voltes repository's full existing smoke/regression workflow passes after the native FCM weather extension, including the mocked native FCM-only delivery case.
+- A Deno type-check workflow now checks `voltes-fcm`, `voltes-push` and `voltes-weather`; all three checks pass.
+- Live Supabase functions are active at `voltes-fcm` v13, `voltes-push` v8 and `voltes-weather` v8. The live `voltes_fcm_devices` table confirms the new `voltes_enabled` column, and the existing registered device retains its opt-in.
