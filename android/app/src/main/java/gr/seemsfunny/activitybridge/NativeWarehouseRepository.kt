@@ -6,6 +6,8 @@ import org.json.JSONObject
 import java.time.LocalDate
 import java.util.Locale
 import java.text.Normalizer
+import java.net.HttpURLConnection
+import java.net.URL
 
 data class WarehouseSyncResult(
     val mode: String,
@@ -226,6 +228,42 @@ object NativeWarehouseRepository {
         if ((data.optJSONArray("weeklyHistory")?.length() ?: 0) > 0) return true
         val plans = data.optJSONObject("plans") ?: return false
         return listOf("winter", "summer").any { (plans.optJSONObject(it)?.length() ?: 0) > 0 }
+    }
+
+    fun pushSettings(context: Context): JSONObject =
+        pushRequest(context, JSONObject().put("action", "settings"))
+
+    fun savePushSettings(context: Context, enabled: Boolean, times: List<String>): JSONObject {
+        val values = JSONArray().apply { times.forEach { put(it) } }
+        return pushRequest(
+            context,
+            JSONObject().put("action", "save_settings").put("enabled", enabled).put("times", values)
+        )
+    }
+
+    private fun pushRequest(context: Context, body: JSONObject): JSONObject {
+        val session = NativeAuthRepository.sessionToken(context)?.takeIf { it.isNotBlank() }
+            ?: error("Χρειάζεται εγκεκριμένη σύνδεση εργασίας.")
+        val connection = (URL("https://oikcdjnxkmgrpyedxera.supabase.co/functions/v1/apothiki-push").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 10000
+            readTimeout = 15000
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json")
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("x-predictions-session", session)
+        }
+        try {
+            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            val json = JSONObject(raw.ifBlank { "{}" })
+            if (status !in 200..299 || !json.optBoolean("ok")) {
+                throw IllegalStateException(json.optString("error").ifBlank { "Η υπηρεσία ειδοποιήσεων απέτυχε ($status)." })
+            }
+            return json
+        } finally { connection.disconnect() }
     }
 
     fun readCloud(context: Context): JSONObject = NativeAuthRepository.workDirectory(context, "warehouse_read")
