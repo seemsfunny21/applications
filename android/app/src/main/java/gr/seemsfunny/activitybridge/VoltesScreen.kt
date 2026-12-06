@@ -144,6 +144,12 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
     var fcmMessage by remember { mutableStateOf("Δεν έχει γίνει εγγραφή FCM σε αυτή τη συσκευή.") }
     var pairCode by remember { mutableStateOf("") }
     var adminPanel by rememberSaveable { mutableStateOf("overview") }
+    var gameAdminTab by rememberSaveable { mutableStateOf("approvals") }
+    var gameAdminState by remember { mutableStateOf(JSONObject()) }
+    var economyReward by rememberSaveable { mutableStateOf("1.0") }
+    var economyPace by rememberSaveable { mutableStateOf("1.0") }
+    var economyPreview by remember { mutableStateOf(JSONObject()) }
+    var seasonState by remember { mutableStateOf(JSONObject()) }
     var routeEditId by rememberSaveable { mutableStateOf("") }
     var routeName by rememberSaveable { mutableStateOf("") }
     var routePointsText by rememberSaveable { mutableStateOf("") }
@@ -160,6 +166,113 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
     var confirmMessage by remember { mutableStateOf("") }
     var confirmAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val scope = rememberCoroutineScope()
+
+    fun refreshGameAdmin() {
+        if (!isAdmin || busy) return
+        busy = true
+        scope.launch {
+            try {
+                gameAdminState = withContext(Dispatchers.IO) {
+                    NativeVoltesRepository.game(context, "admin_state", admin = true)
+                }
+                status = "Τα στοιχεία διαχείρισης παιχνιδιού ενημερώθηκαν."
+                error = ""
+            } catch (e: Exception) { error = e.message ?: "Δεν φορτώθηκαν τα στοιχεία διαχείρισης παιχνιδιού." }
+            finally { busy = false }
+        }
+    }
+
+    fun gameAdminAction(action: String, fields: JSONObject = JSONObject(), success: String) {
+        if (!isAdmin || busy) return
+        busy = true
+        scope.launch {
+            try {
+                gameAdminState = withContext(Dispatchers.IO) {
+                    NativeVoltesRepository.game(context, action, fields, admin = true)
+                }
+                status = success
+                error = ""
+            } catch (e: Exception) { error = e.message ?: "Η διαχειριστική ενέργεια παιχνιδιού απέτυχε." }
+            finally { busy = false }
+        }
+    }
+
+    fun previewEconomy() {
+        if (!isAdmin || busy) return
+        val reward = economyReward.toDoubleOrNull()
+        val pace = economyPace.toDoubleOrNull()
+        if (reward == null || pace == null || reward !in 0.5..3.0 || pace !in 1.0..3.0) {
+            error = "Η ανταμοιβή πρέπει να είναι 0,5–3 και ο ρυθμός 1–3."
+            return
+        }
+        busy = true
+        scope.launch {
+            try {
+                economyPreview = withContext(Dispatchers.IO) {
+                    NativeVoltesRepository.game(context, "economy_plan", JSONObject().put("reward", reward).put("pace", pace), admin = true)
+                }
+                error = ""
+                status = "Η προεπισκόπηση οικονομίας δημιουργήθηκε. Δεν εφαρμόστηκε ακόμη."
+            } catch (e: Exception) { error = e.message ?: "Δεν δημιουργήθηκε το οικονομικό πλάνο." }
+            finally { busy = false }
+        }
+    }
+
+    fun applyEconomy() {
+        if (!isAdmin || busy) return
+        val fingerprint = economyPreview.optString("fingerprint")
+        if (fingerprint.isBlank()) { error = "Δημιούργησε πρώτα νέα προεπισκόπηση."; return }
+        busy = true
+        scope.launch {
+            try {
+                economyPreview = withContext(Dispatchers.IO) {
+                    NativeVoltesRepository.game(
+                        context, "economy_apply",
+                        JSONObject().put("reward", economyPreview.optDouble("reward"))
+                            .put("pace", economyPreview.optDouble("pace")).put("expected", fingerprint),
+                        admin = true
+                    )
+                }
+                gameAdminState = withContext(Dispatchers.IO) {
+                    NativeVoltesRepository.game(context, "admin_state", admin = true)
+                }
+                status = "Το οικονομικό πλάνο εφαρμόστηκε."
+                error = ""
+            } catch (e: Exception) { error = e.message ?: "Δεν εφαρμόστηκε το οικονομικό πλάνο." }
+            finally { busy = false }
+        }
+    }
+
+    fun loadSeasonState() {
+        if (!isAdmin || busy) return
+        busy = true
+        scope.launch {
+            try {
+                seasonState = withContext(Dispatchers.IO) {
+                    NativeVoltesRepository.game(context, "season_state", admin = true)
+                }
+                error = ""
+            } catch (e: Exception) { error = e.message ?: "Δεν φορτώθηκε η κατάσταση σεζόν." }
+            finally { busy = false }
+        }
+    }
+
+    fun startNewSeason() {
+        if (!isAdmin || busy) return
+        val current = seasonState.optJSONObject("current")?.optInt("season_no") ?: 0
+        if (current <= 0) { error = "Ανανέωσε πρώτα την κατάσταση σεζόν."; return }
+        busy = true
+        scope.launch {
+            try {
+                seasonState = withContext(Dispatchers.IO) {
+                    NativeVoltesRepository.game(context, "season_start", JSONObject().put("expected", current), admin = true)
+                }
+                status = "Η νέα σεζόν ξεκίνησε."
+                error = ""
+            } catch (e: Exception) { error = e.message ?: "Δεν ξεκίνησε νέα σεζόν." }
+            finally { busy = false }
+        }
+    }
 
     fun loadTrash() {
         if (busy || NativeVoltesRepository.adminToken(context).isNullOrBlank()) return
