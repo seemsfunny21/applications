@@ -254,6 +254,15 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - Scanned all 39 native Kotlin source files for unexpanded `§{...}` interpolation markers. Three literal placeholders in Kairos weather metrics/summary were corrected, and the scan is now part of native preflight.
 - Native preflight run #119 (`47612136001`) passed. This remains a source-level check; exact alarms, reboot restoration and notification timing still require physical-device validation.
 
+## Predictions casino daily-limit Admin control — 2026-12-06
+
+- Added `casino_daily_wager_limit` to `predictions_settings`, preserving the existing 500-coin default and constraining Admin changes to 100–2,000 per Europe/Athens day.
+- Updated `predictions_casino_action` to read the configured limit for both initial wagers and Blackjack double/split wagers; the existing daily wager accounting remains unchanged.
+- Extended the Admin economy preview/apply RPC with the new limit. The preview fingerprint now includes both current and proposed settings, so changing the limit after preview invalidates the plan. Audit records include old/new limits.
+- Updated the deployed `predictions-account` Edge Function to validate and pass `casino_limit`; deployed version 42 is ACTIVE.
+- Added the daily-limit control to native Predictions Admin economy settings. The existing default remains 500 until an Admin changes it; 2,000 is the maximum selectable value.
+- A read-only Admin economy preview was executed successfully for a proposed limit of 2,000; the persisted setting remained 500. No production cap change was applied.
+
 ## Completion gates
 
 - [ ] Detailed function-by-function inventory completed for all 14 included destinations.
