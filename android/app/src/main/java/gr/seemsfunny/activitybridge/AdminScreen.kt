@@ -117,7 +117,8 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
                 val status = withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "status") }
                 adminPushEnabled = status.optBoolean("adminBackupEnabled")
             } catch (e: Exception) {
-                pushMessage = e.message ?: "Δεν φορτώθηκε η κατάσταση ειδοποιήσεων Admin."
+                adminPushEnabled = false
+                pushMessage = if (e.message?.contains("Device credentials rejected") == true) "" else e.message ?: "Δεν φορτώθηκε η κατάσταση ειδοποιήσεων Admin."
             }
         }
     }
