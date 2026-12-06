@@ -207,7 +207,7 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - Server delivery is restricted to approved account identities with an unexpired Predictions session for Predictions/work modules, and approved Admin accounts with an active session for backup/health notifications. Admin backup cron dispatch uses a server-side secret; no service-role key or cron secret is embedded in the APK.
 - Reminder uses exact local AlarmManager notifications when Android grants exact-alarm access, with WorkManager fallback and reboot/time/timezone rescheduling. It intentionally does not duplicate device-local reminders through remote FCM.
 - The Applications Android project still does not contain android/app/google-services.json. The build only applies the Google Services plugin when that file exists, and Firebase Messaging cannot obtain a device token without the matching Firebase configuration. Therefore server-side FCM flows are implemented but physical-device FCM delivery is not yet operational or verified in the APK.
-- The Android package ID is gr.seemsfunny.applications. Firebase configuration must be created/confirmed for this exact package; do not change the APK applicationId, because that would break in-place updates.
+- The Android package ID is gr.seemsfunny.applications.native. Firebase configuration must be created/confirmed for this exact package; do not change the APK applicationId, because that would break in-place updates.
 - Remaining notification acceptance gate: add the valid Firebase Android configuration, install the eventual APK, and verify registration, test messages, each module category, logout cleanup, scheduled Admin alerts, Dromologia/Apothiki events, and Android 13+ notification permission behavior on the physical device.
 
 ## Native architecture and parity requirements
@@ -239,7 +239,7 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - Added native notification enable/test/disable controls to Dromologia and Apothiki, plus authenticated native Admin editing for Apothiki notification schedule enablement and up to 24 time slots. Server dispatch now filters to devices linked to currently approved work accounts; shared logout disables Predictions, Dromologia, Apothiki and Admin backup subscriptions before clearing the session.
 - Routed native Dromologia correction/removal through the server-verified Admin `admin-routes` endpoint and added a paginated Admin audit-history tab. Arrival time can be cleared; the native form enforces the server's minimum reason length and hides correction/removal from non-Admin users.
 - Native preflight run #103 (`47611022722`) passed. This checks source-level controls and routing, not Kotlin compilation, instrumentation or physical FCM delivery.
-- Remaining delivery prerequisite: valid Firebase Android configuration for package `gr.seemsfunny.applications` and a physical-device test. The Firebase configuration is not present in the repository.
+- Remaining delivery prerequisite: valid Firebase Android configuration for package `gr.seemsfunny.applications.native` and a physical-device test. The Firebase configuration is not present in the repository.
 
 ## Voltes game Admin parity batch — 2026-12-06
 
