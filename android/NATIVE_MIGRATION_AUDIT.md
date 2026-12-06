@@ -341,6 +341,6 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 
 - Signed Android release `v2.0.6` is published for package `gr.seemsfunny.applications.native` (versionCode 12). The release contains `app-release.apk` and its SHA-256 file.
 - Debug and signed release assembly both pass on the current native source.
-- The first emulator smoke attempt did not reach test execution: the API 35 emulator failed to boot (`Timeout waiting for emulator to boot`, device `emulator-5554` not found). This is an emulator provisioning failure, not an app assertion failure.
-- The workflow has been switched to the stable API 34 Google APIs image, SwiftShader, no snapshots, and a 15-minute boot timeout. The replacement emulator run is pending.
+- The first emulator smoke attempt did not reach test execution: the GitHub Linux runner has no hardware acceleration, and QEMU refused `-accel off` without `ANDROID_I_WANT_MY_TCG=yes` (`emulator-5554` was never created). This is an emulator provisioning failure, not an app assertion failure.
+- The workflow now uses the stable API 34 Google APIs image, SwiftShader, no snapshots, a 15-minute boot timeout, and explicitly enables TCG software CPU emulation with `ANDROID_I_WANT_MY_TCG=yes`. The replacement emulator run is pending.
 - `app/google-services.json` is not present. Firebase Cloud Messaging remote delivery therefore remains unconfigured; local notifications and app-side notification controls are separate. Final device acceptance still requires Firebase configuration and real Android-device testing.
