@@ -218,6 +218,15 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - Preserve shared staff/leave/route data relationships across Voltes, Douleia, Apothiki, Adeies and Staff.
 - Keep the existing web/PWA projects unchanged for other users unless a backend compatibility fix is necessary.
 
+## Recent verified implementation batch — 2026-12-06
+
+- Removed stale Admin backup-dialog state references and added a preflight assertion against their return.
+- Added native Sudoku and Reversi rules dialogs. Both games now restore into a paused state and persist pause/resume transitions, preventing timers from advancing immediately on screen entry.
+- Added native Admin backup FCM enable/test/disable controls, explicit Android notification permission handling, and clear Firebase/approved-Admin-session prerequisites.
+- Separated FCM device registration from Predictions opt-in. Only the Predictions screen explicitly binds/enables Predictions notifications; Admin and Voltes registration do not silently enable them. Token refresh preserves existing module preferences and recognizes Voltes, Predictions and Admin identities.
+- Compared the duplicated Activity Android sources: HealthSync.kt and ActivityCloud.kt are identical; the Applications BackupCrypto.kt adds encrypted-backup decryption and input bounds; the Applications DashboardActivity.kt is Compose-native rather than the standalone repository's legacy WebView.
+- GitHub Actions native preflight run #90 (47607506168) passed on 2026-12-06. This is the Node-based source/routing/notification preflight only; it is not a Kotlin compilation, Android instrumentation run or APK build.
+
 ## Completion gates
 
 - [ ] Detailed function-by-function inventory completed for all 14 included destinations.
