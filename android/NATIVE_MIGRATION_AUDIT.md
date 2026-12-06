@@ -238,6 +238,14 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - Native preflight run #103 (`47611022722`) passed. This checks source-level controls and routing, not Kotlin compilation, instrumentation or physical FCM delivery.
 - Remaining delivery prerequisite: valid Firebase Android configuration for package `gr.seemsfunny.applications` and a physical-device test. The Firebase configuration is not present in the repository.
 
+## Voltes game Admin parity batch — 2026-12-06
+
+- Added a native Admin panel for pending game-member approvals, pending activity approvals/rejections and pending group-activity approvals/rejections.
+- Added native editing of per-sport reward rates and daily caps, group multipliers and shop catalogue prices.
+- Added the server-backed economy preview/apply wizard with fingerprint conflict protection, plus season status, archive listing and guarded season rollover.
+- All actions use the existing `voltes-game` Edge Function and Admin session; no direct client database access was added.
+- Native preflight run #108 (`47611524684`) passed after the new source assertions. This is a source-level check, not Kotlin compilation or emulator validation.
+
 ## Completion gates
 
 - [ ] Detailed function-by-function inventory completed for all 14 included destinations.
