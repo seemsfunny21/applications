@@ -102,5 +102,7 @@ assert.ok(warehouseRepository.includes("fun pushSettings(context: Context)") && 
 assert.ok(dromologia.includes('tab == "audit" && isAdmin') && dromologia.includes("NativeDromologiaRepository.adminAudit(context, offset)"), "Native Dromologia Admin audit history is missing");
 assert.ok(dromologia.includes("NativeDromologiaRepository.adminAction(context, action, fields)") && dromologiaRepository.includes('setRequestProperty("x-predictions-session", token)'), "Native Dromologia corrections/removals must use the authenticated Admin endpoint");
 assert.ok(dromologiaRepository.includes('JSONObject().put("action", "audit")') && dromologiaRepository.includes("data class DromologiaAuditEntry"), "Native Dromologia audit contract model is missing");
+assert.ok(dromologia.includes('if (isAdmin) TextButton(onClick = { onEdit(run) })') && dromologia.includes('if (isAdmin) TextButton(onClick = { openCorrection(run) })'), "Native Dromologia correction actions must be Admin-gated");
+assert.ok(dromologia.includes('?: JSONObject.NULL') && dromologia.includes("editReason.trim().length < 4"), "Native Dromologia correction must support clearing arrival and enforce server reason length");
 assert.ok(voltesRepository.includes('action == "dromologiaEnabled"') && voltesRepository.includes('action == "apothikiEnabled"'), "Native Dromologia and Apothiki FCM actions must carry the authenticated work session");
 console.log("Native module catalog, launcher manifest and screen routing checks passed.");
