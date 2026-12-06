@@ -251,10 +251,10 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
             confirmButton = {
                 TextButton(
                     enabled = backupCoreDb && backupDromologiaDb && backupStorage && backupFunctions && backupGitHub,
-                    onClick = { confirmBackup = false; backupSql = false; backupFiles = false; backupCode = false; runAction("backup_confirm", true) }
+                    onClick = { confirmBackup = false; runAction("backup_confirm", true) }
                 ) { Text("Επιβεβαίωση") }
             },
-            dismissButton = { TextButton(onClick = { confirmBackup = false; backupSql = false; backupFiles = false; backupCode = false }) { Text("Άκυρο") } }
+            dismissButton = { TextButton(onClick = { confirmBackup = false }) { Text("Άκυρο") } }
         )
     }
 }
