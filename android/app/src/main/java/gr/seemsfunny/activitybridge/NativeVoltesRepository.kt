@@ -81,7 +81,10 @@ object NativeVoltesRepository {
 
     fun adminLogout(context: Context) {
         val token = adminToken(context)
-        if (!token.isNullOrBlank()) runCatching { post(RAPID, JSONObject().put("action", "logout").put("adminToken", token)) }
+        if (!token.isNullOrBlank()) {
+            runCatching { fcm(context, "adminAlerts", enabled = false) }
+            runCatching { post(RAPID, JSONObject().put("action", "logout").put("adminToken", token)) }
+        }
         SecureTokenStore.remove(context, "voltes_admin_token")
     }
 
