@@ -344,3 +344,12 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - The first emulator smoke attempt did not reach test execution: the GitHub Linux runner has no hardware acceleration, and QEMU refused `-accel off` without `ANDROID_I_WANT_MY_TCG=yes` (`emulator-5554` was never created). This is an emulator provisioning failure, not an app assertion failure.
 - The workflow now uses the stable API 34 Google APIs image, SwiftShader, no snapshots, a 15-minute boot timeout, and explicitly enables TCG software CPU emulation with `ANDROID_I_WANT_MY_TCG=yes`. The replacement emulator run is pending.
 - `app/google-services.json` is not present. Firebase Cloud Messaging remote delivery therefore remains unconfigured; local notifications and app-side notification controls are separate. Final device acceptance still requires Firebase configuration and real Android-device testing.
+
+
+## Activity wearable-data coverage extension — 2026-12-06
+
+- Expanded the native Health Connect reader from the initial eight categories to 24 provider-backed record classes: steps, heart rate, resting heart rate, oxygen saturation, sleep, active/total calories, blood pressure, body temperature, weight, respiratory rate, VO₂ max, basal metabolic rate, body fat, floors climbed, elevation gain, HRV, height, cycling cadence, cycling power, speed, step cadence, exercise sessions and distance.
+- Added matching Android Health Connect read permissions, visible Activity dashboard/history labels for the additional metrics, and JSON import validation for the new record types.
+- Extended the overnight worker's overlapping backfill window from 7 to 30 days so delayed WorkManager execution does not immediately create a gap in local history. Duplicate records remain deduplicated by source/type/record ID.
+- This remains a provider-agnostic Health Connect integration, not a universal direct Bluetooth protocol. The APK can import only data that a watch companion app actually publishes to Health Connect or that the user supplies through supported import files. Each watch/provider's metric coverage and overnight delivery timing must be verified on a real device.
+- The latest Kotlin build and emulator instrumentation must pass before this batch is accepted; watch-provider and Health Connect permission verification remains a physical-device acceptance gate.
