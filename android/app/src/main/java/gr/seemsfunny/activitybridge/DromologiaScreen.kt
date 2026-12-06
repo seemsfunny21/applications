@@ -58,10 +58,13 @@ import java.util.Locale
 fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) {
     var state by remember { mutableStateOf<DromologiaState?>(null) }
     val history = remember { mutableStateListOf<DromologiaRun>() }
+    val auditRows = remember { mutableStateListOf<DromologiaAuditEntry>() }
     var isAdmin by remember { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf("today") }
     var loading by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var auditBusy by remember { mutableStateOf(false) }
+    var auditHasMore by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("") }
     var fromDate by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(30).toString()) }
@@ -108,12 +111,29 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
         }
     }
 
+    fun loadAudit(reset: Boolean = true) {
+        if (!isAdmin || auditBusy) return
+        auditBusy = true
+        scope.launch {
+            try {
+                val offset = if (reset) 0 else auditRows.size
+                val rows = withContext(Dispatchers.IO) { NativeDromologiaRepository.adminAudit(context, offset) }
+                if (reset) auditRows.clear()
+                auditRows.addAll(rows)
+                auditHasMore = rows.size == 100
+                error = ""
+            } catch (e: Exception) {
+                error = e.message ?: "Δεν φορτώθηκε το ιστορικό αλλαγών."
+            } finally { auditBusy = false }
+        }
+    }
+
     fun doAction(action: String, fields: JSONObject, success: String) {
         if (busy) return
         busy = true
         scope.launch {
             try {
-                withContext(Dispatchers.IO) { NativeDromologiaRepository.action(action, fields) }
+                withContext(Dispatchers.IO) { if (action == "correct" || action == "remove") NativeDromologiaRepository.adminAction(context, action, fields) else NativeDromologiaRepository.action(action, fields) }
                 status = success
                 error = ""
                 busy = false
@@ -211,7 +231,10 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
     }
 
     LaunchedEffect(Unit) { refresh(); loadDromologiaPushStatus() }
-    LaunchedEffect(tab) { if (tab == "history") loadHistory() }
+    LaunchedEffect(tab, isAdmin) {
+        if (tab == "history") loadHistory()
+        if (tab == "audit" && isAdmin) loadAudit()
+    }
 
     val snapshot = state
     val allDrivers = snapshot?.drivers.orEmpty()
@@ -231,7 +254,7 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            listOf("today" to "Σήμερα", "history" to "Ιστορικό", "stats" to "Στατιστικά", "drivers" to "Οδηγοί").forEach { (key, label) ->
+            (listOf("today" to "Σήμερα", "history" to "Ιστορικό", "stats" to "Στατιστικά", "drivers" to "Οδηγοί") + if (isAdmin) listOf("audit" to "Έλεγχος") else emptyList()).forEach { (key, label) ->
                 TextButton(onClick = { tab = key }) { Text(if (tab == key) "● $label" else label, fontSize = 10.sp, color = if (tab == key) Color(0xFF8FC8FF) else Color(0xFFB5CDE6)) }
             }
         }
@@ -295,7 +318,7 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
                         Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("$routeName · ${driverNames[run.driverId] ?: run.driverId}", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                             Text("${run.serviceDate} · ${formatDromologiaTime(run.departureAt)} → ${run.arrivalAt?.let { formatDromologiaTime(it) } ?: "Σε εξέλιξη"}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
-                            TextButton(onClick = { openCorrection(run) }) { Text("Διόρθωση") }
+                            if (isAdmin) TextButton(onClick = { openCorrection(run) }) { Text("Διόρθωση") }
                         }
                     }
                 }
@@ -335,6 +358,24 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
                         }
                     }
                 }
+            }
+            "audit" -> {
+                Text("Ιστορικό αλλαγών διαχειριστή", color = Color(0xFFE7F3FF), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("Καταγράφονται διορθώσεις και αφαιρέσεις με αιτιολογία.", color = Color(0xFF91AAC4), fontSize = 10.sp)
+                if (auditBusy && auditRows.isEmpty()) Text("Φόρτωση…", color = Color(0xFF8FC8FF), fontSize = 11.sp)
+                auditRows.forEach { item ->
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+                        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(item.action.uppercase() + " · " + item.runId.take(8), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text(formatAuditTime(item.createdAt) + " · " + item.reason, color = Color(0xFFB5DFFF), fontSize = 10.sp)
+                            if (item.oldValue.isNotBlank()) Text("Πριν: " + item.oldValue.take(240), color = Color(0xFFB5CDE6), fontSize = 9.sp)
+                            if (item.newValue.isNotBlank()) Text("Μετά: " + item.newValue.take(240), color = Color(0xFFB5CDE6), fontSize = 9.sp)
+                        }
+                    }
+                }
+                if (auditRows.isEmpty() && !auditBusy) Text("Δεν υπάρχουν καταγεγραμμένες αλλαγές.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                if (auditHasMore) Button(onClick = { loadAudit(reset = false) }, enabled = !auditBusy, modifier = Modifier.fillMaxWidth()) { Text(if (auditBusy) "Φόρτωση…" else "Παλαιότερες αλλαγές") }
+                TextButton(onClick = { loadAudit() }, enabled = !auditBusy) { Text("Ανανέωση") }
             }
             "drivers" -> {
                 Text("Οδηγοί", color = Color(0xFFE7F3FF), fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -455,6 +496,10 @@ private fun RouteRunCard(
 private fun dromologiaLocalDateTime(iso: String): String = runCatching {
     Instant.parse(iso).atZone(ZoneId.of("Europe/Athens")).format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"))
 }.getOrDefault("")
+
+private fun formatAuditTime(iso: String): String = runCatching {
+    Instant.parse(iso).atZone(ZoneId.of("Europe/Athens")).format(DateTimeFormatter.ofPattern("dd/MM HH:mm"))
+}.getOrDefault(iso)
 
 private fun formatDromologiaTime(iso: String): String = runCatching {
     Instant.parse(iso).atZone(ZoneId.of("Europe/Athens")).format(DateTimeFormatter.ofPattern("HH:mm"))
