@@ -76,6 +76,7 @@ assert.ok(fcm.includes("NativeApplicationActivity::class.java") && fcm.includes(
 assert.ok(reminder.includes("NativeApplicationActivity::class.java") && reminder.includes('putExtra("open_module", "reminder")'), "Reminder notifications do not open native Reminder");
 assert.ok(admin.includes("checkApps()") && admin.includes("loadVersions()") && adminRepository.includes("checkPublishedApps") && adminRepository.includes("latestVersions"), "Native Admin diagnostics are incomplete");
 assert.ok(admin.includes("backupCoreDb && backupDromologiaDb && backupStorage && backupFunctions && backupGitHub"), "Native Admin backup confirmation checklist is missing");
+assert.doesNotMatch(admin, /\bbackup(Sql|Files|Code)\b/, "Obsolete Admin backup state references remain");
 assert.ok(voltes.includes('"routes" ->') && voltes.includes('"trash" ->') && voltes.includes('"stats" ->') && voltes.includes('"history" ->'), "Native Voltes Admin routes, trash, statistics or historical entry is missing");
 assert.ok(voltes.includes('rideAction("addHistoricalRide"') && voltes.includes('if (routeEditId.isBlank()) "saveRoute" else "editRoute"') && voltes.includes('rideAction("deleteRoute"'), "Native Voltes route and historical ride actions are missing");
 assert.ok(warehouse.includes("Εξαγωγή CSV περιόδου") && warehouse.includes("taskStartedAt") && warehouse.includes("csvField"), "Native Warehouse CSV start-time export is missing");
