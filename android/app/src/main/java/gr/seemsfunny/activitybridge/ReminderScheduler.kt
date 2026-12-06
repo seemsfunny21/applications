@@ -62,7 +62,7 @@ object ReminderScheduler {
     }
 
     fun scheduleAll(context: Context) {
-        NativeLocalDatabase.get(context).reminders().forEach { scheduleInternal(context, it, ExistingWorkPolicy.KEEP) }
+        NativeLocalDatabase.get(context).reminders().forEach { scheduleInternal(context, it, ExistingWorkPolicy.REPLACE) }
     }
 
     fun schedule(context: Context, reminder: NativeReminder) {
