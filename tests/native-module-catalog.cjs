@@ -88,4 +88,5 @@ assert.ok(predictions.includes("predictionsPushKinds") && predictions.includes("
 assert.ok(predictions.includes('NativeVoltesRepository.fcm(context, "predictionsTest")') && predictionsRepository.includes('PUSH_URL'), "Native Predictions FCM test or preferences endpoint is missing");
 assert.ok(voltesRepository.includes('body.put("predictionsSession", it)'), "Native FCM registration is not linked to the active Predictions account");
 assert.ok(voltesRepository.includes("fun hasPushIdentity(context: Context)") && fcm.includes("NativeVoltesRepository.hasPushIdentity(this)"), "FCM token rotation must work for Predictions and Admin-only sessions, not only Voltes members");
+assert.ok(admin.includes("requestAdminPush()") && admin.includes('NativeVoltesRepository.fcm(context, "adminBackupEnabled", enabled = true)') && voltesRepository.includes('action == "adminBackupEnabled"'), "Native Admin FCM enable/test/disable controls are missing");
 console.log("Native module catalog, launcher manifest and screen routing checks passed.");
