@@ -87,4 +87,5 @@ assert.ok(dromologia.includes("Ημερομηνία;Δρομολόγιο;Οδη�
 assert.ok(predictions.includes("predictionsPushKinds") && predictions.includes("requestNativeFcm()") && predictions.includes("savePushPreferences()"), "Native Predictions push preferences are missing");
 assert.ok(predictions.includes('NativeVoltesRepository.fcm(context, "predictionsTest")') && predictionsRepository.includes('PUSH_URL'), "Native Predictions FCM test or preferences endpoint is missing");
 assert.ok(voltesRepository.includes('body.put("predictionsSession", it)'), "Native FCM registration is not linked to the active Predictions account");
+assert.ok(voltesRepository.includes("fun hasPushIdentity(context: Context)") && fcm.includes("NativeVoltesRepository.hasPushIdentity(this)"), "FCM token rotation must work for Predictions and Admin-only sessions, not only Voltes members");
 console.log("Native module catalog, launcher manifest and screen routing checks passed.");
