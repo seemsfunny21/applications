@@ -446,7 +446,13 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
         }
     }
 
-    LaunchedEffect(Unit) { refresh() }
+    LaunchedEffect(Unit) {
+        refresh()
+        runCatching {
+            val pushStatus = withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "status") }
+            adminKeepaliveEnabled = pushStatus.optBoolean("adminKeepaliveAlerts")
+        }
+    }
 
     val rides = jsonObjects(rideState.optJSONArray("rides"))
     val routeTemplates = jsonObjects(rideState.optJSONArray("routeTemplates"))
