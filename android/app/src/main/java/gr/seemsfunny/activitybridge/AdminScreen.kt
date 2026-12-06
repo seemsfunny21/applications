@@ -135,7 +135,7 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
                 scope.launch {
                     try {
                         withContext(Dispatchers.IO) {
-                            NativeVoltesRepository.fcm(context, "register", token)
+                            NativeVoltesRepository.fcm(context, "register", token, includePredictionsSession = false)
                             NativeVoltesRepository.fcm(context, "adminBackupEnabled", enabled = true)
                         }
                         adminPushEnabled = true
