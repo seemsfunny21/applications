@@ -168,7 +168,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
 
     fun refreshGameAdmin() {
-        if (!isAdmin || busy) return
+        if (NativeVoltesRepository.adminToken(context).isNullOrBlank() || busy) return
         busy = true
         scope.launch {
             try {
@@ -183,7 +183,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
     }
 
     fun gameAdminAction(action: String, fields: JSONObject = JSONObject(), success: String) {
-        if (!isAdmin || busy) return
+        if (NativeVoltesRepository.adminToken(context).isNullOrBlank() || busy) return
         busy = true
         scope.launch {
             try {
@@ -198,7 +198,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
     }
 
     fun previewEconomy() {
-        if (!isAdmin || busy) return
+        if (NativeVoltesRepository.adminToken(context).isNullOrBlank() || busy) return
         val reward = economyReward.toDoubleOrNull()
         val pace = economyPace.toDoubleOrNull()
         if (reward == null || pace == null || reward !in 0.5..3.0 || pace !in 1.0..3.0) {
@@ -219,7 +219,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
     }
 
     fun applyEconomy() {
-        if (!isAdmin || busy) return
+        if (NativeVoltesRepository.adminToken(context).isNullOrBlank() || busy) return
         val fingerprint = economyPreview.optString("fingerprint")
         if (fingerprint.isBlank()) { error = "Δημιούργησε πρώτα νέα προεπισκόπηση."; return }
         busy = true
@@ -244,7 +244,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
     }
 
     fun loadSeasonState() {
-        if (!isAdmin || busy) return
+        if (NativeVoltesRepository.adminToken(context).isNullOrBlank() || busy) return
         busy = true
         scope.launch {
             try {
@@ -258,7 +258,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
     }
 
     fun startNewSeason() {
-        if (!isAdmin || busy) return
+        if (NativeVoltesRepository.adminToken(context).isNullOrBlank() || busy) return
         val current = seasonState.optJSONObject("current")?.optInt("season_no") ?: 0
         if (current <= 0) { error = "Ανανέωσε πρώτα την κατάσταση σεζόν."; return }
         busy = true
