@@ -56,6 +56,7 @@ assert.ok(!host.includes("Η native οθόνη αυτής της ενότητα�
 assert.ok(games.includes("NativeSudokuEngine") && games.includes("reversiMinimax"), "Native game engines are missing");
 assert.ok(games.includes('NativeGameStore.save(context, "sudoku"') && games.includes('NativeGameStore.save(context, "reversi"'), "Native game persistence is missing");
 assert.ok(games.includes("native_sudoku_stats") && games.includes("native_reversi_stats"), "Native game statistics are missing");
+assert.ok((games.match(/Κανόνες Sudoku/g) || []).length === 1 && (games.match(/Κανόνες Reversi/g) || []).length === 1, "Native game help dialogs are missing");
 assert.ok(games.includes("nativeSignedIntList(64, -1, 1)"), "Reversi signed board restoration is missing");
 assert.ok(activity.includes('intent.getStringExtra("open_module")') && activity.includes("NativeApplicationsRoot(initialRoute = requestedModule, routeRequest = routeRequest)") && activity.includes("routeRequest++"), "Native notification deep-link handling is missing");
 assert.ok(activity.includes("AppUpdater.check(this@NativeApplicationActivity)") && activity.includes("AppUpdater.installPending(this)") && updater.includes("ComponentActivity"), "Native launcher auto-update flow is missing");
