@@ -1,6 +1,6 @@
 # Native parity matrix — Applications Android
 
-Snapshot: 2026-12-05. This is a working implementation and gap inventory, not a completion claim.
+Snapshot: 2026-12-06. This is a working implementation and gap inventory, not a completion claim.
 
 ## Included destinations
 
