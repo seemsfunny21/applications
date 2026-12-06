@@ -216,7 +216,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
             .addOnSuccessListener { token ->
                 scope.launch {
                     try {
-                        val result = withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "register", token) }
+                        val result = withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "register", token, includePredictionsSession = true) }
                         fcmEnabled = result.optBoolean("enabled", true)
                         fcmPredictionsEnabled = result.optBoolean("predictionsEnabled", true)
                         fcmMessage = "Οι ειδοποιήσεις Προβλέψεων ενεργοποιήθηκαν."
