@@ -2,9 +2,11 @@ package gr.seemsfunny.activitybridge
 
 import android.Manifest
 import android.app.NotificationChannel
+import android.app.AlarmManager
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.net.Uri
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -53,6 +55,13 @@ object ReminderScheduler {
         NotificationManagerCompat.from(context).notify(0x524D, notification)
     }
 
+    fun exactAlarmAvailable(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < 31) return true
+        return runCatching {
+            (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
+        }.getOrDefault(false)
+    }
+
     fun scheduleAll(context: Context) {
         NativeLocalDatabase.get(context).reminders().forEach { scheduleInternal(context, it, ExistingWorkPolicy.KEEP) }
     }
@@ -61,27 +70,55 @@ object ReminderScheduler {
         scheduleInternal(context, reminder, ExistingWorkPolicy.REPLACE)
     }
 
+    private fun alarmPendingIntent(context: Context, id: String): PendingIntent =
+        PendingIntent.getBroadcast(
+            context, id.hashCode(),
+            Intent(context, ReminderAlarmReceiver::class.java).putExtra("reminderId", id),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+    private fun cancelAlarm(context: Context, id: String) {
+        val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        manager.cancel(alarmPendingIntent(context, id))
+    }
+
     private fun scheduleInternal(context: Context, reminder: NativeReminder, policy: ExistingWorkPolicy) {
         val workName = workName(reminder.id)
+        val workManager = WorkManager.getInstance(context)
         if (!reminder.enabled || reminder.completed) {
-            WorkManager.getInstance(context).cancelUniqueWork(workName)
+            workManager.cancelUniqueWork(workName)
+            cancelAlarm(context, reminder.id)
             return
         }
         val next = nextOccurrenceAt(reminder, System.currentTimeMillis()) ?: run {
-            WorkManager.getInstance(context).cancelUniqueWork(workName)
+            workManager.cancelUniqueWork(workName)
+            cancelAlarm(context, reminder.id)
             return
         }
-        val delay = (next - System.currentTimeMillis()).coerceAtLeast(0L)
-        val request = OneTimeWorkRequestBuilder<ReminderNotificationWorker>()
-            .setInputData(workDataOf("reminderId" to reminder.id))
-            .setInitialDelay(delay, TimeUnit.MILLISECONDS)
-            .addTag("native-reminder")
-            .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(workName, policy, request)
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        if (exactAlarmAvailable(context)) {
+            workManager.cancelUniqueWork(workName)
+            val pending = alarmPendingIntent(context, reminder.id)
+            if (Build.VERSION.SDK_INT >= 23) {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
+            } else {
+                alarmManager.setExact(AlarmManager.RTC_WAKEUP, next, pending)
+            }
+        } else {
+            cancelAlarm(context, reminder.id)
+            val delay = (next - System.currentTimeMillis()).coerceAtLeast(0L)
+            val request = OneTimeWorkRequestBuilder<ReminderNotificationWorker>()
+                .setInputData(workDataOf("reminderId" to reminder.id))
+                .setInitialDelay(delay, TimeUnit.MILLISECONDS)
+                .addTag("native-reminder")
+                .build()
+            workManager.enqueueUniqueWork(workName, policy, request)
+        }
     }
 
     fun cancel(context: Context, id: String) {
         WorkManager.getInstance(context).cancelUniqueWork(workName(id))
+        cancelAlarm(context, id)
     }
 
     internal fun fire(context: Context, id: String) {
