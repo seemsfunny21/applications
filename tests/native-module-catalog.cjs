@@ -11,6 +11,8 @@ const games = read("android/app/src/main/java/gr/seemsfunny/activitybridge/Nativ
 const activity = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeApplicationActivity.kt");
 const fcm = read("android/app/src/main/java/gr/seemsfunny/activitybridge/VoltesFcmService.kt");
 const reminder = read("android/app/src/main/java/gr/seemsfunny/activitybridge/ReminderScheduler.kt");
+const reminderScreen = read("android/app/src/main/java/gr/seemsfunny/activitybridge/ReminderScreen.kt");
+const reminderReceivers = read("android/app/src/main/java/gr/seemsfunny/activitybridge/ReminderReceivers.kt");
 const admin = read("android/app/src/main/java/gr/seemsfunny/activitybridge/AdminScreen.kt");
 const adminRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeAdminRepository.kt");
 const voltes = read("android/app/src/main/java/gr/seemsfunny/activitybridge/VoltesScreen.kt");
@@ -84,6 +86,10 @@ for (const file of kotlinFiles) {
 assert.ok(!gradle.includes("androidx.webkit:webkit") && !gradle.includes("copyActivityDashboard"), "Legacy WebView assets/dependency are still packaged");
 assert.ok(fcm.includes("NativeApplicationActivity::class.java") && fcm.includes('putExtra("open_module", module)') && fcm.includes('?: "voltes"'), "FCM notifications do not route to native modules");
 assert.ok(reminder.includes("NativeApplicationActivity::class.java") && reminder.includes('putExtra("open_module", "reminder")'), "Reminder notifications do not open native Reminder");
+assert.ok(reminder.includes("setExactAndAllowWhileIdle") && reminder.includes("exactAlarmAvailable(context)") && reminder.includes("ExistingWorkPolicy.REPLACE"), "Native Reminder exact alarms or WorkManager fallback are incomplete");
+assert.ok(reminderScreen.includes("ACTION_REQUEST_SCHEDULE_EXACT_ALARM") && reminderScreen.includes("exactAlarmGranted"), "Native Reminder exact-alarm permission guidance is missing");
+assert.ok(reminderReceivers.includes("class ReminderAlarmReceiver") && reminderReceivers.includes("class ReminderBootReceiver") && reminderReceivers.includes("ReminderScheduler.scheduleAll"), "Native Reminder alarm/reboot receivers are missing");
+assert.ok(manifest.includes("android.permission.SCHEDULE_EXACT_ALARM") && manifest.includes("android.permission.RECEIVE_BOOT_COMPLETED") && manifest.includes(".ReminderBootReceiver"), "Reminder exact-alarm and reboot permissions are missing");
 assert.ok(admin.includes("checkApps()") && admin.includes("loadVersions()") && adminRepository.includes("checkPublishedApps") && adminRepository.includes("latestVersions"), "Native Admin diagnostics are incomplete");
 assert.ok(admin.includes("backupCoreDb && backupDromologiaDb && backupStorage && backupFunctions && backupGitHub"), "Native Admin backup confirmation checklist is missing");
 assert.doesNotMatch(admin, /\bbackup(Sql|Files|Code)\b/, "Obsolete Admin backup state references remain");
