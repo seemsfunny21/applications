@@ -2,7 +2,11 @@ package gr.seemsfunny.activitybridge
 
 import android.app.DatePickerDialog
 import android.content.Context
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +40,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.google.firebase.FirebaseApp
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -66,6 +73,9 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
     var editArrival by remember { mutableStateOf("") }
     var editReason by remember { mutableStateOf("") }
     var removeReason by remember { mutableStateOf("") }
+    var pushEnabled by remember { mutableStateOf(false) }
+    var pushBusy by remember { mutableStateOf(false) }
+    var pushMessage by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
     fun refresh() {
@@ -118,6 +128,80 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
         }
     }
 
+    fun loadDromologiaPushStatus() {
+        scope.launch {
+            try {
+                val status = withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "status") }
+                pushEnabled = status.optBoolean("dromologiaEnabled")
+            } catch (_: Exception) { pushEnabled = false }
+        }
+    }
+
+    fun enableDromologiaPush() {
+        if (pushBusy) return
+        if (FirebaseApp.getApps(context).isEmpty()) {
+            pushMessage = "Λείπει το Firebase Android configuration για το package gr.seemsfunny.applications."
+            return
+        }
+        pushBusy = true
+        FirebaseMessaging.getInstance().token
+            .addOnSuccessListener { token ->
+                scope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            NativeVoltesRepository.fcm(context, "register", token)
+                            NativeVoltesRepository.fcm(context, "dromologiaEnabled", enabled = true)
+                        }
+                        pushEnabled = true
+                        pushMessage = "Ενεργοποιήθηκαν οι ειδοποιήσεις αναχώρησης, άφιξης και καθυστερήσεων."
+                    } catch (e: Exception) {
+                        pushMessage = e.message ?: "Δεν ενεργοποιήθηκαν οι ειδοποιήσεις."
+                    } finally { pushBusy = false }
+                }
+            }
+            .addOnFailureListener { e ->
+                pushBusy = false
+                pushMessage = e.message ?: "Δεν λήφθηκε Firebase device token."
+            }
+    }
+
+    val pushPermissionLauncher = rememberLauncherForActivityResult(RequestPermission()) { granted ->
+        if (granted) enableDromologiaPush() else pushMessage = "Δεν δόθηκε άδεια ειδοποιήσεων Android."
+    }
+
+    fun requestDromologiaPush() {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            pushPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else enableDromologiaPush()
+    }
+
+    fun testDromologiaPush() {
+        if (pushBusy) return
+        pushBusy = true
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "dromologiaTest") }
+                pushMessage = "Στάλθηκε δοκιμαστική ειδοποίηση Δρομολογίων."
+            } catch (e: Exception) {
+                pushMessage = e.message ?: "Η δοκιμή ειδοποιήσεων απέτυχε."
+            } finally { pushBusy = false }
+        }
+    }
+
+    fun disableDromologiaPush() {
+        if (pushBusy) return
+        pushBusy = true
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "dromologiaEnabled", enabled = false) }
+                pushEnabled = false
+                pushMessage = "Οι ειδοποιήσεις Δρομολογίων απενεργοποιήθηκαν."
+            } catch (e: Exception) {
+                pushMessage = e.message ?: "Δεν απενεργοποιήθηκαν οι ειδοποιήσεις."
+            } finally { pushBusy = false }
+        }
+    }
+
     fun openCorrection(run: DromologiaRun) {
         correctRun = run
         editDriver = run.driverId
@@ -126,7 +210,7 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
         editReason = ""
     }
 
-    LaunchedEffect(Unit) { refresh() }
+    LaunchedEffect(Unit) { refresh(); loadDromologiaPushStatus() }
     LaunchedEffect(tab) { if (tab == "history") loadHistory() }
 
     val snapshot = state
@@ -155,6 +239,16 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
             Text(error, modifier = Modifier.padding(10.dp), color = Color(0xFFFFD6DE), fontSize = 11.sp)
         }
         if (status.isNotBlank()) Text(status, color = Color(0xFF91AAC4), fontSize = 10.sp)
+        NativeModulePushCard(
+            title = "🔔 Native ειδοποιήσεις Δρομολογίων",
+            enabled = pushEnabled,
+            busy = pushBusy,
+            message = pushMessage,
+            prerequisite = "Απαιτείται Firebase Android configuration και ενεργή εγκεκριμένη σύνδεση εργασίας.",
+            onEnable = { requestDromologiaPush() },
+            onTest = { testDromologiaPush() },
+            onDisable = { disableDromologiaPush() }
+        )
         if (loading) Text("Φόρτωση…", color = Color(0xFF8FC8FF), fontSize = 11.sp)
 
         when (tab) {
