@@ -226,7 +226,7 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
         correctRun = run
         editDriver = run.driverId
         editDeparture = dromologiaLocalDateTime(run.departureAt)
-        editArrival = dromologiaLocalDateTime(run.arrivalAt ?: Instant.now().toString())
+        editArrival = run.arrivalAt?.let { dromologiaLocalDateTime(it) }.orEmpty()
         editReason = ""
     }
 
@@ -400,7 +400,7 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     OutlinedTextField(value = editDeparture, onValueChange = { editDeparture = it }, label = { Text("Αναχώρηση YYYY-MM-DDTHH:mm") }, singleLine = true)
                     OutlinedTextField(value = editArrival, onValueChange = { editArrival = it }, label = { Text("Άφιξη YYYY-MM-DDTHH:mm") }, singleLine = true)
-                    OutlinedTextField(value = editReason, onValueChange = { editReason = it.take(200) }, label = { Text("Αιτιολογία αλλαγής") })
+                    OutlinedTextField(value = editReason, onValueChange = { editReason = it.take(500) }, label = { Text("Αιτιολογία αλλαγής") })
                     Text("Οδηγός: ${driverNames[editDriver] ?: editDriver}", color = Color(0xFFB5CDE6), fontSize = 10.sp)
                     TextButton(onClick = { editDriver = drivers.firstOrNull { it.id != editDriver }?.id ?: editDriver }) { Text("Επόμενος οδηγός") }
                 }
@@ -409,8 +409,8 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
                 TextButton(onClick = {
                     try {
                         val departure = LocalDateTime.parse(editDeparture).atZone(ZoneId.of("Europe/Athens")).toInstant().toString()
-                        val arrival = LocalDateTime.parse(editArrival).atZone(ZoneId.of("Europe/Athens")).toInstant().toString()
-                        if (editReason.trim().length < 3) error = "Η αιτιολογία είναι υποχρεωτική."
+                        val arrival = editArrival.trim().takeIf { it.isNotBlank() }?.let { LocalDateTime.parse(it).atZone(ZoneId.of("Europe/Athens")).toInstant().toString() } ?: JSONObject.NULL
+                        if (editReason.trim().length < 4) error = "Συμπλήρωσε αιτιολογία (τουλάχιστον 4 χαρακτήρες)."
                         else {
                             correctRun = null
                             doAction("correct", JSONObject().put("p_run", run.id).put("p_driver", editDriver)
@@ -427,10 +427,10 @@ fun DromologiaScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit)
         AlertDialog(
             onDismissRequest = { removeRun = null },
             title = { Text("Αφαίρεση δρομολογίου;") },
-            text = { OutlinedTextField(value = removeReason, onValueChange = { removeReason = it.take(200) }, label = { Text("Αιτιολογία (υποχρεωτική)") }) },
+            text = { OutlinedTextField(value = removeReason, onValueChange = { removeReason = it.take(500) }, label = { Text("Αιτιολογία (υποχρεωτική)") }) },
             confirmButton = {
                 TextButton(onClick = {
-                    if (removeReason.trim().length < 3) error = "Η αιτιολογία είναι υποχρεωτική."
+                    if (removeReason.trim().length < 4) error = "Συμπλήρωσε αιτιολογία (τουλάχιστον 4 χαρακτήρες)."
                     else {
                         removeRun = null
                         doAction("remove", JSONObject().put("p_run", run.id).put("p_reason", removeReason.trim()), "Το δρομολόγιο αφαιρέθηκε.")
@@ -485,7 +485,7 @@ private fun RouteRunCard(
                     Text("Άφιξη: ${formatDromologiaTime(run.arrivalAt)}", color = Color(0xFF8FD9B6), fontSize = 10.sp)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(onClick = { onEdit(run) }) { Text("Διόρθωση") }
+                    if (isAdmin) TextButton(onClick = { onEdit(run) }) { Text("Διόρθωση") }
                     if (isAdmin) TextButton(onClick = { onRemove(run) }) { Text("Αφαίρεση", color = Color(0xFFFFA8B5)) }
                 }
             }
