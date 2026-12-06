@@ -167,6 +167,24 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
     var confirmAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val scope = rememberCoroutineScope()
 
+    fun loadGameAdminPanel() {
+        if (NativeVoltesRepository.adminToken(context).isNullOrBlank() || busy) return
+        busy = true
+        scope.launch {
+            try {
+                val loaded = withContext(Dispatchers.IO) {
+                    val admin = NativeVoltesRepository.game(context, "admin_state", admin = true)
+                    val season = NativeVoltesRepository.game(context, "season_state", admin = true)
+                    admin to season
+                }
+                gameAdminState = loaded.first
+                seasonState = loaded.second
+                error = ""
+            } catch (e: Exception) { error = e.message ?: "Δεν φορτώθηκαν τα εργαλεία παιχνιδιού." }
+            finally { busy = false }
+        }
+    }
+
     fun refreshGameAdmin() {
         if (NativeVoltesRepository.adminToken(context).isNullOrBlank() || busy) return
         busy = true
@@ -1003,7 +1021,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                             OutlinedTextField(value = adminPin, onValueChange = { adminPin = it.take(10) }, label = { Text("PIN Admin") }, visualTransformation = PasswordVisualTransformation())
                             Button(onClick = { scope.launch { busy = true; try { withContext(Dispatchers.IO) { NativeVoltesRepository.adminLogin(context, adminPin) }; refresh(); moreTab = "admin" } catch (e: Exception) { error = e.message ?: "Η είσοδος απέτυχε." } finally { busy = false } } }, enabled = !busy) { Text("Σύνδεση Admin") }
                         } else {
-                            Row { TextButton(onClick = { adminPanel = "overview" }) { Text("Επισκόπηση") }; TextButton(onClick = { adminPanel = "members" }) { Text("Μέλη") }; TextButton(onClick = { adminPanel = "backup" }) { Text("Backup") }; TextButton(onClick = { adminPanel = "routes" }) { Text("Διαδρομές") }; TextButton(onClick = { adminPanel = "stats" }) { Text("Στατιστικά") }; TextButton(onClick = { adminPanel = "history" }) { Text("Παλιά βόλτα") }; TextButton(onClick = { adminPanel = "trash"; loadTrash() }) { Text("Κάδος") } }
+                            Row { TextButton(onClick = { adminPanel = "overview" }) { Text("Επισκόπηση") }; TextButton(onClick = { adminPanel = "members" }) { Text("Μέλη") }; TextButton(onClick = { adminPanel = "backup" }) { Text("Backup") }; TextButton(onClick = { adminPanel = "routes" }) { Text("Διαδρομές") }; TextButton(onClick = { adminPanel = "stats" }) { Text("Στατιστικά") }; TextButton(onClick = { adminPanel = "history" }) { Text("Παλιά βόλτα") }; TextButton(onClick = { adminPanel = "trash"; loadTrash() }) { Text("Κάδος") }; TextButton(onClick = { adminPanel = "game"; gameAdminTab = "approvals"; loadGameAdminPanel() }) { Text("Παιχνίδι") } }
                             when (adminPanel) {
                                 "overview" -> {
                                     Text("${upcomingRides.size} προσεχείς · ${pastRides.size} ολοκληρωμένες · ${riders.size} ποδηλάτες", color = Color(0xFFB5CDE6))
@@ -1031,6 +1049,131 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                                 }
 
 
+                                "game" -> {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        TextButton(onClick = { gameAdminTab = "approvals"; refreshGameAdmin() }) { Text("Εγκρίσεις") }
+                                        TextButton(onClick = { gameAdminTab = "rates"; refreshGameAdmin() }) { Text("Τιμές") }
+                                        TextButton(onClick = { gameAdminTab = "economy" }) { Text("Οικονομία") }
+                                        TextButton(onClick = { gameAdminTab = "season"; loadSeasonState() }) { Text("Σεζόν") }
+                                    }
+                                    when (gameAdminTab) {
+                                        "approvals" -> {
+                                            Text("Εκκρεμή μέλη", color = Color.White, fontWeight = FontWeight.Bold)
+                                            val pendingMembers = jsonObjects(gameAdminState.optJSONArray("pendingMembers"))
+                                            if (pendingMembers.isEmpty()) Text("Δεν υπάρχουν αιτήσεις μελών.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                                            pendingMembers.forEach { person ->
+                                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                                    Text(person.optString("name"), color = Color(0xFFB5DFFF), fontSize = 10.sp, modifier = Modifier.weight(1f))
+                                                    TextButton(onClick = { gameAdminAction("approve_member", JSONObject().put("target", person.optString("id")), "Το μέλος εγκρίθηκε.") }, enabled = !busy) { Text("Έγκριση") }
+                                                }
+                                            }
+                                            Text("Εκκρεμείς δραστηριότητες", color = Color.White, fontWeight = FontWeight.Bold)
+                                            val pendingActivities = jsonObjects(gameAdminState.optJSONArray("pendingActivities"))
+                                            if (pendingActivities.isEmpty()) Text("Δεν υπάρχουν δραστηριότητες προς έγκριση.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                                            pendingActivities.forEach { item ->
+                                                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+                                                    Column(Modifier.fillMaxWidth().padding(8.dp)) {
+                                                        Text(item.optString("name") + " · " + item.optString("sport") + " · " + item.optString("amount") + " · " + item.optString("day"), color = Color.White, fontSize = 10.sp)
+                                                        Text("Ανταμοιβή " + item.optInt("reward") + " νομίσματα", color = Color(0xFF91AAC4), fontSize = 9.sp)
+                                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                            TextButton(onClick = { gameAdminAction("approve_activity", JSONObject().put("target", item.optString("id")), "Η δραστηριότητα εγκρίθηκε.") }, enabled = !busy) { Text("Έγκριση") }
+                                                            TextButton(onClick = { gameAdminAction("reject_activity", JSONObject().put("target", item.optString("id")), "Η δραστηριότητα απορρίφθηκε.") }, enabled = !busy) { Text("Απόρριψη") }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            Text("Εκκρεμείς ομαδικές δραστηριότητες", color = Color.White, fontWeight = FontWeight.Bold)
+                                            val pendingGroups = jsonObjects(gameAdminState.optJSONArray("pendingGroups"))
+                                            if (pendingGroups.isEmpty()) Text("Δεν υπάρχουν ομαδικές αιτήσεις.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                                            pendingGroups.forEach { item ->
+                                                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+                                                    Column(Modifier.fillMaxWidth().padding(8.dp)) {
+                                                        Text(item.optString("name") + " · " + item.optString("sport") + " · " + item.optString("amount") + " · " + item.optString("day"), color = Color.White, fontSize = 10.sp)
+                                                        Text("Επιβεβαιωμένοι: " + item.optInt("people") + " · Αναμένουν: " + item.optInt("waiting"), color = Color(0xFF91AAC4), fontSize = 9.sp)
+                                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                            TextButton(onClick = { gameAdminAction("approve_group", JSONObject().put("target", item.optString("id")), "Η ομαδική δραστηριότητα εγκρίθηκε.") }, enabled = !busy && item.optInt("waiting") == 0) { Text("Έγκριση") }
+                                                            TextButton(onClick = { gameAdminAction("reject_group", JSONObject().put("target", item.optString("id")), "Η ομαδική δραστηριότητα απορρίφθηκε.") }, enabled = !busy) { Text("Απόρριψη") }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            TextButton(onClick = { refreshGameAdmin() }, enabled = !busy) { Text("Ανανέωση εκκρεμοτήτων") }
+                                        }
+                                        "rates" -> {
+                                            Text("Ανταμοιβές και ημερήσια όρια", color = Color.White, fontWeight = FontWeight.Bold)
+                                            jsonObjects(gameAdminState.optJSONArray("rates")).forEach { item ->
+                                                val sport = item.optString("sport")
+                                                var rateText by remember(sport) { mutableStateOf(item.optInt("rate").toString()) }
+                                                var capText by remember(sport) { mutableStateOf(item.optInt("daily_cap").toString()) }
+                                                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+                                                    Column(Modifier.fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                        Text(sport.uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
+                                                        OutlinedTextField(value = rateText, onValueChange = { rateText = it.filter(Char::isDigit).take(4) }, label = { Text("Ανταμοιβή ανά μονάδα") }, singleLine = true)
+                                                        OutlinedTextField(value = capText, onValueChange = { capText = it.filter(Char::isDigit).take(5) }, label = { Text("Ημερήσιο όριο") }, singleLine = true)
+                                                        Button(onClick = {
+                                                            val rate = rateText.toIntOrNull(); val cap = capText.toIntOrNull()
+                                                            if (rate == null || rate !in 1..1000 || cap == null || cap !in 1..100000) error = "Μη έγκυρη ανταμοιβή ή όριο."
+                                                            else gameAdminAction("set_rate", JSONObject().put("sport", sport).put("rate", rate).put("cap", cap), "Οι ρυθμίσεις δραστηριότητας αποθηκεύτηκαν.")
+                                                        }, enabled = !busy) { Text("Αποθήκευση") }
+                                                    }
+                                                }
+                                            }
+                                            Text("Πολλαπλασιαστές ομάδας", color = Color.White, fontWeight = FontWeight.Bold)
+                                            jsonObjects(gameAdminState.optJSONArray("multipliers")).forEach { item ->
+                                                val people = item.optInt("people")
+                                                var multiplier by remember(people) { mutableStateOf(item.optString("multiplier")) }
+                                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                                    Text(people.toString() + " άτομα", color = Color(0xFFB5DFFF), modifier = Modifier.weight(1f))
+                                                    OutlinedTextField(value = multiplier, onValueChange = { multiplier = it.filter { ch -> ch.isDigit() || ch == '.' }.take(5) }, label = { Text("×") }, modifier = Modifier.weight(1f), singleLine = true)
+                                                    TextButton(onClick = {
+                                                        val value = multiplier.toDoubleOrNull()
+                                                        if (value == null || value !in 1.0..5.0) error = "Μη έγκυρος πολλαπλασιαστής."
+                                                        else gameAdminAction("set_multiplier", JSONObject().put("people", people).put("multiplier", value), "Ο πολλαπλασιαστής αποθηκεύτηκε.")
+                                                    }, enabled = !busy) { Text("OK") }
+                                                }
+                                            }
+                                            Text("Τιμές καταστήματος", color = Color.White, fontWeight = FontWeight.Bold)
+                                            jsonObjects(gameAdminState.optJSONArray("catalog")).forEach { item ->
+                                                val id = item.optString("id")
+                                                var price by remember(id) { mutableStateOf(item.optInt("price").toString()) }
+                                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                                    Text(item.optString("name"), color = Color(0xFFB5DFFF), modifier = Modifier.weight(1f), fontSize = 10.sp)
+                                                    OutlinedTextField(value = price, onValueChange = { price = it.filter(Char::isDigit).take(7) }, label = { Text("Νομίσματα") }, modifier = Modifier.weight(1f), singleLine = true)
+                                                    TextButton(onClick = {
+                                                        val value = price.toIntOrNull()
+                                                        if (value == null || value !in 0..1000000) error = "Μη έγκυρη τιμή."
+                                                        else gameAdminAction("set_price", JSONObject().put("item", id).put("price", value), "Η τιμή ενημερώθηκε.")
+                                                    }, enabled = !busy) { Text("OK") }
+                                                }
+                                            }
+                                        }
+                                        "economy" -> {
+                                            Text("Οδηγός εξισορρόπησης οικονομίας", color = Color.White, fontWeight = FontWeight.Bold)
+                                            OutlinedTextField(value = economyReward, onValueChange = { economyReward = it.filter { ch -> ch.isDigit() || ch == '.' }.take(4) }, label = { Text("Πολλαπλασιαστής ανταμοιβής (0,5–3)") }, singleLine = true)
+                                            OutlinedTextField(value = economyPace, onValueChange = { economyPace = it.filter { ch -> ch.isDigit() || ch == '.' }.take(4) }, label = { Text("Ρυθμός τιμών (1–3)") }, singleLine = true)
+                                            Button(onClick = { previewEconomy() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Προεπισκόπηση χωρίς αλλαγές") }
+                                            if (economyPreview.has("fingerprint")) {
+                                                Text("Σύνολο τιμών: " + economyPreview.optLong("old_total") + " → " + economyPreview.optLong("new_total"), color = Color(0xFFB5DFFF), fontSize = 10.sp)
+                                                Text("Μέλη δείγματος: " + economyPreview.optInt("sample_members") + " · Διάμεση εβδομαδιαία ανταμοιβή: " + economyPreview.optDouble("median_weekly_earned"), color = Color(0xFF91AAC4), fontSize = 9.sp)
+                                                jsonObjects(economyPreview.optJSONArray("rates")).forEach { Text(it.optString("sport") + ": " + it.optInt("old_rate") + " → " + it.optInt("new_rate"), color = Color(0xFFB5CDE6), fontSize = 9.sp) }
+                                                Button(onClick = { confirm("Να εφαρμοστεί το οικονομικό πλάνο; Θα αλλάξουν οι ανταμοιβές και οι τιμές καταστήματος.") { applyEconomy() } }, enabled = !busy && !economyPreview.optBoolean("applied"), modifier = Modifier.fillMaxWidth()) { Text("Εφαρμογή πλάνου") }
+                                            }
+                                        }
+                                        "season" -> {
+                                            val current = seasonState.optJSONObject("current")
+                                            Text("Σεζόν", color = Color.White, fontWeight = FontWeight.Bold)
+                                            if (current != null) {
+                                                Text("Τρέχουσα: #" + current.optInt("season_no") + " · Έναρξη " + current.optString("started_on"), color = Color(0xFFB5DFFF), fontSize = 10.sp)
+                                                Text("Παλαιές εκκρεμότητες: " + seasonState.optInt("pending_old"), color = Color(0xFF91AAC4), fontSize = 9.sp)
+                                                Button(onClick = { confirm("Να κλείσει η τρέχουσα σεζόν και να ξεκινήσει η επόμενη;") { startNewSeason() } }, enabled = !busy && seasonState.optInt("pending_old") == 0, modifier = Modifier.fillMaxWidth()) { Text("Έναρξη νέας σεζόν") }
+                                            }
+                                            jsonObjects(seasonState.optJSONArray("archives")).forEach { item ->
+                                                Text("Σεζόν #" + item.optInt("season_no") + " · " + item.optString("started_on") + " – " + item.optString("ended_on"), color = Color(0xFFB5CDE6), fontSize = 9.sp)
+                                            }
+                                            TextButton(onClick = { loadSeasonState() }, enabled = !busy) { Text("Ανανέωση σεζόν") }
+                                        }
+                                    }
+                                }
                                 "stats" -> {
                                     val totalKm = pastRides.sumOf { it.optDouble("km") }
                                     val totalMinutes = pastRides.sumOf { it.optInt("moving_minutes") }
