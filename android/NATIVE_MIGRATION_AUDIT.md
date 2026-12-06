@@ -227,6 +227,17 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - Compared the duplicated Activity Android sources: HealthSync.kt and ActivityCloud.kt are identical; the Applications BackupCrypto.kt adds encrypted-backup decryption and input bounds; the Applications DashboardActivity.kt is Compose-native rather than the standalone repository's legacy WebView.
 - GitHub Actions native preflight run #90 (47607506168) passed on 2026-12-06. This is the Node-based source/routing/notification preflight only; it is not a Kotlin compilation, Android instrumentation run or APK build.
 
+## Native notification and Dromologia Admin batch — 2026-12-06
+
+- Added `dromologia_enabled` and `apothiki_enabled` subscription flags plus per-device delivery deduplication to the central FCM registry. The migration is applied and stored in the Voltes repository.
+- Extended `voltes-fcm` with authenticated Dromologia and Apothiki delivery, per-module enable/test/disable actions, account-bound opt-in and retry-safe per-device delivery claims. The deployed central function is ACTIVE at version 6.
+- Updated the Dromologia push dispatcher to fan out departure, arrival and delay events to native FCM alongside browser Web Push. The deployed `douleia-push` is ACTIVE at version 7.
+- Updated the Apothiki push dispatcher to fan out scheduled pending-work reminders to native FCM alongside browser Web Push. The deployed `apothiki-push` is ACTIVE at version 3.
+- Added native notification enable/test/disable controls to Dromologia and Apothiki, plus authenticated native Admin editing for Apothiki notification schedule enablement and up to 24 time slots.
+- Routed native Dromologia correction/removal through the server-verified Admin `admin-routes` endpoint and added a paginated Admin audit-history tab. Arrival time can be cleared; the native form enforces the server's minimum reason length and hides correction/removal from non-Admin users.
+- Native preflight run #103 (`47611022722`) passed. This checks source-level controls and routing, not Kotlin compilation, instrumentation or physical FCM delivery.
+- Remaining delivery prerequisite: valid Firebase Android configuration for package `gr.seemsfunny.applications` and a physical-device test. The Firebase configuration is not present in the repository.
+
 ## Completion gates
 
 - [ ] Detailed function-by-function inventory completed for all 14 included destinations.
