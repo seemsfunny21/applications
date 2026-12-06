@@ -18,8 +18,8 @@ Snapshot: 2026-12-05. This is a working implementation and gap inventory, not a 
 | Αποθήκη | `WarehouseScreen.kt` | Native picking, fixed-person rules, start times, day history, staff/leave sync, weekly schedules, statistics, backup/restore and CSV export of first-start times | Native FCM equivalent for schedule/admin pushes; verify every export/backup/initial-transfer conflict case |
 | Άδειες | `WorkDirectoryScreen.kt` | Shared native staff directory, roles, active state, leave creation/history/deletion and shared authentication | Verify all permissions, validation, access restrictions and source-specific role rules |
 | Προσωπικό | `WorkDirectoryScreen.kt` | Shared native staff directory, search, roles, active state and leave visibility | Verify all permissions, validation, access restrictions and shared-record consistency |
-| Sudoku | `NativeSudokuScreen` | Native unique-solution puzzle generator, difficulty, notes, erase, undo, timer, pause, error highlighting, persistent current puzzle and win/loss/best-time statistics | Add source help/fullscreen parity; verify puzzle quality, persistence and stats with automated game tests |
-| Reversi | `NativeReversiScreen` | Native legal-move engine, pass rules, positional minimax CPU, difficulty, hints, undo, timer, persistent board/history and CPU/local statistics | Add source help/fullscreen parity; verify AI strength and all endgame/undo/statistics cases |
+| Sudoku | `NativeSudokuScreen` | Native unique-solution puzzle generator, difficulty, notes, erase, undo, timer, pause/resume restoration, error highlighting, persistent current puzzle, in-game rules dialog and win/loss/best-time statistics | Verify puzzle quality, persistence and stats with automated game tests; compare remaining settings/help details with source |
+| Reversi | `NativeReversiScreen` | Native legal-move engine, pass rules, positional minimax CPU, difficulty, hints, undo, timer, pause/resume restoration, persistent board/history, in-game rules dialog and CPU/local statistics | Verify AI strength and all endgame/undo/statistics cases against source |
 
 ## Shared native infrastructure present
 
