@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -90,8 +92,28 @@ fun ReminderScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
     var categoryMenu by remember { mutableStateOf(false) }
     var editorError by remember { mutableStateOf("") }
     var permissionGranted by remember { mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled()) }
+    var exactAlarmGranted by remember { mutableStateOf(ReminderScheduler.exactAlarmAvailable(context)) }
+    var exactAlarmMessage by remember { mutableStateOf("") }
     var onceNotifications by remember { mutableStateOf(ReminderScheduler.notificationKindEnabled(context, "once")) }
     var recurringNotifications by remember { mutableStateOf(ReminderScheduler.notificationKindEnabled(context, "recurring")) }
+
+    fun requestExactAlarmAccess() {
+        if (Build.VERSION.SDK_INT < 31) {
+            exactAlarmGranted = true
+            return
+        }
+        try {
+            context.startActivity(
+                Intent(
+                    Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.parse("package:" + context.packageName)
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            exactAlarmMessage = "Επίστρεψε εδώ και θα ελεγχθεί ξανά η άδεια."
+        } catch (e: Exception) {
+            exactAlarmMessage = e.message ?: "Δεν άνοιξαν οι ρυθμίσεις ακριβών ειδοποιήσεων."
+        }
+    }
 
     fun reload() {
         reminders.clear()
@@ -174,6 +196,12 @@ fun ReminderScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
         while (true) {
             now = System.currentTimeMillis()
             permissionGranted = NotificationManagerCompat.from(context).areNotificationsEnabled()
+            val exactAvailable = ReminderScheduler.exactAlarmAvailable(context)
+            if (exactAvailable != exactAlarmGranted) {
+                exactAlarmGranted = exactAvailable
+                exactAlarmMessage = if (exactAvailable) "Η ακριβής ώρα ενεργοποιήθηκε." else "Η ακριβής ώρα απενεργοποιήθηκε."
+                ReminderScheduler.scheduleAll(context)
+            }
             delay(1000)
         }
     }
@@ -224,6 +252,17 @@ fun ReminderScreen(context: Context = LocalContext.current, onBack: () -> Unit) 
         Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
             Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Ειδοποιήσεις", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                if (Build.VERSION.SDK_INT >= 31) {
+                    Text(
+                        if (exactAlarmGranted) "✓ Ακριβής ώρα Android ενεργή" else "Χωρίς ειδική άδεια, το Android μπορεί να καθυστερεί ειδοποιήσεις.",
+                        color = if (exactAlarmGranted) Color(0xFF8FD9B6) else Color(0xFFFFD28A),
+                        fontSize = 10.sp
+                    )
+                    if (!exactAlarmGranted) Button(onClick = { requestExactAlarmAccess() }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Ρύθμιση ακριβούς ώρας")
+                    }
+                    if (exactAlarmMessage.isNotBlank()) Text(exactAlarmMessage, color = Color(0xFFB5CDE6), fontSize = 9.sp)
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("Μεμονωμένες", color = Color(0xFFB5CDE6), fontSize = 11.sp)
                     TextButton(onClick = {
