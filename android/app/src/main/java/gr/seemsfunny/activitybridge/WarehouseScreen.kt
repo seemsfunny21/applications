@@ -78,6 +78,11 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
     var pushEnabled by remember { mutableStateOf(false) }
     var pushBusy by remember { mutableStateOf(false) }
     var pushMessage by remember { mutableStateOf("") }
+    var pushScheduleEnabled by remember { mutableStateOf(true) }
+    var pushScheduleBusy by remember { mutableStateOf(false) }
+    var pushScheduleLoaded by remember { mutableStateOf(false) }
+    var pushScheduleMessage by remember { mutableStateOf("") }
+    val pushScheduleTimes = remember { mutableStateListOf<String>() }
     var rosterBusy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("") }
@@ -193,6 +198,50 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
             } catch (e: Exception) {
                 pushMessage = e.message ?: "Δεν απενεργοποιήθηκαν οι ειδοποιήσεις."
             } finally { pushBusy = false }
+        }
+    }
+
+    fun loadPushSchedule() {
+        if (!cloudAdmin || pushScheduleBusy) return
+        pushScheduleBusy = true
+        scope.launch {
+            try {
+                val config = withContext(Dispatchers.IO) { NativeWarehouseRepository.pushSettings(context) }
+                pushScheduleEnabled = config.optBoolean("enabled")
+                pushScheduleTimes.clear()
+                val values = config.optJSONArray("times") ?: JSONArray()
+                for (i in 0 until values.length()) pushScheduleTimes.add(values.optString(i))
+                pushScheduleLoaded = true
+                pushScheduleMessage = "Οι ώρες φορτώθηκαν από τον server."
+            } catch (e: Exception) {
+                pushScheduleMessage = e.message ?: "Δεν φορτώθηκαν οι ώρες ειδοποιήσεων."
+            } finally { pushScheduleBusy = false }
+        }
+    }
+
+    fun savePushSchedule() {
+        if (!cloudAdmin || pushScheduleBusy) return
+        val valid = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
+        val times = pushScheduleTimes.map { it.trim() }
+        if (times.size > 24 || times.any { !valid.matches(it) } || times.distinct().size != times.size) {
+            pushScheduleMessage = "Συμπλήρωσε έως 24 διαφορετικές έγκυρες ώρες (HH:mm)."
+            return
+        }
+        pushScheduleBusy = true
+        scope.launch {
+            try {
+                val saved = withContext(Dispatchers.IO) {
+                    NativeWarehouseRepository.savePushSettings(context, pushScheduleEnabled, times.sorted())
+                }
+                pushScheduleEnabled = saved.optBoolean("enabled")
+                pushScheduleTimes.clear()
+                val values = saved.optJSONArray("times") ?: JSONArray()
+                for (i in 0 until values.length()) pushScheduleTimes.add(values.optString(i))
+                pushScheduleMessage = "✓ Οι ώρες αποθηκεύτηκαν στον server."
+                pushScheduleLoaded = true
+            } catch (e: Exception) {
+                pushScheduleMessage = e.message ?: "Δεν αποθηκεύτηκαν οι ώρες."
+            } finally { pushScheduleBusy = false }
         }
     }
 
@@ -381,6 +430,10 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
         while (rosterBusy) delay(100)
         refreshCloud()
         loadApothikiPushStatus()
+    }
+
+    LaunchedEffect(tab, cloudAdmin) {
+        if (tab == "settings" && cloudAdmin && !pushScheduleLoaded) loadPushSchedule()
     }
 
     val people = NativeWarehouseRepository.staff(data)
@@ -616,6 +669,39 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
                     onTest = { testApothikiPush() },
                     onDisable = { disableApothikiPush() }
                 )
+                if (cloudAdmin) {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
+                        Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text("Πρόγραμμα ειδοποιήσεων", color = Color.White, fontWeight = FontWeight.Bold)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = pushScheduleEnabled, onCheckedChange = { pushScheduleEnabled = it })
+                                Text("Ενεργές προγραμματισμένες ειδοποιήσεις", color = Color(0xFFB5DFFF), fontSize = 10.sp)
+                            }
+                            if (pushScheduleTimes.isEmpty()) Text("Δεν έχουν οριστεί ώρες.", color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                            pushScheduleTimes.forEachIndexed { index, value ->
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    OutlinedTextField(
+                                        value = value,
+                                        onValueChange = { pushScheduleTimes[index] = it.take(5) },
+                                        label = { Text("Ώρα " + (index + 1)) },
+                                        singleLine = true,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    TextButton(onClick = { pushScheduleTimes.removeAt(index) }, enabled = !pushScheduleBusy) { Text("Διαγραφή") }
+                                }
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Button(onClick = { if (pushScheduleTimes.size < 24) pushScheduleTimes.add("16:00") }, enabled = !pushScheduleBusy && pushScheduleTimes.size < 24, modifier = Modifier.weight(1f)) { Text("+ Ώρα") }
+                                Button(onClick = { loadPushSchedule() }, enabled = !pushScheduleBusy, modifier = Modifier.weight(1f)) { Text("Ανανέωση") }
+                            }
+                            Button(onClick = { savePushSchedule() }, enabled = !pushScheduleBusy && pushScheduleLoaded, modifier = Modifier.fillMaxWidth()) { Text(if (pushScheduleBusy) "Αποθήκευση…" else "Αποθήκευση προγράμματος") }
+                            if (pushScheduleMessage.isNotBlank()) Text(pushScheduleMessage, color = Color(0xFFB5CDE6), fontSize = 10.sp)
+                            Text("Δευτέρα–Παρασκευή, ώρα Ελλάδας. Αποστέλλεται μόνο όταν υπάρχουν εκκρεμείς καταχωρίσεις.", color = Color(0xFF91AAC4), fontSize = 9.sp)
+                        }
+                    }
+                } else {
+                    Text("Οι ώρες και η συχνότητα ειδοποιήσεων ορίζονται από τον Admin.", color = Color(0xFF91AAC4), fontSize = 10.sp)
+                }
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
                     Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Εποχή", color = Color.White, fontWeight = FontWeight.Bold)
