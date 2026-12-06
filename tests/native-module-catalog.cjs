@@ -57,6 +57,7 @@ assert.ok(games.includes("NativeSudokuEngine") && games.includes("reversiMinimax
 assert.ok(games.includes('NativeGameStore.save(context, "sudoku"') && games.includes('NativeGameStore.save(context, "reversi"'), "Native game persistence is missing");
 assert.ok(games.includes("native_sudoku_stats") && games.includes("native_reversi_stats"), "Native game statistics are missing");
 assert.ok(games.includes('optBoolean("paused", true) ?: true') && (games.match(/\.put\("paused", paused\)/g) || []).length === 2, "Native games must restore paused state and avoid starting timers on entry");
+assert.ok(games.includes("showErrors, paused)") && games.includes("history, paused)"), "Native games must persist pause/resume state immediately");
 assert.ok((games.match(/Κανόνες Sudoku/g) || []).length === 1 && (games.match(/Κανόνες Reversi/g) || []).length === 1, "Native game help dialogs are missing");
 assert.ok(games.includes("nativeSignedIntList(64, -1, 1)"), "Reversi signed board restoration is missing");
 assert.ok(activity.includes('intent.getStringExtra("open_module")') && activity.includes("NativeApplicationsRoot(initialRoute = requestedModule, routeRequest = routeRequest)") && activity.includes("routeRequest++"), "Native notification deep-link handling is missing");
