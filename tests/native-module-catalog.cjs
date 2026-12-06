@@ -17,6 +17,7 @@ const voltes = read("android/app/src/main/java/gr/seemsfunny/activitybridge/Volt
 const warehouse = read("android/app/src/main/java/gr/seemsfunny/activitybridge/WarehouseScreen.kt");
 const warehouseRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeWarehouseRepository.kt");
 const dromologia = read("android/app/src/main/java/gr/seemsfunny/activitybridge/DromologiaScreen.kt");
+const dromologiaRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeDromologiaRepository.kt");
 const predictions = read("android/app/src/main/java/gr/seemsfunny/activitybridge/PredictionsScreen.kt");
 const predictionsRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/PredictionsRepository.kt");
 const voltesRepository = read("android/app/src/main/java/gr/seemsfunny/activitybridge/NativeVoltesRepository.kt");
@@ -98,5 +99,8 @@ assert.ok(warehouse.includes("requestApothikiPush()") && warehouse.includes('Nat
 assert.ok(nativePushCard.includes("onEnable: () -> Unit") && nativePushCard.includes("onTest: () -> Unit") && nativePushCard.includes("onDisable: () -> Unit"), "Shared native module notification card is incomplete");
 assert.ok(warehouse.includes("Πρόγραμμα ειδοποιήσεων") && warehouse.includes("savePushSchedule()") && warehouse.includes("pushScheduleTimes.size < 24"), "Native Apothiki Admin schedule controls are incomplete");
 assert.ok(warehouseRepository.includes("fun pushSettings(context: Context)") && warehouseRepository.includes("fun savePushSettings(context: Context") && warehouseRepository.includes('setRequestProperty("x-predictions-session", session)'), "Native Apothiki push schedule must use the authenticated work session");
+assert.ok(dromologia.includes('tab == "audit" && isAdmin') && dromologia.includes("NativeDromologiaRepository.adminAudit(context, offset)"), "Native Dromologia Admin audit history is missing");
+assert.ok(dromologia.includes("NativeDromologiaRepository.adminAction(context, action, fields)") && dromologiaRepository.includes('setRequestProperty("x-predictions-session", token)'), "Native Dromologia corrections/removals must use the authenticated Admin endpoint");
+assert.ok(dromologiaRepository.includes('JSONObject().put("action", "audit")') && dromologiaRepository.includes("data class DromologiaAuditEntry"), "Native Dromologia audit contract model is missing");
 assert.ok(voltesRepository.includes('action == "dromologiaEnabled"') && voltesRepository.includes('action == "apothikiEnabled"'), "Native Dromologia and Apothiki FCM actions must carry the authenticated work session");
 console.log("Native module catalog, launcher manifest and screen routing checks passed.");
