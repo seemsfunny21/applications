@@ -163,12 +163,12 @@ object NativeVoltesRepository {
         return id to token
     }
 
-    fun fcm(context: Context, action: String, fcmToken: String? = null, enabled: Boolean? = null, includePredictionsSession: Boolean = true): JSONObject {
+    fun fcm(context: Context, action: String, fcmToken: String? = null, enabled: Boolean? = null, includePredictionsSession: Boolean = false): JSONObject {
         val (deviceId, token) = fcmDeviceCredentials(context)
         val body = JSONObject().put("action", action).put("deviceId", deviceId).put("token", token)
         if (fcmToken != null) body.put("fcmToken", fcmToken)
         if (enabled != null) body.put("enabled", enabled)
-        if ((action == "register" || action == "adminBackupEnabled") && includePredictionsSession) NativeAuthRepository.sessionToken(context)?.takeIf { it.isNotBlank() }?.let { body.put("predictionsSession", it) }
+        if (action == "adminBackupEnabled" || (action == "register" && includePredictionsSession)) NativeAuthRepository.sessionToken(context)?.takeIf { it.isNotBlank() }?.let { body.put("predictionsSession", it) }
         adminToken(context)?.let { body.put("adminToken", it) }
         return post(FCM, body)
     }
