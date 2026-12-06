@@ -204,7 +204,7 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - Native FCM registration and server-side delivery are implemented for Voltes group notifications and Admin Keep Alive, Predictions notification queue, Admin weekly backup reminders and daily health alerts, Dromologia departure/arrival/delay alerts, and Apothiki scheduled pending-work reminders.
 - Browser Web Push remains available for browser/PWA users. The corresponding server dispatchers now fan out to native FCM where remote notifications are needed; per-device delivery claims prevent duplicate successful deliveries and permit retries for failed module sends.
 - Native category controls are available for Predictions and Admin backup/health. Dromologia and Apothiki have independent enable/test/disable controls. Shared work logout disables Predictions, Admin backup, Dromologia and Apothiki subscriptions; Admin logout disables Keep Alive. Global FCM disable clears all module flags.
-- Server delivery is restricted to approved account identities for Predictions/work modules and approved Admin accounts for backup/health notifications. Admin backup cron dispatch uses a server-side secret; no service-role key or cron secret is embedded in the APK.
+- Server delivery is restricted to approved account identities with an unexpired Predictions session for Predictions/work modules, and approved Admin accounts with an active session for backup/health notifications. Admin backup cron dispatch uses a server-side secret; no service-role key or cron secret is embedded in the APK.
 - Reminder uses exact local AlarmManager notifications when Android grants exact-alarm access, with WorkManager fallback and reboot/time/timezone rescheduling. It intentionally does not duplicate device-local reminders through remote FCM.
 - The Applications Android project still does not contain android/app/google-services.json. The build only applies the Google Services plugin when that file exists, and Firebase Messaging cannot obtain a device token without the matching Firebase configuration. Therefore server-side FCM flows are implemented but physical-device FCM delivery is not yet operational or verified in the APK.
 - The Android package ID is gr.seemsfunny.applications. Firebase configuration must be created/confirmed for this exact package; do not change the APK applicationId, because that would break in-place updates.
@@ -277,7 +277,7 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - Native Admin FCM now uses per-device idempotent delivery claims for each weekly slot and health day; failed device sends release their claims for retry on the next dispatch.
 - Added separate native preferences for weekly Backup reminders and system-health alerts. The server filters delivery to devices linked to currently approved Admin accounts.
 - Added the `admin_backup_disabled_kinds` device preference column and extended the FCM delivery ledger to include the Admin module.
-- Deployed `voltes-fcm` version 10 and `admin-backup-push` version 5; both are ACTIVE. Real device delivery still requires Firebase Android configuration.
+- Deployed `voltes-fcm` version 11 and `admin-backup-push` version 5; both are ACTIVE. Real device delivery still requires Firebase Android configuration.
 
 ## Completion gates
 
