@@ -22,6 +22,10 @@ object NativeVoltesRepository {
     fun adminToken(context: Context) = SecureTokenStore.get(context, "voltes_admin_token")
     fun memberName(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("member_name", "").orEmpty()
     fun isMemberSignedIn(context: Context) = !memberToken(context).isNullOrBlank()
+    fun hasPushIdentity(context: Context): Boolean = isMemberSignedIn(context) ||
+        !NativeAuthRepository.sessionToken(context).isNullOrBlank() ||
+        !NativeAuthRepository.adminToken(context).isNullOrBlank() ||
+        !adminToken(context).isNullOrBlank()
 
     fun memberLogin(context: Context, name: String, password: String, newPassword: String? = null): JSONObject {
         val result = post(ACCOUNTS, JSONObject().put("action", "login").put("name", name).put("password", password).apply {
