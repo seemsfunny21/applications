@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -1021,7 +1022,7 @@ fun VoltesScreen(context: Context, onBack: () -> Unit) {
                             OutlinedTextField(value = adminPin, onValueChange = { adminPin = it.take(10) }, label = { Text("PIN Admin") }, visualTransformation = PasswordVisualTransformation())
                             Button(onClick = { scope.launch { busy = true; try { withContext(Dispatchers.IO) { NativeVoltesRepository.adminLogin(context, adminPin) }; refresh(); moreTab = "admin" } catch (e: Exception) { error = e.message ?: "Η είσοδος απέτυχε." } finally { busy = false } } }, enabled = !busy) { Text("Σύνδεση Admin") }
                         } else {
-                            Row { TextButton(onClick = { adminPanel = "overview" }) { Text("Επισκόπηση") }; TextButton(onClick = { adminPanel = "members" }) { Text("Μέλη") }; TextButton(onClick = { adminPanel = "backup" }) { Text("Backup") }; TextButton(onClick = { adminPanel = "routes" }) { Text("Διαδρομές") }; TextButton(onClick = { adminPanel = "stats" }) { Text("Στατιστικά") }; TextButton(onClick = { adminPanel = "history" }) { Text("Παλιά βόλτα") }; TextButton(onClick = { adminPanel = "trash"; loadTrash() }) { Text("Κάδος") }; TextButton(onClick = { adminPanel = "game"; gameAdminTab = "approvals"; loadGameAdminPanel() }) { Text("Παιχνίδι") } }
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) { TextButton(onClick = { adminPanel = "overview" }) { Text("Επισκόπηση") }; TextButton(onClick = { adminPanel = "members" }) { Text("Μέλη") }; TextButton(onClick = { adminPanel = "backup" }) { Text("Backup") }; TextButton(onClick = { adminPanel = "routes" }) { Text("Διαδρομές") }; TextButton(onClick = { adminPanel = "stats" }) { Text("Στατιστικά") }; TextButton(onClick = { adminPanel = "history" }) { Text("Παλιά βόλτα") }; TextButton(onClick = { adminPanel = "trash"; loadTrash() }) { Text("Κάδος") }; TextButton(onClick = { adminPanel = "game"; gameAdminTab = "approvals"; loadGameAdminPanel() }) { Text("Παιχνίδι") } }
                             when (adminPanel) {
                                 "overview" -> {
                                     Text("${upcomingRides.size} προσεχείς · ${pastRides.size} ολοκληρωμένες · ${riders.size} ποδηλάτες", color = Color(0xFFB5CDE6))
