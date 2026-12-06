@@ -246,6 +246,14 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - All actions use the existing `voltes-game` Edge Function and Admin session; no direct client database access was added.
 - Native preflight run #108 (`47611524684`) passed after the new source assertions. This is a source-level check, not Kotlin compilation or emulator validation.
 
+## Reminder reliability and Kairos rendering batch — 2026-12-06
+
+- Upgraded native Reminder scheduling to use `AlarmManager.setExactAndAllowWhileIdle` when exact-alarm access is granted, with WorkManager as the fallback when Android denies that access.
+- Added the exact-alarm access guidance/status in Reminder settings, plus manifest permissions and receivers to rebuild schedules after boot, app replacement, clock/date changes, timezone changes and exact-alarm permission changes.
+- Schedule-all now replaces stale work/alarm entries so changed dates and timezone offsets are recalculated rather than retaining old delays.
+- Scanned all 39 native Kotlin source files for unexpanded `§{...}` interpolation markers. Three literal placeholders in Kairos weather metrics/summary were corrected, and the scan is now part of native preflight.
+- Native preflight run #119 (`47612136001`) passed. This remains a source-level check; exact alarms, reboot restoration and notification timing still require physical-device validation.
+
 ## Completion gates
 
 - [ ] Detailed function-by-function inventory completed for all 14 included destinations.
