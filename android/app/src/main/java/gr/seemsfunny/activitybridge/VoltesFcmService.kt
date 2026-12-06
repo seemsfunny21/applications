@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 class VoltesFcmService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         super.onNewToken(token)
-        if (!NativeVoltesRepository.isMemberSignedIn(this)) return
+        if (!NativeVoltesRepository.hasPushIdentity(this)) return
         CoroutineScope(Dispatchers.IO).launch {
             runCatching { NativeVoltesRepository.fcm(this@VoltesFcmService, "register", token, true) }
         }
