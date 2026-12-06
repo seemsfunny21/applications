@@ -71,6 +71,10 @@ object NativeAuthRepository {
     }
 
     fun logout(context: Context) {
+        // Disable account-bound native notifications before the shared work session is cleared.
+        runCatching { NativeVoltesRepository.fcm(context, "predictionsEnabled", enabled = false) }
+        runCatching { NativeVoltesRepository.fcm(context, "dromologiaEnabled", enabled = false) }
+        runCatching { NativeVoltesRepository.fcm(context, "apothikiEnabled", enabled = false) }
         runCatching { predictionsAction(context, "logout") }
         SecureTokenStore.remove(context, SESSION_KEY)
     }
