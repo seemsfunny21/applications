@@ -151,6 +151,7 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
     var adminAmount by remember { mutableStateOf("100") }
     var adminWeekly by remember { mutableStateOf("2000") }
     var adminPace by remember { mutableStateOf("2") }
+    var adminCasinoLimit by remember { mutableStateOf("500") }
     var adminExpected by remember { mutableStateOf("") }
     var adminGameExpected by remember { mutableStateOf(0) }
     var departureWorker by rememberSaveable { mutableStateOf("") }
@@ -356,8 +357,9 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                     adminResult = null
                 } else {
                     adminResult = result
-                    if (name == "admin_economy" && fields.has("weekly") && !fields.optBoolean("apply")) adminExpected = result.optString("fingerprint")
-                    if (name == "admin_economy" && !fields.has("weekly")) { adminWeekly = result.optString("current_weekly", adminWeekly); adminPace = result.optString("current_pace", adminPace) }
+                    if (name == "admin_economy" && fields.has("weekly") && !fields.optBoolean("apply")) { adminExpected = result.optString("fingerprint"); adminCasinoLimit = result.optString("casino_limit", adminCasinoLimit) }
+                    if (name == "admin_economy" && !fields.has("weekly")) { adminWeekly = result.optString("current_weekly", adminWeekly); adminPace = result.optString("current_pace", adminPace); adminCasinoLimit = result.optString("current_casino_limit", adminCasinoLimit) }
+                    if (name == "admin_economy" && fields.optBoolean("apply")) adminCasinoLimit = result.optString("casino_limit", adminCasinoLimit)
                     if (name == "admin_game_season" && !fields.optBoolean("apply")) adminGameExpected = result.optJSONObject("current")?.optInt("season_no") ?: 0
                     if ((name == "admin_economy" || name == "admin_game_season") && fields.optBoolean("apply")) {
                         if (name == "admin_economy") adminExpected = ""
@@ -1174,18 +1176,22 @@ fun PredictionsScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit
                                     Button(onClick = { adminRequest("admin_economy") }, enabled = !adminBusy) { Text("Φόρτωση τρεχουσών ρυθμίσεων") }
                                     OutlinedTextField(value = adminWeekly, onValueChange = { adminWeekly = it.filter(Char::isDigit).take(4) }, label = { Text("Εβδομαδιαία πίστωση 500–5.000") }, singleLine = true)
                                     OutlinedTextField(value = adminPace, onValueChange = { adminPace = it.filter { ch -> ch.isDigit() || ch == '.' }.take(3) }, label = { Text("Δυσκολία 1–3") }, singleLine = true)
+                                    OutlinedTextField(value = adminCasinoLimit, onValueChange = { adminCasinoLimit = it.filter(Char::isDigit).take(4) }, label = { Text("Ημερήσιο όριο καζίνο 100–2.000") }, singleLine = true)
                                     Button(onClick = {
                                         val weekly = adminWeekly.toIntOrNull() ?: 0
-                                        val pace = adminPace.toDoubleOrNull() ?: 0.0
-                                        if (weekly !in 500..5000 || pace !in 1.0..3.0) error = "Έλεγξε πίστωση και δυσκολία."
-                                        else adminRequest("admin_economy", JSONObject().put("weekly", weekly).put("pace", pace).put("apply", false))
+                                        val pace = adminPace.replace(',', '.').toDoubleOrNull() ?: 0.0
+                                        val casinoLimit = adminCasinoLimit.toIntOrNull() ?: 0
+                                        if (weekly !in 500..5000 || pace !in 1.0..3.0 || casinoLimit !in 100..2000) error = "Έλεγξε πίστωση, δυσκολία και ημερήσιο όριο."
+                                        else adminRequest("admin_economy", JSONObject().put("weekly", weekly).put("pace", pace).put("casino_limit", casinoLimit).put("apply", false))
                                     }, enabled = !adminBusy) { Text("Προεπισκόπηση αλλαγών") }
                                     Button(onClick = {
                                         val weekly = adminWeekly.toIntOrNull() ?: 0
-                                        val pace = adminPace.toDoubleOrNull() ?: 0.0
+                                        val pace = adminPace.replace(',', '.').toDoubleOrNull() ?: 0.0
+                                        val casinoLimit = adminCasinoLimit.toIntOrNull() ?: 0
                                         if (adminExpected.isBlank() || adminPin.isBlank()) error = "Πρώτα προεπισκόπηση και PIN Admin."
+                                        else if (weekly !in 500..5000 || pace !in 1.0..3.0 || casinoLimit !in 100..2000) error = "Οι τιμές άλλαξαν. Κάνε νέα προεπισκόπηση."
                                         else confirm("Εφαρμογή νέας οικονομίας;") {
-                                            adminRequest("admin_economy", JSONObject().put("weekly", weekly).put("pace", pace).put("apply", true).put("expected", adminExpected).put("admin_pin", adminPin))
+                                            adminRequest("admin_economy", JSONObject().put("weekly", weekly).put("pace", pace).put("casino_limit", casinoLimit).put("apply", true).put("expected", adminExpected).put("admin_pin", adminPin))
                                         }
                                     }, enabled = !adminBusy && adminExpected.isNotBlank()) { Text("Εφαρμογή") }
                                     adminResult?.let { Text(it.toString(2), color = Color(0xFFB5CDE6), fontSize = 9.sp) }
