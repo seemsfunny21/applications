@@ -292,3 +292,22 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - [ ] Static analysis, JavaScript legacy syntax checks where retained for shared engines, Kotlin compilation, instrumentation tests and APK signing all pass.
 - [ ] One final signed APK built and delivered for real-device video acceptance.
 - [ ] User-recorded device videos reviewed; visual/interaction defects fixed in a consolidated pass.
+
+
+## Native parity implementation batch — 2026-12-06 (ride management, bike service editing, Activity analytics and themes)
+
+- Added the missing Admin ride-completion workflow to native Voltes. It validates real distance, common group speed, elevation, moving time, actual attendees, slowdown observations and optional HTTPS Strava URL before calling the existing `rapid-responder` `finish` action. The values and request keys follow the existing browser `completion.js` contract.
+- Added confirmed soft-delete actions for planned and completed rides through the existing Admin-authorized `delete` action. The UI explains that retention/recovery is governed by the server trash rules.
+- Added per-rider ride statistics using completed-ride attendees, total distance, ride count, accumulated elevation and moving time. The display explicitly does not claim individual speed from the group's shared average.
+- Added editing for existing bike service records through the existing `updateService` action, preserving the original bike ID (including non-default bikes).
+- Added full editing of maintenance intervals, including interval distance/days, last-service odometer/date and notes, through the existing `saveMaintenance` upsert contract. Existing complete/delete actions remain.
+- Added persistent native Voltes color theme selection (blue, green, white, black) and propagated the selected palette through the member extras and Admin screens.
+- Added arbitrary local-calendar date-range filtering to Activity history, in addition to the quick period presets. Added selection of Health Connect biking sessions and per-source heart-rate comparison over the actual session time interval. No GPS route data is requested or inferred.
+- These source changes are committed, but only count as accepted after the current Kotlin debug/release build and the relevant live-account/device checks pass.
+
+## Remaining known gates after this batch
+
+- Native Voltes shop category browsing and product preview still need exact parity with the browser experience.
+- Native Voltes needs a separate push-preference control for Voltes ride/weather alerts. It must not use the global FCM disable action because that would also disable Dromologia, Apothiki, Predictions and Admin notification categories.
+- Firebase Android configuration for application ID `gr.seemsfunny.applications.native` is absent. FCM token registration and physical delivery cannot be completed until a valid `google-services.json` for that exact application ID is supplied/configured.
+- Native feature contract tests against deployed Supabase Edge Functions, Android emulator/instrumentation checks, and real-device Health Connect/watch, GPS, exact-alarm and notification checks remain required. A successful Kotlin compile alone is not a 100% acceptance result.
