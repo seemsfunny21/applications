@@ -6,7 +6,7 @@ Snapshot: 2026-12-05. This is a working implementation and gap inventory, not a 
 
 | Destination | Native entry point | Native implementation present | Remaining parity work |
 |---|---|---|---|
-| Admin | `AdminScreen.kt` | Native system-maintenance status/check/repair, backup receipt confirmation checklist, published-app HTTP health checks and GitHub repository version list | Native FCM preferences for Admin backup/maintenance notifications; verify every web Admin action and permission |
+| Admin | `AdminScreen.kt` | Native system-maintenance status/check/repair, backup receipt confirmation checklist, published-app HTTP health checks, GitHub repository version list and Admin backup FCM enable/test/disable controls | Firebase Android configuration and an approved Predictions Admin session are required to activate FCM; verify every remaining web Admin action and permission |
 | Ποδηλασία | `VoltesScreen.kt` | Rides, member accounts, planned/completed/history rides, route templates, route editing, historical entry, group/rider stats, trash recovery, bike/service/maintenance, activity rewards, shop/chat, FCM client flow (requires Firebase Android config) and Activity pairing | Compare every game-economy/admin action, every account edge case and notification preference with production; add FCM routing for non-Voltes modules |
 | Δραστηριότητα | `ActivityScreen.kt` | Native Compose dashboard, Health Connect permissions and reading, daily steps, local history, charts/statistics, Activity pairing, imports/exports and background sync | Verify all source filters/metrics and real watch-provider output on device; no direct universal Bluetooth watch protocol |
 | Δρομολόγια | `DromologiaScreen.kt` | Daily route operations, start/arrival, driver changes, correction reasons, history filters, route/driver statistics and CSV export | Native equivalent for departure/arrival/delay push preferences and delivery; verify all role and correction edge cases |
@@ -34,7 +34,7 @@ Snapshot: 2026-12-05. This is a working implementation and gap inventory, not a 
 ## Known blockers to a 100% declaration
 
 1. A route to a native screen is not proof of feature parity. Every source control, action, backend request, permission, error state and data relationship needs a mapped acceptance test.
-2. Native FCM registration/delivery currently covers Voltes and its Admin Keep Alive alert. Predictions, Admin backup, Dromologia, Reminder and Apothiki push still rely on separate web-push flows or have local-only behavior; browser Service Worker subscriptions do not work as a substitute inside the APK.
+2. Native FCM registration/delivery is implemented for Voltes, Predictions and Admin backup/Keep Alive. Dromologia and Apothiki still rely on separate web-push flows; Reminder has local WorkManager notifications but no server-delivered FCM equivalent. Browser Service Worker subscriptions do not work as a substitute inside the APK. Firebase Android configuration is not present in the repository, so physical FCM delivery remains unverified.
 3. The Predictions, Dromologia and Warehouse source applications still need a complete production action-to-native acceptance matrix, including all admin and failure paths.
 4. Supabase Edge Functions and live schemas are part of the source of truth. GitHub files alone do not prove deployed function parity.
 5. The latest native code has passed the Node-based routing/preflight workflow, but it has not yet been compiled into an APK or run through Android instrumentation tests after the latest edits.
