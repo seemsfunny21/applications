@@ -1,9 +1,13 @@
 package gr.seemsfunny.activitybridge
 
 import android.content.Context
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +39,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.google.firebase.FirebaseApp
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -68,6 +75,9 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
     var cloudRevision by remember { mutableStateOf(data.optInt("cloudRevision")) }
     var cloudRemote by remember { mutableStateOf<JSONObject?>(null) }
     var cloudBusy by remember { mutableStateOf(false) }
+    var pushEnabled by remember { mutableStateOf(false) }
+    var pushBusy by remember { mutableStateOf(false) }
+    var pushMessage by remember { mutableStateOf("") }
     var rosterBusy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("") }
@@ -111,6 +121,80 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
         }
     }
 
+
+    fun loadApothikiPushStatus() {
+        scope.launch {
+            try {
+                val status = withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "status") }
+                pushEnabled = status.optBoolean("apothikiEnabled")
+            } catch (_: Exception) { pushEnabled = false }
+        }
+    }
+
+    fun enableApothikiPush() {
+        if (pushBusy) return
+        if (FirebaseApp.getApps(context).isEmpty()) {
+            pushMessage = "Λείπει το Firebase Android configuration για το package gr.seemsfunny.applications."
+            return
+        }
+        pushBusy = true
+        FirebaseMessaging.getInstance().token
+            .addOnSuccessListener { token ->
+                scope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            NativeVoltesRepository.fcm(context, "register", token)
+                            NativeVoltesRepository.fcm(context, "apothikiEnabled", enabled = true)
+                        }
+                        pushEnabled = true
+                        pushMessage = "Ενεργοποιήθηκαν οι ειδοποιήσεις εκκρεμών καταχωρίσεων Αποθήκης."
+                    } catch (e: Exception) {
+                        pushMessage = e.message ?: "Δεν ενεργοποιήθηκαν οι ειδοποιήσεις."
+                    } finally { pushBusy = false }
+                }
+            }
+            .addOnFailureListener { e ->
+                pushBusy = false
+                pushMessage = e.message ?: "Δεν λήφθηκε Firebase device token."
+            }
+    }
+
+    val pushPermissionLauncher = rememberLauncherForActivityResult(RequestPermission()) { granted ->
+        if (granted) enableApothikiPush() else pushMessage = "Δεν δόθηκε άδεια ειδοποιήσεων Android."
+    }
+
+    fun requestApothikiPush() {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            pushPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else enableApothikiPush()
+    }
+
+    fun testApothikiPush() {
+        if (pushBusy) return
+        pushBusy = true
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "apothikiTest") }
+                pushMessage = "Στάλθηκε δοκιμαστική ειδοποίηση Αποθήκης."
+            } catch (e: Exception) {
+                pushMessage = e.message ?: "Η δοκιμή ειδοποιήσεων απέτυχε."
+            } finally { pushBusy = false }
+        }
+    }
+
+    fun disableApothikiPush() {
+        if (pushBusy) return
+        pushBusy = true
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { NativeVoltesRepository.fcm(context, "apothikiEnabled", enabled = false) }
+                pushEnabled = false
+                pushMessage = "Οι ειδοποιήσεις Αποθήκης απενεργοποιήθηκαν."
+            } catch (e: Exception) {
+                pushMessage = e.message ?: "Δεν απενεργοποιήθηκαν οι ειδοποιήσεις."
+            } finally { pushBusy = false }
+        }
+    }
 
     fun refreshRoster() {
         if (rosterBusy) return
@@ -296,6 +380,7 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
         refreshRoster()
         while (rosterBusy) delay(100)
         refreshCloud()
+        loadApothikiPushStatus()
     }
 
     val people = NativeWarehouseRepository.staff(data)
@@ -521,6 +606,16 @@ fun WarehouseScreen(context: Context, onBack: () -> Unit, onLogout: () -> Unit) 
             }
             "settings" -> {
                 Text("Ρυθμίσεις Αποθήκης", color = Color(0xFFE7F3FF), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                NativeModulePushCard(
+                    title = "🔔 Native ειδοποιήσεις Αποθήκης",
+                    enabled = pushEnabled,
+                    busy = pushBusy,
+                    message = pushMessage,
+                    prerequisite = "Απαιτείται Firebase Android configuration και ενεργή εγκεκριμένη σύνδεση εργασίας. Οι ώρες αποστολής εξακολουθούν να ορίζονται από τον Admin.",
+                    onEnable = { requestApothikiPush() },
+                    onTest = { testApothikiPush() },
+                    onDisable = { disableApothikiPush() }
+                )
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF102743))) {
                     Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Εποχή", color = Color.White, fontWeight = FontWeight.Bold)
