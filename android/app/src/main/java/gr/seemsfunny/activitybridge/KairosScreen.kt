@@ -167,7 +167,7 @@ fun KairosScreen(context: Context, onBack: () -> Unit) {
                         WeatherMetric("Ενημέρωση", data.updatedAt.toClock())
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        WeatherMetric("Βροχή", "§{currentHour?.rainProbability ?: 0}%")
+                        WeatherMetric("Βροχή", "${currentHour?.rainProbability ?: 0}%")
                         WeatherMetric("UV", currentHour?.uv?.let { String.format(Locale.US, "%.1f", it) } ?: "--")
                         WeatherMetric("Ανατολή", currentDay?.sunrise?.clockText() ?: "--:--")
                         WeatherMetric("Δύση", currentDay?.sunset?.clockText() ?: "--:--")
@@ -223,7 +223,7 @@ fun KairosScreen(context: Context, onBack: () -> Unit) {
             SectionTitle("Καλύτερες ώρες για ποδήλατο")
             Text(
                 if (currentScore == null) "Τρέχουσα ώρα: εκτός φωτός ημέρας"
-                else "Τρέχουσα ώρα: §{cyclingLabel(currentScore)} · §{currentScore}/100",
+                else "Τρέχουσα ώρα: ${cyclingLabel(currentScore)} · ${currentScore}/100",
                 color = Color(0xFF8FC8FF), fontSize = 11.sp, fontWeight = FontWeight.SemiBold
             )
             val windows = KairosRepository.cyclingWindows(data)
