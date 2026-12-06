@@ -173,7 +173,7 @@ fun KairosScreen(context: Context, onBack: () -> Unit) {
                         WeatherMetric("Δύση", currentDay?.sunset?.clockText() ?: "--:--")
                     }
                     Text(
-                        "Μέγιστη §{currentDay?.maximum?.toInt() ?: "--"}° · Ελάχιστη §{currentDay?.minimum?.toInt() ?: "--"}° · Βροχόπτωση §{current.precipitation} mm",
+                        "Μέγιστη ${currentDay?.maximum?.toInt() ?: "--"}° · Ελάχιστη ${currentDay?.minimum?.toInt() ?: "--"}° · Βροχόπτωση ${current.precipitation} mm",
                         color = Color(0xFFD4E7F8), fontSize = 11.sp
                     )
                     if (stale) Text("Προβολή αποθηκευμένων δεδομένων", color = Color(0xFFFFD28A), fontSize = 10.sp)
