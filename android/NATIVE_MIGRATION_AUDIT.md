@@ -263,6 +263,7 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - Added the daily-limit control to native Predictions Admin economy settings. The existing default remains 500 until an Admin changes it; 2,000 is the maximum selectable value.
 - A read-only Admin economy preview was executed successfully for a proposed limit of 2,000; the persisted setting remained 500. No production cap change was applied.
 - Restricted the new Admin economy RPC to `postgres` and `service_role`; direct execution by `PUBLIC`, `anon` and `authenticated` is revoked. Verified the resulting function ACL.
+- Native preflight run #129 (`47613766217`) passed after adding the daily-limit input and invalidating stale economy previews when any proposed value is edited.
 
 ## Completion gates
 
