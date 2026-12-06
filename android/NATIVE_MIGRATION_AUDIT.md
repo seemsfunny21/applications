@@ -326,3 +326,11 @@ Two active Supabase projects were inspected read-only. Their public tables are r
 - The Voltes repository's full existing smoke/regression workflow passes after the native FCM weather extension, including the mocked native FCM-only delivery case.
 - A Deno type-check workflow now checks `voltes-fcm`, `voltes-push` and `voltes-weather`; all three checks pass.
 - Live Supabase functions are active at `voltes-fcm` v13, `voltes-push` v8 and `voltes-weather` v8. The live `voltes_fcm_devices` table confirms the new `voltes_enabled` column, and the existing registered device retains its opt-in.
+
+## Native parity implementation batch — 2026-12-06 (continued)
+
+- Dromologia native now follows the browser's three-tab navigation and daily route schedule: the 2026-11-30 BG to B/G split, weekday-only starts, optional second Combo expansion/collapse, active-driver exclusion, shared staff avatars and browser-style driver tiles.
+- Dromologia history now paginates safely, filters by date/route/driver, compares completed runs against live route records, and exports the filtered result with duration. Monthly statistics load the full month and show route/driver averages and route-record comparisons.
+- Voltes native navigation now matches the browser's five bottom tabs (Home, Profile, Shop, Sport, More). More exposes ride history, public member directory, authenticated XP/sport ranking with period filters, achievements, group activity, gifts/shop, bike maintenance, settings and a deep link to the native Activity screen.
+- Voltes state now includes public member avatars and aggregate group participation. The native directory shows public member profiles and activity totals; the authenticated ranking uses the existing `voltes-game` state response and the same XP/sport/period ranking dimensions as the browser.
+- Added individual Sudoku and Reversi launches, Dromologia internal tabs, Voltes More/member-directory/achievements/history/bike/Activity navigation to `NativeSuiteLaunchTest`. The current GitHub Actions build and emulator instrumentation run must pass before these changes are accepted.
