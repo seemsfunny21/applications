@@ -84,10 +84,6 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
         }
     }
 
-    LaunchedEffect(authenticated) {
-        if (authenticated) { runAction("status"); loadAdminPushStatus() }
-    }
-
     fun checkApps() {
         if (auditBusy) return
         auditBusy = true
@@ -189,6 +185,10 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
                 pushMessage = e.message ?: "Δεν απενεργοποιήθηκαν οι ειδοποιήσεις Admin."
             } finally { pushBusy = false }
         }
+    }
+
+    LaunchedEffect(authenticated) {
+        if (authenticated) { runAction("status"); loadAdminPushStatus() }
     }
 
     Column(
