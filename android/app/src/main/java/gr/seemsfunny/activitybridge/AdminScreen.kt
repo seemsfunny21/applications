@@ -145,6 +145,7 @@ fun AdminScreen(context: Context, onBack: () -> Unit) {
                         }
                         adminPushEnabled = true
                         pushMessage = "Οι ειδοποιήσεις Backup Admin ενεργοποιήθηκαν."
+                        loadAdminPushStatus()
                     } catch (e: Exception) {
                         pushMessage = e.message ?: "Δεν ενεργοποιήθηκαν οι ειδοποιήσεις Admin."
                     } finally { pushBusy = false }
