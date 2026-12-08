@@ -2,11 +2,20 @@
    The PWAs share a GitHub Pages origin, so caches are strictly namespaced.
    This service worker controls ONLY /applications/. */
 const PREFIX = "applications-shell-";
-const CACHE = PREFIX + "v63-zelda-app";
+const CACHE = PREFIX + "v64-zelda-images";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest",
   "./icon.svg", "./icon-192.png", "./icon-512.png", "./games-hero.svg",
   "./zelda/", "./zelda/style.css?v=20261208-1",
   "./zelda/assets/zelda_map.jpg", "./zelda/assets/inventory_pixel.jpg", "./zelda/assets/scene_zelda.jpg",
+  "./zelda/images/chapter-01/1.png",
+  "./zelda/images/chapter-01/2.png",
+  "./zelda/images/chapter-01/3.png",
+  "./zelda/images/chapter-01/4.png",
+  "./zelda/images/chapter-01/5.png",
+  "./zelda/images/chapter-01/6.png",
+  "./zelda/images/chapter-01/7.png",
+  "./zelda/images/chapter-01/8.png",
+  "./zelda/images/chapter-01/9.png",
   "./zelda/data/battle_system_v1.json", "./zelda/data/dungeon_audit_v1.json",
   "./zelda/data/quest_index_v1.json", "./zelda/data/story_scenes_v1.json",
   "./zelda/data/storybook_v1.json", "./zelda/data/storybook_v2.json",
