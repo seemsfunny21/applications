@@ -30,8 +30,11 @@ for(const game of ['sudokufunny','reversifunny'])
  assert.ok(html.includes('data-game="'+game+'"'),'Visible game '+game);
 for(const game of Object.keys(gameRoutes).filter(x=>!['sudokufunny','reversifunny'].includes(x)))
  assert.ok(!html.includes('data-game="'+game+'"'),'Deferred game hidden from current hub: '+game);
-assert.equal((html.match(/data-app="/g)||[]).length,13,'Thirteen home application tiles');
+assert.equal((html.match(/data-app="/g)||[]).length,14,'Fourteen home application tiles');
 assert.match(html,/id="tab-admin"[^>]*data-app="admin"/);
+assert.match(html,/id="tab-zelda"[^>]*data-app="zelda"/);
+assert.match(html,/zelda:\{name:'Zelda Traveler',url:'https:\/\/seemsfunny21\.github\.io\/applications\/zelda\/'\}/);
+console.log('PASS standalone Zelda Traveler tile and /applications route');
 assert.match(html,/admin:\{name:'Διαχείριση συστήματος',url:'https:\/\/seemsfunny21\.github\.io\/admin\/'\}/);
 assert.equal((html.match(/data-app="admin"/g)||[]).length,1,'One Admin tile');
 assert.match(html,/<strong>Admin<\/strong>/);
