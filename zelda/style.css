@@ -1372,6 +1372,8 @@
 button{font-family:'Noto Serif',Georgia,serif!important;font-size:12px!important;font-weight:700!important;line-height:1.25!important;letter-spacing:.15px!important;border-radius:9px!important;-webkit-appearance:none;appearance:none}
 .demo-btn,.boss-action-btn,.boss-mini-btn,.secondary-btn,.story-scene-controls button{min-height:40px;padding:9px 10px;border:1.5px solid var(--zt-gold,#d79c35)!important;border-radius:9px!important;box-shadow:0 2px 7px rgba(0,0,0,.38);display:inline-flex;align-items:center;justify-content:center;text-align:center}
 .boss-mini-btn{min-width:40px;min-height:36px;padding:6px}
+.secondary-btn{background:linear-gradient(180deg,#49566a,#263449)!important;color:#fff2cc!important}
+
 .nav-btn{min-height:60px;border-width:1.5px;border-radius:10px!important}
 .nav-btn span{font-family:'Noto Serif',Georgia,serif!important;font-size:12px!important;font-weight:800!important;line-height:1.1!important;letter-spacing:.1px!important;white-space:normal!important;overflow-wrap:anywhere}
 button:focus-visible{outline:2px solid #7ee3ff;outline-offset:2px}
