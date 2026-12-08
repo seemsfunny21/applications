@@ -1,0 +1,1005 @@
+{
+  "schema_version": 3,
+  "game": "The Legend of Zelda: A Link to the Past",
+  "edition": "SNES 1991",
+  "language": "el",
+  "status": "CHAPTER_01_BOSS_BEFORE_BIG_KEY_NUMERIC_IMAGE_LIBRARY",
+  "design_rules": {
+    "narration": "Σύντομη, απλή ελληνική αφήγηση σαν παραμύθι. Μόνο τα σημαντικά γεγονότα της αυθεντικής ιστορίας.",
+    "scene_template": [
+      "title",
+      "story",
+      "image_file",
+      "objective",
+      "rewards"
+    ],
+    "excluded": "Δεν εμφανίζονται οδηγίες δωματίων, κλειδιά μικρής κλίμακας, διακόπτες ή λεπτομερείς διαδρομές dungeon στην κύρια αφήγηση.",
+    "progression": "Οι έξι πρώτες κανονικές σκηνές του πρώτου κεφαλαίου έχουν προσωρινό στόχο 500 βημάτων η καθεμία. Η μάχη με τον Ball and Chain Trooper δεν παρακάμπτεται με βήματα. Αμέσως μετά τη νίκη, ο Link παίρνει το Big Key που αφήνει ο εχθρός· αυτή η σκηνή δεν έχει επιπλέον στόχο βημάτων. Έπειτα συνεχίζει για να ελευθερώσει τη Zelda. Η πραγματική πηγή βημάτων πρέπει να συνδεθεί μέσω ZeldaTraveler.addSteps.",
+    "images": "Οι εικόνες χρησιμοποιούν ενιαία αύξουσα αρίθμηση σε κοινό φάκελο images/: 1.png έως 9.png για το Κεφάλαιο 01. Οι αριθμοί είναι μόνιμα IDs και δεν επαναχρησιμοποιούνται. Τα αυθεντικά στιγμιότυπα θα προστεθούν από τον χρήστη.",
+    "boss_encounters": "Στο boss_encounter η πρόοδος σταματά μέχρι να επιλεγεί μάχη. Η πιθανότητα νίκης και η επιλογή μάχης/αναβολής προβάλλονται από το battle panel. Μετά τη νίκη, το πάτημα της εικόνας συνεχίζει στην επόμενη αφηγηματική σκηνή.",
+    "image_numbering": "Global numeric image IDs in /images/: 1.png, 2.png, 3.png ... 999.png. Existing IDs are never reused; new images receive the next unused number."
+  },
+  "chapters": [
+    {
+      "chapter": 1,
+      "id": "ch01",
+      "title": "Η νύχτα της διάσωσης",
+      "location": "Link's House · Hyrule Castle · Sewers · Sanctuary",
+      "world": "light",
+      "scenes": [
+        {
+          "id": "ch01_story_01",
+          "title": "Το κάλεσμα μέσα στη νύχτα",
+          "story": "Μέσα στη νύχτα, ο Link ξυπνά από τη φωνή της πριγκίπισσας Zelda. Η Zelda τον καλεί τηλεπαθητικά από το Hyrule Castle, όπου κρατείται αιχμάλωτη. Κάτι κακό έχει συμβεί και χρειάζεται τη βοήθειά του.",
+          "objective": "Ξεκίνα την περιπέτεια και άκουσε το κάλεσμα της Zelda.",
+          "completion_condition": "Ξεκίνα την περιπέτεια και άκουσε το κάλεσμα της Zelda.",
+          "rewards": [],
+          "image_file": "images/chapter-01/1.png",
+          "image_caption": "Ο Link στο σπίτι του, καθώς δέχεται το τηλεπαθητικό κάλεσμα της Zelda",
+          "step_target": 500,
+          "route_summary": null,
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "image_number": 1,
+          "image_capture_guide": "Σκηνή έναρξης στο σπίτι: ο Link κοιμάται/ξυπνά και δέχεται το κάλεσμα της Zelda. Προτίμησε καρέ που φαίνεται καθαρά το σπίτι ή ο Link στο κρεβάτι."
+        },
+        {
+          "id": "ch01_story_02",
+          "title": "Προς το κάστρο",
+          "story": "Ο θείος του Link τον είχε προειδοποιήσει να μείνει στο σπίτι. Όμως ο Link δεν μπορεί να αγνοήσει την έκκληση της Zelda. Βγαίνει στη δυνατή βροχή και ξεκινά προς το κάστρο, περνώντας από τη γέφυρα που οδηγεί στα τείχη του.",
+          "objective": "Φτάσε προς το Hyrule Castle.",
+          "completion_condition": "Φτάσε προς το Hyrule Castle.",
+          "rewards": [],
+          "image_file": "images/chapter-01/2.png",
+          "image_caption": "Ο Link μέσα στη βροχή, στον δρόμο προς το Hyrule Castle",
+          "step_target": 500,
+          "route_summary": null,
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "image_number": 2,
+          "image_capture_guide": "Ο Link έξω στη βροχή, κινούμενος από το σπίτι προς το κάστρο. Ιδανικά καρέ με τη γέφυρα ή το κάστρο στο βάθος."
+        },
+        {
+          "id": "ch01_story_03",
+          "title": "Το κρυφό πέρασμα",
+          "story": "Οι φρουροί δεν επιτρέπουν στον Link να περάσει από την κύρια είσοδο. Γύρω από τα τείχη ανακαλύπτει ένα κρυφό άνοιγμα στο έδαφος. Χωρίς άλλη επιλογή, κατεβαίνει μέσα στο σκοτάδι και βρίσκει έναν μυστικό δρόμο προς το κάστρο.",
+          "objective": "Βρες το κρυφό άνοιγμα και μπες στο πέρασμα.",
+          "completion_condition": "Βρες το κρυφό άνοιγμα και μπες στο πέρασμα.",
+          "rewards": [],
+          "image_file": "images/chapter-01/3.png",
+          "image_caption": "Ο Link μπροστά στο κρυφό άνοιγμα έξω από το κάστρο",
+          "step_target": 500,
+          "route_summary": null,
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "image_number": 3,
+          "image_capture_guide": "Η κρυφή είσοδος/τρύπα έξω από τα τείχη και ο Link να πέφτει ή να στέκεται ακριβώς πριν μπει. Όχι το πηγάδι του Kakariko."
+        },
+        {
+          "id": "ch01_story_04",
+          "title": "Ο τραυματισμένος θείος",
+          "story": "Στο υπόγειο πέρασμα, ο Link βρίσκει τον θείο του βαριά τραυματισμένο. Δεν μπορεί πια να συνεχίσει την αποστολή. Παραδίδει στον Link το σπαθί και την ασπίδα του, ζητώντας του να σώσει τη Zelda.",
+          "objective": "Πάρε το σπαθί και την ασπίδα του θείου σου.",
+          "completion_condition": "Πάρε το σπαθί και την ασπίδα του θείου σου.",
+          "rewards": [
+            "Fighter's Sword",
+            "Fighter's Shield"
+          ],
+          "image_file": "images/chapter-01/4.png",
+          "image_caption": "Ο τραυματισμένος θείος παραδίδει στον Link το σπαθί και την ασπίδα",
+          "step_target": 500,
+          "route_summary": null,
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "image_number": 4,
+          "image_capture_guide": "Η σκηνή στο υπόγειο όπου ο τραυματισμένος θείος δίνει στον Link το Fighter's Sword και το Fighter's Shield."
+        },
+        {
+          "id": "ch01_story_05",
+          "title": "Οι φρουροί του κάστρου",
+          "story": "Με το σπαθί και την ασπίδα στα χέρια του, ο Link συνεχίζει μέσα στο κάστρο. Οι σκοτεινοί διάδρομοι είναι γεμάτοι στρατιώτες που προσπαθούν να τον σταματήσουν. Ο Link αντιμετωπίζει τους φρουρούς και προχωρά βαθύτερα.",
+          "objective": "Αντιμετώπισε τους φρουρούς και προχώρησε.",
+          "completion_condition": "Αντιμετώπισε τους φρουρούς και προχώρησε.",
+          "rewards": [],
+          "image_file": "images/chapter-01/5.png",
+          "image_caption": "Ο Link αντιμετωπίζει τους στρατιώτες μέσα στο κάστρο",
+          "step_target": 500,
+          "route_summary": null,
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "image_number": 5,
+          "image_capture_guide": "Μέσα στους διαδρόμους του Hyrule Castle, ο Link με σπαθί και ασπίδα να μάχεται έναν από τους φρουρούς."
+        },
+        {
+          "id": "ch01_story_06",
+          "title": "Το μπούμερανγκ",
+          "story": "Καθώς εξερευνά το κάστρο, ο Link ανακαλύπτει ένα μπούμερανγκ. Το νέο του όπλο μπορεί να πετάξει μακριά, να χτυπήσει ή να ακινητοποιήσει αντιπάλους και ύστερα να επιστρέψει στα χέρια του.",
+          "objective": "Βρες και πάρε το μπούμερανγκ.",
+          "completion_condition": "Βρες και πάρε το μπούμερανγκ.",
+          "rewards": [
+            "Boomerang"
+          ],
+          "image_file": "images/chapter-01/6.png",
+          "image_caption": "Ο Link αποκτά το μπούμερανγκ από το σεντούκι",
+          "step_target": 500,
+          "route_summary": null,
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "image_number": 6,
+          "image_capture_guide": "Το άνοιγμα του σεντουκιού ή το μήνυμα απόκτησης του Boomerang. Να φαίνεται ο Link και το αντικείμενο/μήνυμα."
+        },
+        {
+          "id": "ch01_story_08",
+          "title": "Ο αρχηγός που φρουρεί τη Zelda",
+          "story": "Ο Ball and Chain Trooper στέκεται μπροστά στον δρόμο προς το κελί της Zelda. Με το τεράστιο σιδερένιο όπλο του προσπαθεί να σταματήσει τον Link. Πριν επιτεθεί, ο Link μπορεί να ελέγξει τις καρδιές και τον εξοπλισμό του και να αποφασίσει αν είναι έτοιμος για τη μάχη.",
+          "objective": "Δες την πιθανότητα νίκης και αποφάσισε αν θα αντιμετωπίσεις τον φρουρό ή αν θα συνεχίσεις την προετοιμασία σου.",
+          "completion_condition": "Ο Ball and Chain Trooper νικιέται.",
+          "rewards": [],
+          "image_file": "images/chapter-01/7.png",
+          "image_caption": "Ο Ball and Chain Trooper μπροστά στον Link",
+          "step_target": 0,
+          "route_summary": null,
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "boss_encounter": true,
+          "image_number": 7,
+          "image_capture_guide": "Καθαρό gameplay καρέ της μάχης με τον Ball and Chain Trooper, με τον αρχηγό και τον Link ορατούς στην ίδια εικόνα."
+        },
+        {
+          "id": "ch01_story_07",
+          "title": "Το μεγάλο κλειδί",
+          "story": "Με την ήττα του Ball and Chain Trooper, το Big Key πέφτει στο δωμάτιο. Ο Link το παίρνει και πλέον μπορεί να ανοίξει την πόρτα του κελιού της Zelda.",
+          "objective": "Πάρε το Big Key που αφήνει ο Ball and Chain Trooper μετά τη νίκη.",
+          "completion_condition": "Ο Link παίρνει το Big Key που έπεσε μετά τη μάχη.",
+          "rewards": [
+            "Big Key"
+          ],
+          "image_file": "images/chapter-01/8.png",
+          "image_caption": "Το Big Key που αφήνει ο Ball and Chain Trooper μετά την ήττα του",
+          "step_target": 0,
+          "route_summary": null,
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "image_number": 8,
+          "image_capture_guide": "Αμέσως μετά τη νίκη επί του Ball and Chain Trooper: καρέ όπου φαίνεται το Big Key που αφήνει και ο Link το παραλαμβάνει. Δεν παρεμβάλλονται βήματα ή άλλη αποστολή ανάμεσα στη μάχη και την απόκτηση του κλειδιού."
+        },
+        {
+          "id": "ch01_story_09",
+          "title": "Η Zelda σώζεται",
+          "story": "Ο Link νικά τον φρουρό και ελευθερώνει την πριγκίπισσα Zelda. Μαζί περνούν μέσα από τα υπόγεια μπουντρούμια και τους σκοτεινούς διαδρόμους του κάστρου, ώσπου φτάνουν στο Sanctuary. Εκεί η Zelda βρίσκει καταφύγιο και είναι πλέον ασφαλής.",
+          "objective": "Η Zelda έφτασε με ασφάλεια στο Sanctuary. Η πρώτη αποστολή ολοκληρώθηκε.",
+          "completion_condition": "Η Zelda βρίσκεται στο Sanctuary.",
+          "rewards": [
+            "Zelda rescued"
+          ],
+          "image_file": "images/chapter-01/9.png",
+          "image_caption": "Ο Link και η Zelda στο Sanctuary, μετά τη διαφυγή από το κάστρο",
+          "step_target": 0,
+          "route_summary": null,
+          "verification_status": "STORY_FLOW_READY_AUTHENTIC_SCREENSHOT_PENDING",
+          "final_scene": true,
+          "image_number": 9,
+          "image_capture_guide": "Η τελική σκηνή στο Sanctuary: ο Link συνοδεύει τη Zelda στον ιερέα/ασφαλές καταφύγιο. Προτίμησε καρέ μετά την άφιξή τους."
+        }
+      ]
+    },
+    {
+      "chapter": 2,
+      "id": "ch02",
+      "title": "Eastern Palace",
+      "location": "Ανατολική Hyrule · Eastern Palace",
+      "world": "light",
+      "scenes": [
+        {
+          "id": "ch02_story_01",
+          "title": "Το μήνυμα του Sahasrahla",
+          "story": "Ο Link αναζητά τον σοφό Sahasrahla, ο οποίος του αποκαλύπτει πως το Pendant of Courage βρίσκεται στο Eastern Palace. Εκεί τον περιμένει η πρώτη μεγάλη δοκιμασία των τριών Pendants.",
+          "objective": "Βρες τον Sahasrahla και ξεκίνα για το Eastern Palace.",
+          "route_summary": null,
+          "completion_condition": "Βρες τον Sahasrahla και ξεκίνα για το Eastern Palace.",
+          "rewards": [],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch02_story_02",
+          "title": "Το τόξο των αρχαίων ηρώων",
+          "story": "Μέσα στο αρχαίο παλάτι, ο Link ανακαλύπτει το Bow. Με αυτό μπορεί πλέον να χτυπά εχθρούς και στόχους από μακριά.",
+          "objective": "Απόκτησε το Bow.",
+          "route_summary": null,
+          "completion_condition": "Απόκτησε το Bow.",
+          "rewards": [
+            "Bow"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch02_story_03",
+          "title": "Οι πέτρινοι ιππότες",
+          "story": "Στο τέλος του παλατιού ζωντανεύουν οι Armos Knights. Ο Link πρέπει να αντιμετωπίσει τους έξι πέτρινους πολεμιστές για να συνεχίσει.",
+          "objective": "Νίκησε τους Armos Knights.",
+          "route_summary": null,
+          "completion_condition": "Νίκησε τους Armos Knights.",
+          "rewards": [
+            "Armos Knights"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch02_story_04",
+          "title": "Το πρώτο Pendant",
+          "story": "Μετά τη νίκη, ο Link αποκτά το Pendant of Courage και ένα Heart Container. Ένα από τα τρία αρχαία μενταγιόν βρίσκεται πλέον στα χέρια του.",
+          "objective": "Πάρε το Pendant of Courage και συνέχισε την αναζήτηση.",
+          "route_summary": null,
+          "completion_condition": "Πάρε το Pendant of Courage και συνέχισε την αναζήτηση.",
+          "rewards": [
+            "Pendant of Courage",
+            "Heart Container"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 3,
+      "id": "ch03",
+      "title": "Desert Palace",
+      "location": "Desert of Mystery · Desert Palace",
+      "world": "light",
+      "scenes": [
+        {
+          "id": "ch03_story_01",
+          "title": "Το βιβλίο της ερήμου",
+          "story": "Για να φτάσει στο Desert Palace, ο Link χρειάζεται το Book of Mudora. Οι αρχαίες επιγραφές αποκαλύπτουν το μυστικό της εισόδου.",
+          "objective": "Βρες το Book of Mudora.",
+          "route_summary": null,
+          "completion_condition": "Βρες το Book of Mudora.",
+          "rewards": [
+            "Book of Mudora"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch03_story_02",
+          "title": "Το δώρο της δύναμης",
+          "story": "Στο παλάτι της ερήμου, ο Link βρίσκει το Power Glove. Τώρα μπορεί να σηκώνει μεγάλους ανοιχτόχρωμους βράχους και να ανοίγει νέους δρόμους.",
+          "objective": "Απόκτησε το Power Glove.",
+          "route_summary": null,
+          "completion_condition": "Απόκτησε το Power Glove.",
+          "rewards": [
+            "Power Glove"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch03_story_03",
+          "title": "Οι Lanmolas της άμμου",
+          "story": "Τρεις γιγάντιοι σκώληκες ξεπροβάλλουν από την άμμο και επιτίθενται στον Link. Η μάχη απαιτεί προσοχή και γρήγορες κινήσεις.",
+          "objective": "Νίκησε τους Lanmolas.",
+          "route_summary": null,
+          "completion_condition": "Νίκησε τους Lanmolas.",
+          "rewards": [
+            "Lanmolas"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch03_story_04",
+          "title": "Το Pendant of Power",
+          "story": "Μετά τη νίκη, ο Link παίρνει το Pendant of Power και ένα Heart Container. Έχει πλέον δύο από τα τρία μενταγιόν.",
+          "objective": "Πάρε το Pendant of Power.",
+          "route_summary": null,
+          "completion_condition": "Πάρε το Pendant of Power.",
+          "rewards": [
+            "Pendant of Power",
+            "Heart Container"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 4,
+      "id": "ch04",
+      "title": "Tower of Hera",
+      "location": "Death Mountain · Tower of Hera",
+      "world": "light",
+      "scenes": [
+        {
+          "id": "ch04_story_01",
+          "title": "Το χαμένο μονοπάτι του βουνού",
+          "story": "Ο Link ξεκινά την ανάβαση στο Death Mountain. Στα δύσβατα μονοπάτια συναντά έναν ηλικιωμένο άντρα που χρειάζεται βοήθεια.",
+          "objective": "Βοήθησε τον ηλικιωμένο στο Death Mountain.",
+          "route_summary": null,
+          "completion_condition": "Βοήθησε τον ηλικιωμένο στο Death Mountain.",
+          "rewards": [],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch04_story_02",
+          "title": "Ο καθρέφτης των κόσμων",
+          "story": "Στην κορυφή, ο Link αποκτά το Magic Mirror. Αυτό το μυστηριώδες αντικείμενο θα του επιτρέψει να ταξιδεύει ανάμεσα στους δύο κόσμους.",
+          "objective": "Απόκτησε το Magic Mirror.",
+          "route_summary": null,
+          "completion_condition": "Απόκτησε το Magic Mirror.",
+          "rewards": [
+            "Magic Mirror"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch04_story_03",
+          "title": "Ο Moldorm στον πύργο",
+          "story": "Στην κορυφή του Tower of Hera, ο Moldorm κινείται γρήγορα πάνω σε μια στενή πλατφόρμα. Ο Link πρέπει να τον νικήσει χωρίς να πέσει στο κενό.",
+          "objective": "Νίκησε τον Moldorm.",
+          "route_summary": null,
+          "completion_condition": "Νίκησε τον Moldorm.",
+          "rewards": [
+            "Moldorm"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch04_story_04",
+          "title": "Το τρίτο Pendant",
+          "story": "Ο Link αποκτά το Pendant of Wisdom και το τελευταίο Heart Container του πύργου. Και τα τρία μενταγιόν είναι πλέον δικά του.",
+          "objective": "Πάρε το Pendant of Wisdom.",
+          "route_summary": null,
+          "completion_condition": "Πάρε το Pendant of Wisdom.",
+          "rewards": [
+            "Pendant of Wisdom",
+            "Heart Container"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 5,
+      "id": "ch05",
+      "title": "Master Sword και Hyrule Castle Tower",
+      "location": "Lost Woods · Hyrule Castle Tower",
+      "world": "light",
+      "scenes": [
+        {
+          "id": "ch05_story_01",
+          "title": "Το Master Sword",
+          "story": "Με τα τρία Pendants, ο Link μπορεί επιτέλους να αναζητήσει το θρυλικό Master Sword μέσα στο Lost Woods. Το ιερό σπαθί τον περιμένει για να αντιμετωπίσει το κακό που απειλεί τη Hyrule.",
+          "objective": "Απόκτησε το Master Sword.",
+          "route_summary": null,
+          "completion_condition": "Απόκτησε το Master Sword.",
+          "rewards": [
+            "Master Sword"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch05_story_02",
+          "title": "Η επιστροφή στο κάστρο",
+          "story": "Ο Link επιστρέφει στο Hyrule Castle, όπου ο Agahnim έχει καταλάβει την εξουσία. Πρέπει να φτάσει στον μάγο και να σταματήσει τα σχέδιά του.",
+          "objective": "Φτάσε στον Agahnim στο Hyrule Castle Tower.",
+          "route_summary": null,
+          "completion_condition": "Φτάσε στον Agahnim στο Hyrule Castle Tower.",
+          "rewards": [],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch05_story_03",
+          "title": "Η μαγεία του Agahnim",
+          "story": "Ο Agahnim αποκαλύπτει τη δύναμή του και εξαπολύει μαγικές επιθέσεις. Ο Link πρέπει να τις αποκρούσει και να επιστρέψει τη μαγεία εναντίον του.",
+          "objective": "Νίκησε τον Agahnim.",
+          "route_summary": null,
+          "completion_condition": "Νίκησε τον Agahnim.",
+          "rewards": [
+            "Agahnim"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch05_story_04",
+          "title": "Η πύλη προς τον σκοτεινό κόσμο",
+          "story": "Μετά την ήττα του Agahnim, ο Link παρασύρεται στον Dark World. Ένας νέος, επικίνδυνος κόσμος ανοίγεται μπροστά του.",
+          "objective": "Πέρασε στον Dark World και ξεκίνα τη νέα αποστολή.",
+          "route_summary": null,
+          "completion_condition": "Πέρασε στον Dark World και ξεκίνα τη νέα αποστολή.",
+          "rewards": [
+            "Dark World unlocked"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 6,
+      "id": "ch06",
+      "title": "Palace of Darkness",
+      "location": "Dark World · Palace of Darkness",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch06_story_01",
+          "title": "Η πρώτη φυλακισμένη",
+          "story": "Στον Dark World, ο Link μαθαίνει πως επτά κοπέλες κρατούνται φυλακισμένες σε κρυστάλλους. Η πρώτη βρίσκεται στο Palace of Darkness.",
+          "objective": "Βρες την πρώτη φυλακισμένη στο Palace of Darkness.",
+          "route_summary": null,
+          "completion_condition": "Βρες την πρώτη φυλακισμένη στο Palace of Darkness.",
+          "rewards": [],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch06_story_02",
+          "title": "Το Magic Hammer",
+          "story": "Στο σκοτεινό παλάτι ο Link αποκτά το Magic Hammer, ένα πανίσχυρο εργαλείο που σπάει πασσάλους και ανοίγει νέους δρόμους.",
+          "objective": "Απόκτησε το Magic Hammer.",
+          "route_summary": null,
+          "completion_condition": "Απόκτησε το Magic Hammer.",
+          "rewards": [
+            "Magic Hammer"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch06_story_03",
+          "title": "Ο Helmasaur King",
+          "story": "Ο Helmasaur King φυλάει την πρώτη φυλακισμένη. Ο Link πρέπει να σπάσει την προστασία του και να τον νικήσει.",
+          "objective": "Νίκησε τον Helmasaur King.",
+          "route_summary": null,
+          "completion_condition": "Νίκησε τον Helmasaur King.",
+          "rewards": [
+            "Helmasaur King"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch06_story_04",
+          "title": "Το πρώτο Crystal",
+          "story": "Η πρώτη κοπέλα ελευθερώνεται από τον κρύσταλλο και ευχαριστεί τον Link. Έξι ακόμη φυλακισμένες περιμένουν τη σωτηρία.",
+          "objective": "Ελευθέρωσε την πρώτη Maiden.",
+          "route_summary": null,
+          "completion_condition": "Ελευθέρωσε την πρώτη Maiden.",
+          "rewards": [
+            "Crystal 1"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 7,
+      "id": "ch07",
+      "title": "Swamp Palace",
+      "location": "Dark World · Swamp Palace",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch07_story_01",
+          "title": "Το πλημμυρισμένο παλάτι",
+          "story": "Ο Link φτάνει στο Swamp Palace, όπου το νερό κρύβει τον δρόμο προς το εσωτερικό. Πρέπει να αποκαταστήσει τη ροή του νερού για να προχωρήσει.",
+          "objective": "Άνοιξε τον δρόμο προς το Swamp Palace.",
+          "route_summary": null,
+          "completion_condition": "Άνοιξε τον δρόμο προς το Swamp Palace.",
+          "rewards": [],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch07_story_02",
+          "title": "Το Hookshot",
+          "story": "Μέσα στο παλάτι, ο Link βρίσκει το Hookshot. Με αυτό μπορεί να τραβιέται προς μακρινά αντικείμενα και να περνά πάνω από χάσματα.",
+          "objective": "Απόκτησε το Hookshot.",
+          "route_summary": null,
+          "completion_condition": "Απόκτησε το Hookshot.",
+          "rewards": [
+            "Hookshot"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch07_story_03",
+          "title": "Ο Arrghus",
+          "story": "Ο Arrghus προστατεύεται από μικρά πλάσματα που περιστρέφονται γύρω του. Ο Link πρέπει να τα απομακρύνει πριν αντιμετωπίσει τον ίδιο τον αρχηγό.",
+          "objective": "Νίκησε τον Arrghus.",
+          "route_summary": null,
+          "completion_condition": "Νίκησε τον Arrghus.",
+          "rewards": [
+            "Arrghus"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch07_story_04",
+          "title": "Το δεύτερο Crystal",
+          "story": "Η δεύτερη φυλακισμένη ελευθερώνεται. Ο Link συνεχίζει το ταξίδι του, γνωρίζοντας πως κάθε Crystal τον φέρνει πιο κοντά στη λύτρωση της Hyrule.",
+          "objective": "Ελευθέρωσε τη δεύτερη Maiden.",
+          "route_summary": null,
+          "completion_condition": "Ελευθέρωσε τη δεύτερη Maiden.",
+          "rewards": [
+            "Crystal 2"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 8,
+      "id": "ch08",
+      "title": "Skull Woods",
+      "location": "Dark World · Skull Woods",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch08_story_01",
+          "title": "Το δάσος των κρανίων",
+          "story": "Στο Skull Woods, ο Link ανακαλύπτει πως οι είσοδοι του παλατιού είναι κρυμμένες μέσα στο ίδιο το δάσος. Η περιοχή είναι γεμάτη παγίδες και εχθρούς.",
+          "objective": "Βρες την είσοδο του Skull Woods.",
+          "route_summary": null,
+          "completion_condition": "Βρες την είσοδο του Skull Woods.",
+          "rewards": [],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch08_story_02",
+          "title": "Το Fire Rod",
+          "story": "Στα βάθη του δάσους, ο Link βρίσκει το Fire Rod. Η μαγεία του μπορεί να ανάψει φωτιές και να κάψει εμπόδια.",
+          "objective": "Απόκτησε το Fire Rod.",
+          "route_summary": null,
+          "completion_condition": "Απόκτησε το Fire Rod.",
+          "rewards": [
+            "Fire Rod"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch08_story_03",
+          "title": "Ο Mothula",
+          "story": "Ο Mothula κινείται ανάμεσα σε επικίνδυνες παγίδες και επιτίθεται από αέρος. Ο Link πρέπει να βρει την ευκαιρία να τον χτυπήσει.",
+          "objective": "Νίκησε τον Mothula.",
+          "route_summary": null,
+          "completion_condition": "Νίκησε τον Mothula.",
+          "rewards": [
+            "Mothula"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch08_story_04",
+          "title": "Το τρίτο Crystal",
+          "story": "Η τρίτη Maiden ελευθερώνεται από τη φυλακή της. Το ταξίδι συνεχίζεται προς το Village of Outcasts.",
+          "objective": "Ελευθέρωσε την τρίτη Maiden.",
+          "route_summary": null,
+          "completion_condition": "Ελευθέρωσε την τρίτη Maiden.",
+          "rewards": [
+            "Crystal 3"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 9,
+      "id": "ch09",
+      "title": "Thieves' Town",
+      "location": "Village of Outcasts · Thieves' Town",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch09_story_01",
+          "title": "Η γυναίκα στο χωριό",
+          "story": "Στο Village of Outcasts, ο Link συναντά μια γυναίκα που ζητά τη βοήθειά του. Η ιστορία της κρύβει μια παγίδα που έχει στηθεί από τον Blind.",
+          "objective": "Ακολούθησε την ιστορία της γυναίκας.",
+          "route_summary": null,
+          "completion_condition": "Ακολούθησε την ιστορία της γυναίκας.",
+          "rewards": [],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch09_story_02",
+          "title": "Η αλήθεια πίσω από τη μεταμφίεση",
+          "story": "Ο Link ανακαλύπτει πως ο Blind έχει παγιδεύσει την αληθινή Maiden και προσπαθεί να τον ξεγελάσει. Η αποστολή μετατρέπεται σε μάχη για την απελευθέρωσή της.",
+          "objective": "Αποκάλυψε την παγίδα του Blind.",
+          "route_summary": null,
+          "completion_condition": "Αποκάλυψε την παγίδα του Blind.",
+          "rewards": [],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch09_story_03",
+          "title": "Η μάχη με τον Blind",
+          "story": "Ο Blind αποκαλύπτει την αληθινή του μορφή και επιτίθεται με διαδοχικά κεφάλια. Ο Link πρέπει να επιβιώσει από κάθε φάση της μάχης.",
+          "objective": "Νίκησε τον Blind.",
+          "route_summary": null,
+          "completion_condition": "Νίκησε τον Blind.",
+          "rewards": [
+            "Blind"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch09_story_04",
+          "title": "Το τέταρτο Crystal",
+          "story": "Η τέταρτη Maiden ελευθερώνεται και ο Link έχει πλέον σώσει περισσότερες από τις μισές φυλακισμένες.",
+          "objective": "Ελευθέρωσε την τέταρτη Maiden.",
+          "route_summary": null,
+          "completion_condition": "Ελευθέρωσε την τέταρτη Maiden.",
+          "rewards": [
+            "Crystal 4"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 10,
+      "id": "ch10",
+      "title": "Ice Palace",
+      "location": "Dark World · Ice Palace",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch10_story_01",
+          "title": "Το παγωμένο παλάτι",
+          "story": "Ο Link φτάνει στην παγωμένη λίμνη και αναζητά το Ice Palace. Ο πάγος κάνει κάθε βήμα επικίνδυνο και οι εχθροί παραμονεύουν.",
+          "objective": "Μπες στο Ice Palace.",
+          "route_summary": null,
+          "completion_condition": "Μπες στο Ice Palace.",
+          "rewards": [],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch10_story_02",
+          "title": "Η παγωμένη φυλακή",
+          "story": "Στα βάθη του παλατιού, ο Link προχωρά μέσα από παγωμένες αίθουσες και βρίσκει τον δρόμο προς την καρδιά του ναού.",
+          "objective": "Φτάσε στην καρδιά του Ice Palace.",
+          "route_summary": null,
+          "completion_condition": "Φτάσε στην καρδιά του Ice Palace.",
+          "rewards": [],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch10_story_03",
+          "title": "Ο Kholdstare",
+          "story": "Ο Kholdstare προστατεύεται από ένα παχύ κέλυφος πάγου. Ο Link πρέπει να το σπάσει και να αντιμετωπίσει τις μορφές που κρύβονται μέσα του.",
+          "objective": "Νίκησε τον Kholdstare.",
+          "route_summary": null,
+          "completion_condition": "Νίκησε τον Kholdstare.",
+          "rewards": [
+            "Kholdstare"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch10_story_04",
+          "title": "Το πέμπτο Crystal",
+          "story": "Η πέμπτη Maiden ελευθερώνεται. Απομένουν δύο φυλακισμένες για να ολοκληρωθεί η αποστολή.",
+          "objective": "Ελευθέρωσε την πέμπτη Maiden.",
+          "route_summary": null,
+          "completion_condition": "Ελευθέρωσε την πέμπτη Maiden.",
+          "rewards": [
+            "Crystal 5"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 11,
+      "id": "ch11",
+      "title": "Misery Mire",
+      "location": "Dark World · Misery Mire",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch11_story_01",
+          "title": "Η έρημος της ομίχλης",
+          "story": "Ο Link φτάνει στο Misery Mire, μια σκοτεινή περιοχή που κρύβεται μέσα στην ομίχλη. Μια αρχαία μαγεία σφραγίζει την είσοδο.",
+          "objective": "Άνοιξε την είσοδο του Misery Mire.",
+          "route_summary": null,
+          "completion_condition": "Άνοιξε την είσοδο του Misery Mire.",
+          "rewards": [],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch11_story_02",
+          "title": "Το Cane of Somaria",
+          "story": "Μέσα στο παλάτι, ο Link βρίσκει το Cane of Somaria, ένα μαγικό ραβδί που δημιουργεί συμπαγή μπλοκ και ενεργοποιεί μηχανισμούς.",
+          "objective": "Απόκτησε το Cane of Somaria.",
+          "route_summary": null,
+          "completion_condition": "Απόκτησε το Cane of Somaria.",
+          "rewards": [
+            "Cane of Somaria"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch11_story_03",
+          "title": "Ο Vitreous",
+          "story": "Ένα τεράστιο μάτι, ο Vitreous, περιβάλλεται από μικρότερα μάτια. Ο Link πρέπει να αντιμετωπίσει το σμήνος πριν νικήσει τον αρχηγό.",
+          "objective": "Νίκησε τον Vitreous.",
+          "route_summary": null,
+          "completion_condition": "Νίκησε τον Vitreous.",
+          "rewards": [
+            "Vitreous"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch11_story_04",
+          "title": "Το έκτο Crystal",
+          "story": "Η έκτη Maiden ελευθερώνεται. Μόνο μία φυλακισμένη απομένει και βρίσκεται στο Turtle Rock.",
+          "objective": "Ελευθέρωσε την έκτη Maiden.",
+          "route_summary": null,
+          "completion_condition": "Ελευθέρωσε την έκτη Maiden.",
+          "rewards": [
+            "Crystal 6"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 12,
+      "id": "ch12",
+      "title": "Turtle Rock",
+      "location": "Dark World · Turtle Rock",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch12_story_01",
+          "title": "Το βουνό της χελώνας",
+          "story": "Ο Link ανεβαίνει στο Dark Death Mountain, όπου το Turtle Rock κρύβει την τελευταία φυλακισμένη. Η είσοδος προστατεύεται από αρχαία μαγεία.",
+          "objective": "Άνοιξε την είσοδο του Turtle Rock.",
+          "route_summary": null,
+          "completion_condition": "Άνοιξε την είσοδο του Turtle Rock.",
+          "rewards": [],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch12_story_02",
+          "title": "Το Mirror Shield",
+          "story": "Στα βάθη του βουνού, ο Link βρίσκει το Mirror Shield, την ισχυρότερη ασπίδα που έχει αποκτήσει μέχρι τώρα.",
+          "objective": "Απόκτησε το Mirror Shield.",
+          "route_summary": null,
+          "completion_condition": "Απόκτησε το Mirror Shield.",
+          "rewards": [
+            "Mirror Shield"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch12_story_03",
+          "title": "Ο Trinexx",
+          "story": "Ο Trinexx έχει ένα παγωμένο κεφάλι, ένα πύρινο κεφάλι και έναν κεντρικό πυρήνα. Ο Link πρέπει να χρησιμοποιήσει σωστά τις δυνάμεις του για να τον νικήσει.",
+          "objective": "Νίκησε τον Trinexx.",
+          "route_summary": null,
+          "completion_condition": "Νίκησε τον Trinexx.",
+          "rewards": [
+            "Trinexx"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch12_story_04",
+          "title": "Το έβδομο Crystal",
+          "story": "Η τελευταία Maiden ελευθερώνεται. Και οι επτά είναι πλέον ασφαλείς και μπορούν να βοηθήσουν τον Link να φτάσει στον Ganon.",
+          "objective": "Ελευθέρωσε την έβδομη Maiden.",
+          "route_summary": null,
+          "completion_condition": "Ελευθέρωσε την έβδομη Maiden.",
+          "rewards": [
+            "Crystal 7"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 13,
+      "id": "ch13",
+      "title": "Ganon's Tower και Pyramid of Power",
+      "location": "Dark World · Ganon's Tower · Pyramid of Power",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch13_story_01",
+          "title": "Ο δρόμος προς τον Ganon",
+          "story": "Με τα επτά Crystals συγκεντρωμένα, οι Maidens ανοίγουν τον δρόμο προς το Ganon's Tower. Ο Link ετοιμάζεται για την τελευταία μεγάλη δοκιμασία.",
+          "objective": "Μπες στο Ganon's Tower.",
+          "route_summary": null,
+          "completion_condition": "Μπες στο Ganon's Tower.",
+          "rewards": [],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch13_story_02",
+          "title": "Η τελευταία ανάβαση",
+          "story": "Ο πύργος δοκιμάζει όλα όσα έμαθε ο Link στην περιπέτειά του. Στην κορυφή τον περιμένει ξανά ο Agahnim.",
+          "objective": "Φτάσε στην κορυφή του πύργου.",
+          "route_summary": null,
+          "completion_condition": "Φτάσε στην κορυφή του πύργου.",
+          "rewards": [],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch13_story_03",
+          "title": "Η τελική αναμέτρηση με τον Agahnim",
+          "story": "Ο Agahnim επιστρέφει για μια τελευταία μάχη. Ο Link αποκρούει τη μαγεία του και τον νικά, όμως ο Ganon ξεφεύγει και κατευθύνεται προς την Pyramid of Power.",
+          "objective": "Νίκησε τον Agahnim για δεύτερη φορά.",
+          "route_summary": null,
+          "completion_condition": "Νίκησε τον Agahnim για δεύτερη φορά.",
+          "rewards": [
+            "Agahnim"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        },
+        {
+          "id": "ch13_story_04",
+          "title": "Η μάχη για τη Hyrule",
+          "story": "Ο Link προετοιμάζεται για την τελική σύγκρουση και αντιμετωπίζει τον Ganon στην Pyramid of Power. Με τη βοήθεια των Silver Arrows, η απειλή τελειώνει και η ειρήνη επιστρέφει στη Hyrule.",
+          "objective": "Νίκησε τον Ganon και ολοκλήρωσε την περιπέτεια.",
+          "route_summary": null,
+          "completion_condition": "Νίκησε τον Ganon και ολοκλήρωσε την περιπέτεια.",
+          "rewards": [
+            "Ganon",
+            "The End"
+          ],
+          "image_file": null,
+          "image_caption": null,
+          "step_target": null,
+          "verification_status": "STORY_SUMMARY_ONLY_AUTHENTIC_SCREENSHOT_PENDING"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Zelda Dungeon — A Link to the Past 100% Walkthrough",
+      "url": "https://www.zeldadungeon.net/a-link-to-the-past-walkthrough/",
+      "scope": "Κεφάλαια, dungeons, bosses και συλλεκτικά."
+    },
+    {
+      "title": "Zelda Central — A Link to the Past Walkthrough",
+      "url": "https://zeldacentral.com/games/a-link-to-the-past/walkthrough/",
+      "scope": "100% route, heart pieces, bottles, puzzles και rewards."
+    },
+    {
+      "title": "Nintendo SNES Classic Manual",
+      "url": "https://www.nintendo.co.jp/clvs/manuals/common/pdf/CLV-P-SAAEE.pdf",
+      "scope": "Βασικοί κανόνες dungeons, Pendants και Crystals."
+    },
+    {
+      "title": "SweetJohnnyCage — Full 100% Narrated Walkthrough",
+      "url": "https://www.youtube.com/watch?v=fx4G8egJzpg",
+      "scope": "Δεύτερη οπτικοακουστική αναφορά για ακολουθία 100%."
+    }
+  ]
+}

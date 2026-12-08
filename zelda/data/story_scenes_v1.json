@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "status": "TEMPLATE_READY_AUTHENTIC_VIDEO_FRAMES_PENDING",
+  "video_source": "https://www.youtube.com/watch?v=uRbc2kDhZ0s",
+  "note": "Τα step targets είναι προσωρινές τιμές σχεδιασμού. Τα image_file πεδία μένουν κενά μέχρι να προστεθούν επαληθευμένα στιγμιότυπα από το βίντεο.",
+  "scenes": [
+    {"id":"ch01_house_storm","chapter":1,"title":"Η νύχτα στο σπίτι του Link","story":"Η νύχτα έχει σκεπάσει τη Hyrule. Έξω από το μικρό σπίτι του Link η βροχή πέφτει ασταμάτητα. Ο Link κοιμάται, ώσπου μια μυστηριώδης φωνή φτάνει στο μυαλό του. Είναι η πριγκίπισσα Zelda και ζητά βοήθεια.","image_file":null,"step_target":500,"map_location_id":"link_house","status":"TEXT_DRAFT_IMAGE_PENDING"},
+    {"id":"ch01_uncle_leaves","chapter":1,"title":"Η αναχώρηση του θείου","story":"Ο θείος του Link ετοιμάζεται να φύγει μέσα στη νύχτα. Του ζητά να μείνει στο σπίτι και να μην τον ακολουθήσει. Όταν εκείνος απομακρύνεται, ο Link αποφασίζει να ακολουθήσει το κάλεσμα της Zelda.","image_file":null,"step_target":500,"map_location_id":"link_house","status":"TEXT_DRAFT_IMAGE_PENDING"},
+    {"id":"ch01_castle_guards","chapter":1,"title":"Οι φρουροί του κάστρου","story":"Ο Link φτάνει στο Hyrule Castle, όμως οι φρουροί δεν του επιτρέπουν να περάσει από την κύρια είσοδο. Θα πρέπει να αναζητήσει διαφορετικό δρόμο προς το εσωτερικό.","image_file":null,"step_target":1000,"map_location_id":"hyrule_castle","status":"TEXT_DRAFT_IMAGE_PENDING"},
+    {"id":"ch01_secret_well","chapter":1,"title":"Το κρυφό πέρασμα","story":"Έξω από τα τείχη, ο Link ανακαλύπτει ένα κρυμμένο άνοιγμα. Απομακρύνει το εμπόδιο που το καλύπτει και κατεβαίνει στο σκοτεινό πέρασμα.","image_file":null,"step_target":1000,"map_location_id":"hyrule_castle_secret_passage","status":"TEXT_DRAFT_IMAGE_PENDING"},
+    {"id":"ch01_uncle_meeting","chapter":1,"title":"Ο τραυματισμένος θείος","story":"Μέσα στο πέρασμα ο Link βρίσκει τον θείο του τραυματισμένο. Εκείνος του εμπιστεύεται το σπαθί και την ασπίδα, ζητώντας του να σώσει την πριγκίπισσα Zelda.","image_file":null,"step_target":1000,"map_location_id":"hyrule_castle_sewer","status":"TEXT_DRAFT_IMAGE_PENDING"},
+    {"id":"ch01_castle_escape","chapter":1,"title":"Μέσα στο κάστρο","story":"Με το σπαθί και την ασπίδα, ο Link συνεχίζει προς το εσωτερικό του κάστρου. Αντιμετωπίζει τους φρουρούς και αναζητά τον δρόμο προς το κελί της Zelda.","image_file":null,"step_target":1000,"map_location_id":"hyrule_castle","status":"TEXT_DRAFT_IMAGE_PENDING"}
+  ]
+}

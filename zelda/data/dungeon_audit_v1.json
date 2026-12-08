@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "edition": "SNES 1991",
+  "status": "REFERENCE_INDEX_VERIFIED_ROOM_COORDINATES_AND_CONNECTIONS_PENDING",
+  "note": "Counts below are transcribed from the SNES dungeon index. They are audit targets, not a substitute for room-by-room node and edge transcription. Sanctuary is tracked separately from the 13 story chapters.",
+  "source": "https://zelda.mtwildwood.net/a-link-to-the-past/dungeons/",
+  "locations": [
+    {
+      "id": "hyrule_castle",
+      "name": "Hyrule Castle",
+      "world": "light",
+      "floors": [
+        "2F",
+        "1F",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "floor_count": 5,
+      "chests": 3,
+      "small_keys": 2,
+      "story_chapter": "ch01_zelda_rescue"
+    },
+    {
+      "id": "sanctuary",
+      "name": "Sanctuary",
+      "world": "light",
+      "floors": [
+        "2F",
+        "1F",
+        "B1"
+      ],
+      "floor_count": 3,
+      "chests": 5,
+      "small_keys": 2,
+      "story_chapter": "ch01_zelda_rescue",
+      "role": "escape_route_destination"
+    },
+    {
+      "id": "eastern_palace",
+      "name": "Eastern Palace",
+      "world": "light",
+      "floors": [
+        "2F",
+        "1F"
+      ],
+      "floor_count": 2,
+      "chests": 5,
+      "small_keys": 2,
+      "story_chapter": "ch02_eastern_palace"
+    },
+    {
+      "id": "desert_palace",
+      "name": "Desert Palace",
+      "world": "light",
+      "floors": [
+        "2F",
+        "1F",
+        "B1"
+      ],
+      "floor_count": 3,
+      "chests": 4,
+      "small_keys": 4,
+      "story_chapter": "ch03_desert_palace"
+    },
+    {
+      "id": "tower_of_hera",
+      "name": "Tower of Hera",
+      "world": "light",
+      "floors": [
+        "6F",
+        "5F",
+        "4F",
+        "3F",
+        "2F",
+        "1F"
+      ],
+      "floor_count": 6,
+      "chests": 4,
+      "small_keys": 1,
+      "story_chapter": "ch04_tower_of_hera"
+    },
+    {
+      "id": "hyrule_castle_tower",
+      "name": "Hyrule Castle Tower",
+      "world": "light",
+      "floors": [
+        "7F",
+        "6F",
+        "5F",
+        "4F",
+        "3F",
+        "2F"
+      ],
+      "floor_count": 6,
+      "chests": 2,
+      "small_keys": 4,
+      "story_chapter": "ch05_master_sword_agahnim"
+    },
+    {
+      "id": "palace_of_darkness",
+      "name": "Palace of Darkness",
+      "world": "dark",
+      "floors": [
+        "1F",
+        "B1"
+      ],
+      "floor_count": 2,
+      "chests": 13,
+      "small_keys": 6,
+      "story_chapter": "ch06_palace_of_darkness"
+    },
+    {
+      "id": "swamp_palace",
+      "name": "Swamp Palace",
+      "world": "dark",
+      "floors": [
+        "1F",
+        "B1",
+        "B2"
+      ],
+      "floor_count": 3,
+      "chests": 11,
+      "small_keys": 6,
+      "story_chapter": "ch07_swamp_palace"
+    },
+    {
+      "id": "skull_woods",
+      "name": "Skull Woods",
+      "world": "dark",
+      "floors": [
+        "B1",
+        "B2"
+      ],
+      "floor_count": 2,
+      "chests": 7,
+      "small_keys": 5,
+      "story_chapter": "ch08_skull_woods"
+    },
+    {
+      "id": "thieves_town",
+      "name": "Thieves' Town",
+      "world": "dark",
+      "floors": [
+        "1F",
+        "B1",
+        "B2"
+      ],
+      "floor_count": 3,
+      "chests": 7,
+      "small_keys": 3,
+      "story_chapter": "ch09_thieves_town"
+    },
+    {
+      "id": "ice_palace",
+      "name": "Ice Palace",
+      "world": "dark",
+      "floors": [
+        "1F",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7"
+      ],
+      "floor_count": 8,
+      "chests": 8,
+      "small_keys": 7,
+      "story_chapter": "ch10_ice_palace"
+    },
+    {
+      "id": "misery_mire",
+      "name": "Misery Mire",
+      "world": "dark",
+      "floors": [
+        "1F",
+        "B1",
+        "B2"
+      ],
+      "floor_count": 3,
+      "chests": 8,
+      "small_keys": 7,
+      "story_chapter": "ch11_misery_mire"
+    },
+    {
+      "id": "turtle_rock",
+      "name": "Turtle Rock",
+      "world": "dark",
+      "floors": [
+        "1F",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "floor_count": 4,
+      "chests": 11,
+      "small_keys": 6,
+      "story_chapter": "ch12_turtle_rock"
+    },
+    {
+      "id": "ganons_tower",
+      "name": "Ganon's Tower",
+      "world": "dark",
+      "floors": [
+        "7F",
+        "6F",
+        "5F",
+        "4F",
+        "3F",
+        "2F",
+        "1F",
+        "B1"
+      ],
+      "floor_count": 8,
+      "chests": 27,
+      "small_keys": 9,
+      "story_chapter": "ch13_ganons_tower"
+    }
+  ],
+  "totals": {
+    "location_entries": 14,
+    "floors": 58,
+    "chests": 115,
+    "small_keys": 64,
+    "external_reference_floor_count": 57
+  },
+  "verification_rules": [
+    "A chest is a unique in-game chest; keys carried by enemies or hidden in pots must be recorded separately and must not be added to chest totals.",
+    "Room coordinates and room-to-room edges remain unverified until each floor map is transcribed.",
+    "Record one-way drops, pits, stairs, doors, warp tiles, pipes and surface exits as distinct connection types.",
+    "Do not infer room order from floor order or walkthrough stage percentages."
+  ],
+  "cross_source_notes": [
+    "The individual SNES dungeon index lists 14 location maps. Summing its displayed floor counts gives 58, while Hyrule Atlas describes 57 dungeon floors. This discrepancy must be reconciled before the floor total is used as a completion invariant."
+  ]
+}

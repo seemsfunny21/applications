@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "game": "The Legend of Zelda: A Link to the Past",
+  "edition": "SNES 1991",
+  "language": "el",
+  "status": "CHAPTER_01_BOSS_NUMERIC_IMAGE_07_BEFORE_BIG_KEY",
+  "rules": {
+    "intro_bosses_count": 2,
+    "intro_boss_base_probability": 85,
+    "fully_prepared_base_probability": 90,
+    "maximum_probability": 95,
+    "minimum_probability": 10,
+    "missing_heart_penalty_points": 3,
+    "fairy_bonus_points_each": 5,
+    "fairy_consumed_only_when_player_checks_use": true,
+    "defeat_behavior": "Return Link to Link's House and require replay of the current boss mission; preserve previously unlocked items, heart upgrades and completed earlier missions.",
+    "first_two_bosses": "The first two boss victories use the same baseline probability for every player. Optional preparation does not reduce their probability.",
+    "note": "Probability values are application game-design rules, not SNES mechanics. Boss-specific heart targets and item weights are provisional balancing inputs and require playtesting."
+  },
+  "bosses": [
+    {
+      "id": "ball_chain_trooper",
+      "chapter": 1,
+      "name": "Ball and Chain Trooper",
+      "image": "images/chapter-01/7.png",
+      "heart_target": 3,
+      "phase": "intro",
+      "helpful_items": [],
+      "image_number": 7
+    },
+    {
+      "id": "armos_knights",
+      "chapter": 2,
+      "name": "Armos Knights",
+      "image": "../images/bosses/armos-knights.png",
+      "heart_target": 5,
+      "phase": "intro",
+      "helpful_items": [
+        {
+          "id": "bow",
+          "name": "Τόξο",
+          "penalty": 0,
+          "role": "Απαραίτητο στο αυθεντικό boss encounter",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "lanmolas",
+      "chapter": 3,
+      "name": "Lanmolas",
+      "image": "../images/bosses/lanmolas.png",
+      "heart_target": 6,
+      "phase": "intro",
+      "helpful_items": []
+    },
+    {
+      "id": "moldorm",
+      "chapter": 4,
+      "name": "Moldorm",
+      "image": "../images/bosses/moldorm.png",
+      "heart_target": 7,
+      "phase": "adaptive",
+      "helpful_items": [
+        {
+          "id": "sword_upgrade",
+          "name": "Αναβάθμιση σπαθιού",
+          "penalty": 7,
+          "role": "Προαιρετική ενίσχυση"
+        }
+      ]
+    },
+    {
+      "id": "agahnim_1",
+      "chapter": 5,
+      "name": "Agahnim",
+      "image": "../images/bosses/agahnim.png",
+      "heart_target": 7,
+      "phase": "adaptive",
+      "helpful_items": [
+        {
+          "id": "sword_upgrade",
+          "name": "Αναβάθμιση σπαθιού",
+          "penalty": 5,
+          "role": "Προαιρετική ενίσχυση"
+        }
+      ]
+    },
+    {
+      "id": "helmasaur_king",
+      "chapter": 6,
+      "name": "Helmasaur King",
+      "image": "../images/bosses/helmasaur-king.png",
+      "heart_target": 8,
+      "phase": "adaptive",
+      "helpful_items": [
+        {
+          "id": "magic_hammer",
+          "name": "Magic Hammer",
+          "penalty": 10,
+          "role": "Απαραίτητο για τον αυθεντικό μηχανισμό του αρχηγού",
+          "required": true
+        },
+        {
+          "id": "sword_upgrade",
+          "name": "Αναβάθμιση σπαθιού",
+          "penalty": 7,
+          "role": "Προαιρετική ενίσχυση"
+        }
+      ]
+    },
+    {
+      "id": "arrghus",
+      "chapter": 7,
+      "name": "Arrghus",
+      "image": "../images/bosses/arrghus.png",
+      "heart_target": 8,
+      "phase": "adaptive",
+      "helpful_items": [
+        {
+          "id": "hookshot",
+          "name": "Hookshot",
+          "penalty": 10,
+          "role": "Απαραίτητο για τον αυθεντικό μηχανισμό του αρχηγού",
+          "required": true
+        },
+        {
+          "id": "sword_upgrade",
+          "name": "Αναβάθμιση σπαθιού",
+          "penalty": 6,
+          "role": "Προαιρετική ενίσχυση"
+        }
+      ]
+    },
+    {
+      "id": "mothula",
+      "chapter": 8,
+      "name": "Mothula",
+      "image": "../images/bosses/mothula.png",
+      "heart_target": 9,
+      "phase": "adaptive",
+      "helpful_items": [
+        {
+          "id": "fire_rod",
+          "name": "Fire Rod",
+          "penalty": 0,
+          "role": "Χρήσιμο όπλο για τη μάχη",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "blind",
+      "chapter": 9,
+      "name": "Blind",
+      "image": "../images/bosses/blind.png",
+      "heart_target": 9,
+      "phase": "adaptive",
+      "helpful_items": [
+        {
+          "id": "sword_upgrade",
+          "name": "Αναβάθμιση σπαθιού",
+          "penalty": 7,
+          "role": "Προαιρετική ενίσχυση"
+        }
+      ]
+    },
+    {
+      "id": "kholdstare",
+      "chapter": 10,
+      "name": "Kholdstare",
+      "image": "../images/bosses/kholdstare.png",
+      "heart_target": 10,
+      "phase": "adaptive",
+      "helpful_items": [
+        {
+          "id": "fire_rod",
+          "name": "Fire Rod",
+          "penalty": 0,
+          "role": "Χρήσιμο όπλο για την παγωμένη πανοπλία",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "vitreous",
+      "chapter": 11,
+      "name": "Vitreous",
+      "image": "../images/bosses/vitreous.png",
+      "heart_target": 10,
+      "phase": "adaptive",
+      "helpful_items": [
+        {
+          "id": "sword_upgrade",
+          "name": "Αναβάθμιση σπαθιού",
+          "penalty": 6,
+          "role": "Προαιρετική ενίσχυση"
+        }
+      ]
+    },
+    {
+      "id": "trinexx",
+      "chapter": 12,
+      "name": "Trinexx",
+      "image": "../images/bosses/trinexx.png",
+      "heart_target": 11,
+      "phase": "adaptive",
+      "helpful_items": [
+        {
+          "id": "fire_rod",
+          "name": "Fire Rod",
+          "penalty": 10,
+          "role": "Απαραίτητο για τον αυθεντικό μηχανισμό του αρχηγού",
+          "required": true
+        },
+        {
+          "id": "ice_rod",
+          "name": "Ice Rod",
+          "penalty": 10,
+          "role": "Απαραίτητο για τον αυθεντικό μηχανισμό του αρχηγού",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "agahnim_2",
+      "chapter": 13,
+      "name": "Agahnim (δεύτερη αναμέτρηση)",
+      "image": "../images/bosses/agahnim-2.png",
+      "heart_target": 12,
+      "phase": "adaptive",
+      "helpful_items": [
+        {
+          "id": "sword_upgrade",
+          "name": "Αναβάθμιση σπαθιού",
+          "penalty": 5,
+          "role": "Προαιρετική ενίσχυση"
+        }
+      ]
+    },
+    {
+      "id": "ganon",
+      "chapter": 13,
+      "name": "Ganon",
+      "image": "../images/bosses/ganon.png",
+      "heart_target": 14,
+      "phase": "adaptive",
+      "helpful_items": [
+        {
+          "id": "silver_arrows",
+          "name": "Silver Arrows",
+          "penalty": 10,
+          "role": "Απαραίτητα για το τελικό χτύπημα",
+          "required": true
+        },
+        {
+          "id": "sword_upgrade",
+          "name": "Αναβάθμιση σπαθιού",
+          "penalty": 8,
+          "role": "Προαιρετική ενίσχυση"
+        }
+      ]
+    }
+  ]
+}

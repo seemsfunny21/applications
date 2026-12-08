@@ -2,9 +2,15 @@
    The PWAs share a GitHub Pages origin, so caches are strictly namespaced.
    This service worker controls ONLY /applications/. */
 const PREFIX = "applications-shell-";
-const CACHE = PREFIX + "v62-centered-text";
+const CACHE = PREFIX + "v63-zelda-app";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest",
-  "./icon.svg", "./icon-192.png", "./icon-512.png", "./games-hero.svg"];
+  "./icon.svg", "./icon-192.png", "./icon-512.png", "./games-hero.svg",
+  "./zelda/", "./zelda/style.css?v=20261208-1",
+  "./zelda/assets/zelda_map.jpg", "./zelda/assets/inventory_pixel.jpg", "./zelda/assets/scene_zelda.jpg",
+  "./zelda/data/battle_system_v1.json", "./zelda/data/dungeon_audit_v1.json",
+  "./zelda/data/quest_index_v1.json", "./zelda/data/story_scenes_v1.json",
+  "./zelda/data/storybook_v1.json", "./zelda/data/storybook_v2.json",
+  "./zelda/data/storybook_v3.json", "./zelda/data/world_map_manifest_v1.json"];
 
 self.addEventListener("install", event => {
   event.waitUntil(

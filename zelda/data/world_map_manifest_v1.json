@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "edition": "SNES 1991",
+  "status": "GRID_STRUCTURE_VERIFIED_FEATURE_COORDINATES_PENDING",
+  "source": "https://zelda.mtwildwood.net/a-link-to-the-past/map/",
+  "grid": {
+    "columns": 8,
+    "rows": 8,
+    "coordinate_origin": "UNSET_PENDING_SOURCE_MAP_ORIENTATION",
+    "shared_coordinates_between_worlds": true
+  },
+  "worlds": [
+    "light",
+    "dark"
+  ],
+  "feature_types": [
+    "screen",
+    "door",
+    "cave_entrance",
+    "cave_exit",
+    "hole",
+    "dungeon_entrance",
+    "dungeon_exit",
+    "portal",
+    "warp",
+    "shop",
+    "npc",
+    "chest",
+    "heart_piece",
+    "item",
+    "boss",
+    "enemy",
+    "secret"
+  ],
+  "required_feature_fields": [
+    "id",
+    "world",
+    "screen_x",
+    "screen_y",
+    "feature_type",
+    "canonical_name",
+    "source_url",
+    "verification_status"
+  ],
+  "optional_feature_fields": [
+    "local_x",
+    "local_y",
+    "destination_id",
+    "one_way",
+    "requires_items",
+    "requires_story_flags",
+    "available_after_event",
+    "notes"
+  ],
+  "transition_types": [
+    "door",
+    "cave",
+    "hole_drop",
+    "ladder",
+    "stair",
+    "portal",
+    "magic_mirror",
+    "warp",
+    "dungeon_exit",
+    "surface_reentry"
+  ],
+  "rules": [
+    "Light World and Dark World use corresponding positions on the same 8x8 screen grid.",
+    "Never infer screen coordinates from a decorative overview image; use the SNES tile map and source markers.",
+    "Do not calculate a straight-line route across impassable terrain.",
+    "Keep canonical map geometry independent from any future step-to-distance adapter.",
+    "A future adapter may map verified in-game path lengths to real-world distance, but those values are application design parameters, not SNES canon."
+  ],
+  "features": [],
+  "connections": [],
+  "totals": {
+    "worlds": 2,
+    "screens_per_world": 64,
+    "features_verified": 0,
+    "connections_verified": 0
+  }
+}

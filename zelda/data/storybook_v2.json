@@ -1,0 +1,1156 @@
+{
+  "schema_version": 2,
+  "game": "The Legend of Zelda: A Link to the Past",
+  "edition": "SNES 1991",
+  "language": "el",
+  "status": "DETAILED_CHAPTER_SCENES_DRAFT_ALL_13_CHAPTERS_ROUTE_AND_ROOM_AUDIT_PENDING",
+  "design_rules": {
+    "narration": "Πρωτότυπη ελληνική αφήγηση σε ύφος παραμυθιού. Η αφήγηση περιγράφει το πραγματικό παιχνίδι χωρίς αυτούσιους διαλόγους.",
+    "scene_template": [
+      "story",
+      "image_file",
+      "objective",
+      "route_summary",
+      "completion_condition",
+      "rewards"
+    ],
+    "progression": "Τα step_target παραμένουν null μέχρι να καταγραφούν και να επαληθευτούν οι πραγματικές διαδρομές. Δεν μετατρέπουμε αυθαίρετα βήματα σε πρόοδο.",
+    "images": "Δεν ορίζονται εικόνες ως αυθεντικά στιγμιότυπα μέχρι να προστεθούν και να ελεγχθούν πραγματικά καρέ.",
+    "route_status": "Οι περιλήψεις διαδρομών είναι προσχέδια. Για ακριβείς οδηγίες δωματίου-προς-δωμάτιο απαιτείται SNES map audit και διασταύρωση με το walkthrough."
+  },
+  "chapters": [
+    {
+      "chapter": 1,
+      "id": "ch01",
+      "title": "Η νύχτα της διάσωσης",
+      "location": "Link's House · Hyrule Castle · Sewers · Sanctuary",
+      "world": "light",
+      "scenes": [
+        {
+          "id": "ch01_step_01",
+          "title": "Το κάλεσμα μέσα στη νύχτα",
+          "story": "Ο Link ξυπνά από την τηλεπαθητική έκκληση της Zelda. Ο θείος του έχει ήδη φύγει προς το κάστρο και του έχει ζητήσει να μείνει σπίτι.",
+          "objective": "Το Lamp έχει προστεθεί στο inventory και ο Link έχει βγει από το σπίτι.",
+          "route_summary": "Άνοιξε το σεντούκι στο κάτω δεξί μέρος του σπιτιού και πάρε το Lamp. Έπειτα βγες από το σπίτι και κινήσου βόρεια, μέσα στη βροχή, προς το Hyrule Castle.",
+          "completion_condition": "Το Lamp έχει προστεθεί στο inventory και ο Link έχει βγει από το σπίτι.",
+          "rewards": [
+            "Lamp"
+          ],
+          "event_ids": [
+            "lamp_obtained"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_02",
+          "title": "Η κρυφή είσοδος στα τείχη",
+          "story": "Η κύρια πύλη φυλάσσεται και δεν επιτρέπει στον Link να περάσει. Η είσοδος βρίσκεται έξω από τα τείχη, στην ανατολική πλευρά.",
+          "objective": "Ο Link έχει πέσει στο κρυφό πέρασμα κάτω από το τείχος.",
+          "route_summary": "Πέρασε τη γέφυρα μπροστά από το κάστρο. Αντί να επιμείνεις στην κεντρική πύλη, πήγαινε δεξιά και ακολούθησε το στενό μονοπάτι κατά μήκος του ανατολικού τείχους προς τα βόρεια. Στο τέλος θα βρεις έναν μοναχικό θάμνο μέσα σε πέτρινο περίγραμμα. Σήκωσέ τον και πήδηξε στην τρύπα.",
+          "completion_condition": "Ο Link έχει πέσει στο κρυφό πέρασμα κάτω από το τείχος.",
+          "rewards": [],
+          "event_ids": [
+            "castle_secret_entry_found"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_03",
+          "title": "Η τελευταία βοήθεια του θείου",
+          "story": "Μέσα στο πέρασμα ο Link βρίσκει τον θείο του βαριά τραυματισμένο. Καταλαβαίνει ότι δεν μπορεί να συνεχίσει και εμπιστεύεται στον Link τον εξοπλισμό του.",
+          "objective": "Έχουν αποκτηθεί το Fighter's Sword και το Fighter's Shield και ο Link έχει περάσει στην αυλή.",
+          "route_summary": "Προχώρησε μέσα στο πέρασμα και μίλησε στον θείο σου. Πάρε το Fighter's Sword και το Fighter's Shield. Πήγαινε στο μικρό πλευρικό δωμάτιο δεξιά για το σεντούκι με 5 Rupees (με το Lamp ήδη αποκτημένο) και σήκωσε τα δοχεία για αναπλήρωση. Επέστρεψε και ανέβα τη σκάλα προς την αυλή του κάστρου.",
+          "completion_condition": "Έχουν αποκτηθεί το Fighter's Sword και το Fighter's Shield και ο Link έχει περάσει στην αυλή.",
+          "rewards": [
+            "Fighter's Sword",
+            "Fighter's Shield"
+          ],
+          "event_ids": [
+            "uncle_encountered",
+            "fighter_sword_obtained",
+            "fighter_shield_obtained"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_04",
+          "title": "Η κάθοδος στα κελιά",
+          "story": "Ο Link μπαίνει στο κάστρο και κατεβαίνει στα υπόγεια όπου κρατούν τη Zelda. Οι φρουροί φυλάνε τις κλειδωμένες πόρτες και τα στενά περάσματα.",
+          "objective": "Ο Link έχει φτάσει στο βαθύτερο υπόγειο και έχει συλλέξει τον Dungeon Map και το Boomerang.",
+          "route_summary": "Στην αυλή κόψε τους θάμνους που εμποδίζουν την είσοδο και μπες στο κεντρικό κτίριο. Από την αίθουσα εισόδου πήγαινε αριστερά/δυτικά, ακολούθησε το κόκκινο χαλί προς τα βόρεια και κατέβα στο B1. Νίκησε τον μπλε φρουρό για το πρώτο Small Key και άνοιξε το κοντινό σεντούκι για τον Dungeon Map. Χρησιμοποίησε το κλειδί στην κλειδωμένη πόρτα και συνέχισε προς τα κάτω. Στο επόμενο τμήμα νίκησε τον φρουρό για το δεύτερο Small Key και άνοιξε το σεντούκι με το Boomerang. Ακολούθησε το μοναδικό διαθέσιμο πέρασμα προς το βαθύτερο επίπεδο.",
+          "completion_condition": "Ο Link έχει φτάσει στο βαθύτερο υπόγειο και έχει συλλέξει τον Dungeon Map και το Boomerang.",
+          "rewards": [
+            "Dungeon Map",
+            "Boomerang",
+            "Small Keys"
+          ],
+          "event_ids": [
+            "castle_map_obtained",
+            "boomerang_obtained"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_05",
+          "title": "Η απελευθέρωση της Zelda",
+          "story": "Έξω από το κελί στέκεται ο Ball and Chain Trooper. Η Zelda βρίσκεται πίσω από την κλειδωμένη πόρτα και ο Link πρέπει πρώτα να εξουδετερώσει τον δεσμοφύλακα.",
+          "objective": "Ο Ball and Chain Trooper έχει νικηθεί, το Big Key αποκτήθηκε και η Zelda ακολουθεί τον Link.",
+          "route_summary": "Πλησίασε προσεκτικά τον φρουρό. Στο διπλανό ανοιχτό κελί υπάρχουν δοχεία: μπορείς να του πετάξεις δύο για να τον νικήσεις. Εναλλακτικά, ακινητοποίησέ τον με το Boomerang και χτύπησέ τον με το σπαθί ανάμεσα στις επιθέσεις του. Πάρε το Big Key που αφήνει, άνοιξε το κελί και μίλησε στη Zelda. Άνοιξε και το σεντούκι του κελιού· εφόσον έχεις ήδη το Lamp, περιέχει 5 Rupees.",
+          "completion_condition": "Ο Ball and Chain Trooper έχει νικηθεί, το Big Key αποκτήθηκε και η Zelda ακολουθεί τον Link.",
+          "rewards": [
+            "Big Key"
+          ],
+          "event_ids": [
+            "ball_and_chain_trooper_defeated",
+            "zelda_rescued"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_06",
+          "title": "Η επιστροφή στην αίθουσα του θρόνου",
+          "story": "Με τη Zelda ελεύθερη, οι δυο τους πρέπει να επιστρέψουν στην κύρια αίθουσα του κάστρου. Η διαδρομή επιστροφής περνά από τα ίδια υπόγεια, αλλά υπάρχει υπερυψωμένο πέρασμα που συντομεύει ένα τμήμα της.",
+          "objective": "Ο Link και η Zelda έχουν φτάσει στην αίθουσα του θρόνου.",
+          "route_summary": "Γύρισε από τη διαδρομή που ήρθες. Στο δωμάτιο με τους δύο πράσινους στρατιώτες χρησιμοποίησε την υπερυψωμένη πλατφόρμα στη νότια πλευρά: ανέβα τη σκάλα, ακολούθησε το στενό πέρασμα δεξιά, μετά βόρεια και ξανά δεξιά, και πέρασε στο επόμενο δωμάτιο. Συνέχισε προς τα πάνω για να επιστρέψεις στο B1 και έπειτα στον πρώτο όροφο. Διέσχισε την κεντρική αίθουσα και ανέβα τη μεγάλη σκάλα προς το Throne Room.",
+          "completion_condition": "Ο Link και η Zelda έχουν φτάσει στην αίθουσα του θρόνου.",
+          "rewards": [],
+          "event_ids": [
+            "throne_room_reached"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_07",
+          "title": "Το μυστικό πέρασμα πίσω από τον θρόνο",
+          "story": "Η Zelda γνωρίζει έναν κρυφό δρόμο που οδηγεί έξω από το κάστρο. Πίσω από τον θρόνο βρίσκεται ένα βαρύ διακοσμητικό έπιπλο που κρύβει την είσοδο.",
+          "objective": "Το μυστικό πέρασμα έχει ανοίξει και ο Link με τη Zelda έχουν εισέλθει στις κατακόμβες.",
+          "route_summary": "Πήγαινε πίσω από τους δύο θρόνους. Στάσου στην αριστερή πλευρά του μεγάλου διακοσμητικού ραφιού/εμβλήματος και σπρώξ' το προς τα δεξιά. Η Zelda βοηθά να μετακινηθεί και αποκαλύπτεται η μυστική είσοδος. Μπες στο πέρασμα.",
+          "completion_condition": "Το μυστικό πέρασμα έχει ανοίξει και ο Link με τη Zelda έχουν εισέλθει στις κατακόμβες.",
+          "rewards": [],
+          "event_ids": [
+            "secret_passage_opened"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_08",
+          "title": "Η διαδρομή μέσα από τις κατακόμβες",
+          "story": "Το πέρασμα είναι σκοτεινό και γεμάτο μικρούς εχθρούς. Η Zelda ακολουθεί τον Link μέσα από τις κατακόμβες και τους υπονόμους προς το Sanctuary.",
+          "objective": "Ο Link και η Zelda έχουν περάσει τα κλειδωμένα σημεία των υπονόμων και έχουν φτάσει στο δωμάτιο εξόδου.",
+          "route_summary": "Προχώρησε μέσα στα σκοτεινά δωμάτια. Χρησιμοποίησε το Lamp για να φωτίσεις όσα σημεία χρειάζεσαι, χωρίς να ανάβεις υποχρεωτικά κάθε πυρσό. Αντιμετώπισε ή προσπέρασε τα Keese και τα Ropes. Σε ένα σκοτεινό δωμάτιο άνοιξε το σεντούκι για Small Key και χρησιμοποίησέ το στην κλειδωμένη πόρτα προς τον βόρειο διάδρομο. Στους υπονόμους νίκησε τους αρουραίους μέχρι ένας να αφήσει το επόμενο Small Key. Άνοιξε την επόμενη κλειδωμένη πόρτα. Στο δωμάτιο με τα τρία μπλοκ, σπρώξε προς τα βόρεια το επάνω μεσαίο μπλοκ και ανέβα τη σκάλα.",
+          "completion_condition": "Ο Link και η Zelda έχουν περάσει τα κλειδωμένα σημεία των υπονόμων και έχουν φτάσει στο δωμάτιο εξόδου.",
+          "rewards": [
+            "Small Keys"
+          ],
+          "event_ids": [
+            "sewer_keys_obtained"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_09",
+          "title": "Η έξοδος προς το Sanctuary",
+          "story": "Στο τελευταίο δωμάτιο απομένει ένας μηχανισμός που ανοίγει την πόρτα προς το Sanctuary. Μόνο ο σωστός μοχλός ανοίγει τη δίοδο.",
+          "objective": "Η Zelda έχει παραδοθεί στον ιερέα στο Sanctuary και ο Link έχει πάρει το Heart Container.",
+          "route_summary": "Πέρασε από τη νότια πόρτα του ξύλινου δωματίου. Στην αίθουσα με τους δύο μοχλούς πλησίασε τον δεξιό μοχλό, κράτησε το κουμπί ενέργειας και τράβηξε προς τα κάτω. Μην τραβήξεις τον αριστερό, γιατί ενεργοποιεί παγίδα. Πέρασε την πόρτα και μίλησε στον ιερέα. Πριν φύγεις, άνοιξε το μεγάλο σεντούκι πίσω από εκείνον για το Heart Container.",
+          "completion_condition": "Η Zelda έχει παραδοθεί στον ιερέα στο Sanctuary και ο Link έχει πάρει το Heart Container.",
+          "rewards": [
+            "Heart Container"
+          ],
+          "event_ids": [
+            "sanctuary_reached",
+            "sanctuary_heart_container_obtained"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_10",
+          "title": "Lost Woods — πρώτο Piece of Heart",
+          "story": "Μετά τη διάσωση, ο ιερέας κατευθύνει τον Link προς το Kakariko. Πριν από το χωριό, μια σύντομη παράκαμψη στο Lost Woods προσφέρει το πρώτο κομμάτι καρδιάς.",
+          "objective": "Το Piece of Heart 1/24 έχει προστεθεί στη συλλογή.",
+          "route_summary": "Βγες από το Sanctuary, κινήσου δυτικά προς την περιοχή του Kakariko και πριν μπεις στο χωριό στρίψε βόρεια προς το Lost Woods. Απόφυγε τους κλέφτες που περιφέρονται. Εντόπισε τη χαρακτηριστική διάταξη εννέα θάμνων σε τετράγωνο 3×3. Κόψε τον μεσαίο θάμνο, πέσε στην τρύπα και πάρε το Piece of Heart 1/24 από το σεντούκι της σπηλιάς.",
+          "completion_condition": "Το Piece of Heart 1/24 έχει προστεθεί στη συλλογή.",
+          "rewards": [
+            "Piece of Heart 1/24"
+          ],
+          "event_ids": [
+            "heart_piece_01_obtained"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_11",
+          "title": "Το Mushroom στο Lost Woods",
+          "story": "Στο δάσος βρίσκεται ένα Mushroom που θα χρειαστεί για την ανταλλαγή με τη μάγισσα και την απόκτηση του Magic Powder.",
+          "objective": "Το Mushroom έχει συλλεχθεί.",
+          "route_summary": "Συνέχισε προς τα βορειοδυτικά μέσα στο Lost Woods και εντόπισε το Mushroom που βρίσκεται στο έδαφος ανάμεσα στα δέντρα. Σήκωσέ το και κράτησέ το στο inventory. Αγνόησε τα ψεύτικα σπαθιά· το Master Sword δεν είναι ακόμη διαθέσιμο χωρίς τα τρία Pendants.",
+          "completion_condition": "Το Mushroom έχει συλλεχθεί.",
+          "rewards": [
+            "Mushroom"
+          ],
+          "event_ids": [
+            "mushroom_obtained"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_12",
+          "title": "Kakariko — Piece of Heart στο πηγάδι",
+          "story": "Το χωριό κρύβει ένα κομμάτι καρδιάς σε μια υπόγεια μυστική αίθουσα που δεν είναι προσβάσιμη από την κύρια είσοδο του πηγαδιού.",
+          "objective": "Το Piece of Heart 2/24 έχει συλλεχθεί.",
+          "route_summary": "Μπες στο βορειοδυτικό τμήμα του Kakariko. Ανέβα στο υπερυψωμένο έδαφος δίπλα στο πηγάδι και πήδηξε μέσα από πάνω. Άνοιξε τα σεντούκια και σήκωσε τα δοχεία για Rupees και Bombs. Στον βόρειο τοίχο εντόπισε το ραγισμένο σημείο, τοποθέτησε Bomb και πέρασε στο κρυφό δωμάτιο. Άνοιξε το σεντούκι για το Piece of Heart 2/24.",
+          "completion_condition": "Το Piece of Heart 2/24 έχει συλλεχθεί.",
+          "rewards": [
+            "Piece of Heart 2/24"
+          ],
+          "event_ids": [
+            "heart_piece_02_obtained"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_13",
+          "title": "Kakariko — Piece of Heart στο κρησφύγετο του Blind",
+          "story": "Στο παλιό κρησφύγετο του κλέφτη Blind, ένα υπόγειο δωμάτιο με κινούμενα μπλοκ κρύβει ακόμη ένα κομμάτι καρδιάς.",
+          "objective": "Το Piece of Heart 3/24 έχει συλλεχθεί.",
+          "route_summary": "Από το σιντριβάνι πήγαινε ανατολικά προς το χαρακτηριστικό μεγάλο σπίτι στο βόρειο τμήμα του χωριού. Μπες και κατέβα στο υπόγειο. Μετακίνησε τα μπλοκ ώστε να αποκτήσεις πρόσβαση στα τέσσερα σεντούκια με Rupees. Αν μπλοκάρεις, ανέβα και ξανακατέβα τη σκάλα για να επανέλθουν. Τοποθέτησε Bomb στο ραγισμένο βόρειο τοίχο και μπες στο κρυφό δωμάτιο. Άνοιξε το σεντούκι για το Piece of Heart 3/24.",
+          "completion_condition": "Το Piece of Heart 3/24 έχει συλλεχθεί.",
+          "rewards": [
+            "Piece of Heart 3/24"
+          ],
+          "event_ids": [
+            "heart_piece_03_obtained"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_14",
+          "title": "Τα δύο πρώτα Bottles",
+          "story": "Δύο από τα τέσσερα Bottles του παιχνιδιού μπορούν να αποκτηθούν ήδη από την πρώτη επίσκεψη στο Kakariko.",
+          "objective": "Έχουν αποκτηθεί τα Bottle 1/4 και Bottle 2/4.",
+          "route_summary": "Για το Bottle 1/4, βρες τον έμπορο που κάθεται σε χαλί δυτικά από το weathercock και αγόρασέ το για 100 Rupees. Για το Bottle 2/4, πήγαινε στο Tavern στο νότιο τμήμα του χωριού, γύρισε στη βόρεια πλευρά του κτιρίου και μπες από την πίσω είσοδο. Άνοιξε το μοναδικό σεντούκι στο μικρό δωμάτιο.",
+          "completion_condition": "Έχουν αποκτηθεί τα Bottle 1/4 και Bottle 2/4.",
+          "rewards": [
+            "Bottle 1/4",
+            "Bottle 2/4"
+          ],
+          "event_ids": [
+            "bottle_01_obtained",
+            "bottle_02_obtained"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_15",
+          "title": "Το Bug-Catching Net και προμήθειες",
+          "story": "Το άρρωστο αγόρι βόρεια από το Tavern χαρίζει το δίχτυ του στον Link, εφόσον έχει ήδη αποκτήσει τουλάχιστον ένα Bottle.",
+          "objective": "Το Bug-Catching Net έχει αποκτηθεί. Οι δύο κρυφές αποθήκες προμηθειών έχουν ελεγχθεί.",
+          "route_summary": "Αφού πάρεις τουλάχιστον ένα Bottle, μίλησε στο άρρωστο αγόρι στο σπίτι ακριβώς βόρεια από το Tavern και πάρε το Bug-Catching Net. Έπειτα, αν θέλεις να ολοκληρώσεις την προετοιμασία, άνοιξε με Bomb την κρυφή νότια είσοδο της μικρής καλύβας στο νοτιοδυτικό Kakariko για Bombs, Arrows και Rupees. Σε άλλο σπίτι δυτικά από το αγόρι, άνοιξε με Bomb τον ραγισμένο τοίχο για το σεντούκι με 10 Arrows.",
+          "completion_condition": "Το Bug-Catching Net έχει αποκτηθεί. Οι δύο κρυφές αποθήκες προμηθειών έχουν ελεγχθεί.",
+          "rewards": [
+            "Bug-Catching Net",
+            "Bombs",
+            "Arrows"
+          ],
+          "event_ids": [
+            "bug_catching_net_obtained",
+            "kakariko_supplies_checked"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_16",
+          "title": "Kakariko — Piece of Heart στο 15-second game",
+          "story": "Ένα ακόμη Piece of Heart κερδίζεται σε χρονομετρημένη δοκιμασία έξω από το κέντρο του χωριού.",
+          "objective": "Ο αγώνας ολοκληρώθηκε εντός 15 δευτερολέπτων και αποκτήθηκε το Piece of Heart 4/24.",
+          "route_summary": "Βγες νότια από το κέντρο και βρες το μακρύ σπίτι των δύο αδελφών που μαλώνουν. Βάλε Bomb στον εσωτερικό τοίχο που χωρίζει τα δύο μέρη του σπιτιού. Πέρασε στο δυτικό δωμάτιο και βγες από την πίσω έξοδο. Μίλησε στη γυναίκα στην αφετηρία για να ξεκινήσει ο αγώνας. Κόψε ευθεία τους πρώτους θάμνους προς βορρά, πάρε το αριστερό μονοπάτι και χρησιμοποίησε το χαμηλό φράχτη/άκρη νότια από την πινακίδα για συντόμευση. Τερμάτισε μέσα σε 15 δευτερόλεπτα για το Piece of Heart 4/24.",
+          "completion_condition": "Ο αγώνας ολοκληρώθηκε εντός 15 δευτερολέπτων και αποκτήθηκε το Piece of Heart 4/24.",
+          "rewards": [
+            "Piece of Heart 4/24"
+          ],
+          "event_ids": [
+            "heart_piece_04_obtained"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_17",
+          "title": "Ανταλλαγή Mushroom για Magic Powder",
+          "story": "Το Mushroom παραδίδεται στη μάγισσα, η οποία ετοιμάζει το Magic Powder. Το αντικείμενο βρίσκεται διαθέσιμο όταν ο Link επιστρέψει στο κατάστημα.",
+          "objective": "Το Magic Powder έχει συλλεχθεί από τον πάγκο του Magic Shop.",
+          "route_summary": "Από το Kakariko επέστρεψε προς το Sanctuary και συνέχισε ανατολικά μέχρι το Magic Shop. Μίλησε στη μάγισσα έξω από το κατάστημα έχοντας το Mushroom επιλεγμένο. Απομακρύνσου από την οθόνη και επέστρεψε. Μπες στο κατάστημα και πάρε το σακουλάκι που εμφανίζεται στον πάγκο για να αποκτήσεις το Magic Powder.",
+          "completion_condition": "Το Magic Powder έχει συλλεχθεί από τον πάγκο του Magic Shop.",
+          "rewards": [
+            "Magic Powder"
+          ],
+          "event_ids": [
+            "mushroom_traded",
+            "magic_powder_obtained"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        },
+        {
+          "id": "ch01_step_18",
+          "title": "Βρες τον Sahasrahla και κλείσε την προετοιμασία",
+          "story": "Οι κάτοικοι αποκαλύπτουν ότι ο πρεσβύτερος Sahasrahla δεν βρίσκεται στο χωριό. Η πληροφορία αυτή οδηγεί στην επόμενη κύρια αποστολή, το Eastern Palace.",
+          "objective": "Η θέση του Sahasrahla έχει αποκαλυφθεί και ο Link είναι έτοιμος να ξεκινήσει για το Eastern Palace.",
+          "route_summary": "Μίλησε στον εγγονό του Sahasrahla στο Kakariko για να αποκαλύψει τη θέση του πρεσβύτερου στον χάρτη. Το Book of Mudora στη βιβλιοθήκη παραμένει απρόσιτο σε αυτό το στάδιο: θα χρειαστούν τα Pegasus Boots, τα οποία αποκτώνται μετά το Eastern Palace. Μην θεωρήσεις ότι πρέπει να το πάρεις τώρα.",
+          "completion_condition": "Η θέση του Sahasrahla έχει αποκαλυφθεί και ο Link είναι έτοιμος να ξεκινήσει για το Eastern Palace.",
+          "rewards": [],
+          "event_ids": [
+            "sahasrahla_location_revealed"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "EXISTING_ROUTE_DRAFT_REQUIRES_SN​ES_AUDIT"
+        }
+      ]
+    },
+    {
+      "chapter": 2,
+      "id": "ch02",
+      "title": "Eastern Palace",
+      "location": "Ανατολική Hyrule",
+      "world": "light",
+      "scenes": [
+        {
+          "id": "ch02_01",
+          "title": "Sahasrahla και η αναζήτηση του Bow",
+          "story": "Ο Link αφήνει πίσω του το Sanctuary και ακολουθεί τις οδηγίες του Sahasrahla. Η ανατολική πεδιάδα οδηγεί σε έναν αρχαίο ναό, χτισμένο για να δοκιμάσει το θάρρος όσων αναζητούν το Pendant of Courage.",
+          "objective": "Στόχος: Sahasrahla και η αναζήτηση του Bow.",
+          "route_summary": "Αναζήτησε τον Sahasrahla στο ανατολικό τμήμα του Kakariko και άκουσε την κατεύθυνση προς το Eastern Palace. Η είσοδος βρίσκεται στην ανατολική περιοχή της Hyrule, πέρα από τα μονοπάτια και τις γέφυρες της πεδιάδας.",
+          "completion_condition": "Η σκηνή ολοκληρώνεται όταν επιβεβαιωθεί το αντίστοιχο γεγονός στο παιχνίδι.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch02_02",
+          "title": "Bow",
+          "story": "Το Bow είναι το βασικό όπλο από απόσταση. Φύλαξε βέλη για διακόπτες και εχθρούς που δεν πλησιάζουν εύκολα.",
+          "objective": "Στόχος: Bow.",
+          "route_summary": "Το σημάδι του πρώτου Pendant",
+          "completion_condition": "Το βασικό αντικείμενο ή ο μηχανισμός της σκηνής έχει επιβεβαιωθεί.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch02_03",
+          "title": "Η αναμέτρηση με Οι αίθουσες του Eastern Palace συνδυάζουν εχθρούς, δοχεία, διακόπτες και κλειδωμένες πόρτες. Ο Link χρειάζεται να εξερευνήσει κάθε διαθέσιμο κλάδο, να βρει τον χάρτη, την πυξίδα και τα κλειδιά και να ανοίξει τη μεγάλη πόρτα με το Big Key.",
+          "story": "Ακολούθησε τις προσβάσιμες αίθουσες, έλεγξε τα σεντούκια και τα δοχεία, ενεργοποίησε τους διακόπτες και χρησιμοποίησε το Bow όπου χρειάζεται. Η ακριβής σειρά δωματίων θα κλειδώσει μετά την αντιπαραβολή με τον χάρτη του SNES.",
+          "objective": "Αρχηγός: Οι αίθουσες του Eastern Palace συνδυάζουν εχθρούς, δοχεία, διακόπτες και κλειδωμένες πόρτες. Ο Link χρειάζεται να εξερευνήσει κάθε διαθέσιμο κλάδο, να βρει τον χάρτη, την πυξίδα και τα κλειδιά και να ανοίξει τη μεγάλη πόρτα με το Big Key..",
+          "route_summary": "Armos Knights",
+          "completion_condition": "Ο αρχηγός έχει ηττηθεί και έχει συλλεχθεί το αντίστοιχο Pendant ή Crystal.",
+          "rewards": [
+            "Στην αίθουσα του αρχηγού, έξι πέτρινοι ιππότες ζωντανεύουν και κινούνται κυκλικά. Ο Link πρέπει να κρατήσει απόσταση, να διαβάσει την κίνησή τους και να χτυπήσει με το κατάλληλο όπλο. Μετά τη νίκη παίρνει το Pendant of Courage και το Heart Container."
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_BOSS_MECHANICS_AUDIT_PENDING"
+        },
+        {
+          "id": "ch02_04",
+          "title": "Το επόμενο μονοπάτι",
+          "story": "Νίκησε τους Armos Knights, πάρε το Pendant και το Heart Container και επέστρεψε στον Sahasrahla για την επόμενη καθοδήγηση.",
+          "objective": "Συνέχισε στην επόμενη διαθέσιμη περιοχή.",
+          "route_summary": "Η συνέχεια ξεκλειδώνει από την ολοκλήρωση των απαιτούμενων γεγονότων και αντικειμένων. Οι προαιρετικές επιστροφές παραμένουν διαθέσιμες όπου το επιτρέπει το παιχνίδι.",
+          "completion_condition": "Έχει καταγραφεί το Pendant/Crystal ή το τελικό γεγονός του κεφαλαίου.",
+          "rewards": [
+            "Στην αίθουσα του αρχηγού, έξι πέτρινοι ιππότες ζωντανεύουν και κινούνται κυκλικά. Ο Link πρέπει να κρατήσει απόσταση, να διαβάσει την κίνησή τους και να χτυπήσει με το κατάλληλο όπλο. Μετά τη νίκη παίρνει το Pendant of Courage και το Heart Container."
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 3,
+      "id": "ch03",
+      "title": "Desert Palace",
+      "location": "Desert of Mystery",
+      "world": "light",
+      "scenes": [
+        {
+          "id": "ch03_01",
+          "title": "Το βιβλίο των αρχαίων επιγραφών",
+          "story": "Για να ανοίξει ο δρόμος προς το Desert Palace, ο Link χρειάζεται να διαβάσει τα αρχαία σύμβολα που σφραγίζουν την είσοδο. Το Book of Mudora βρίσκεται στη βιβλιοθήκη του Kakariko και η απόκτησή του μετατρέπει μια ακατανόητη επιγραφή σε οδηγία.",
+          "objective": "Στόχος: Το βιβλίο των αρχαίων επιγραφών.",
+          "route_summary": "Πήγαινε στη βιβλιοθήκη του Kakariko και χρησιμοποίησε τα Pegasus Boots για να ρίξεις το βιβλίο από το ψηλό ράφι. Κράτησε το Book of Mudora για την επιγραφή στην έρημο.",
+          "completion_condition": "Η σκηνή ολοκληρώνεται όταν επιβεβαιωθεί το αντίστοιχο γεγονός στο παιχνίδι.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch03_02",
+          "title": "Η πύλη της ερήμου",
+          "story": "Στην έρημο ο Link αναζητά την αρχαία επιγραφή και χρησιμοποιεί το Book of Mudora για να ανοίξει το Desert Palace. Πίσω από την πύλη τον περιμένουν πέτρινες αίθουσες, παγίδες και εχθροί που φυλούν τα περάσματα.",
+          "objective": "Στόχος: Η πύλη της ερήμου.",
+          "route_summary": "Προσέγγισε την κεντρική επιγραφή, διάβασέ την με το βιβλίο και μπες στον ναό. Εξερεύνησε τα διαθέσιμα δωμάτια και συγκέντρωσε τα κλειδιά, τον χάρτη και την πυξίδα.",
+          "completion_condition": "Το βασικό αντικείμενο ή ο μηχανισμός της σκηνής έχει επιβεβαιωθεί.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch03_03",
+          "title": "Η αναμέτρηση με Power Glove",
+          "story": "Στο μεγάλο σεντούκι ο Link βρίσκει το Power Glove. Η νέα του δύναμη επιτρέπει να σηκώνει τους ανοιχτόχρωμους βράχους και να αποκαλύπτει διαδρομές που ήταν κλειστές.",
+          "objective": "Αρχηγός: Power Glove.",
+          "route_summary": "Άνοιξε το μεγάλο σεντούκι με το Big Key και πάρε το Power Glove. Χρησιμοποίησε τη νέα δύναμη όπου ο δρόμος φράζεται από ελαφρούς βράχους.",
+          "completion_condition": "Ο αρχηγός έχει ηττηθεί και έχει συλλεχθεί το αντίστοιχο Pendant ή Crystal.",
+          "rewards": [
+            "Lanmolas"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_BOSS_MECHANICS_AUDIT_PENDING"
+        },
+        {
+          "id": "ch03_04",
+          "title": "Το επόμενο μονοπάτι",
+          "story": "Στο βάθος της ερήμου, οι Lanmolas ξεπροβάλλουν από την άμμο. Ο Link παρακολουθεί τα σημεία όπου αναδύονται και αποφεύγει τις πέτρες που εκτοξεύουν. Όταν η μάχη τελειώσει, αποκτά το Pendant of Power και το Heart Container.",
+          "objective": "Συνέχισε στην επόμενη διαθέσιμη περιοχή.",
+          "route_summary": "Η συνέχεια ξεκλειδώνει από την ολοκλήρωση των απαιτούμενων γεγονότων και αντικειμένων. Οι προαιρετικές επιστροφές παραμένουν διαθέσιμες όπου το επιτρέπει το παιχνίδι.",
+          "completion_condition": "Έχει καταγραφεί το Pendant/Crystal ή το τελικό γεγονός του κεφαλαίου.",
+          "rewards": [
+            "Lanmolas"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 4,
+      "id": "ch04",
+      "title": "Tower of Hera",
+      "location": "Death Mountain",
+      "world": "light",
+      "scenes": [
+        {
+          "id": "ch04_01",
+          "title": "Το μονοπάτι προς το βουνό",
+          "story": "Το τρίτο Pendant περιμένει στην κορυφή του Death Mountain. Ο Link ανεβαίνει σε στενά μονοπάτια, περνά από σπηλιές και συναντά τον ηλικιωμένο άντρα που έχει χαθεί στο βουνό. Η βοήθειά του ανοίγει τον δρόμο προς τις ψηλότερες περιοχές.",
+          "objective": "Στόχος: Το μονοπάτι προς το βουνό.",
+          "route_summary": "Χρησιμοποίησε το Power Glove για να σηκώσεις τους βράχους που φράζουν την ανάβαση. Πέρασε από τις σπηλιές και ακολούθησε το μονοπάτι προς τις γέφυρες και τα ψηλότερα επίπεδα του βουνού.",
+          "completion_condition": "Η σκηνή ολοκληρώνεται όταν επιβεβαιωθεί το αντίστοιχο γεγονός στο παιχνίδι.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch04_02",
+          "title": "Το Magic Mirror",
+          "story": "Στην κορυφή, ο Link συναντά τον άνθρωπο που του εμπιστεύεται το Magic Mirror. Το αντικείμενο αυτό επιτρέπει την επιστροφή στον Light World από αντίστοιχες τοποθεσίες του Dark World και θα γίνει απαραίτητο στο ταξίδι που ακολουθεί.",
+          "objective": "Στόχος: Το Magic Mirror.",
+          "route_summary": "Πάρε το Magic Mirror και κράτησέ το διαθέσιμο. Σημείωσε ότι η χρήση του επιστρέφει τον Link στην αντίστοιχη θέση του Light World.",
+          "completion_condition": "Το βασικό αντικείμενο ή ο μηχανισμός της σκηνής έχει επιβεβαιωθεί.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch04_03",
+          "title": "Η αναμέτρηση με Οι όροφοι του Tower of Hera",
+          "story": "Ο πύργος υψώνεται πάνω από το βουνό. Ο Link ανεβαίνει όροφο τον όροφο, ανοίγει κλειδωμένες πόρτες και αναζητά το μεγάλο σεντούκι. Εκεί βρίσκει το Moon Pearl, το κόσμημα που θα τον προστατεύσει από τη μεταμόρφωση στον Dark World.",
+          "objective": "Αρχηγός: Οι όροφοι του Tower of Hera.",
+          "route_summary": "Εξερεύνησε τους ορόφους, βρες το Big Key και άνοιξε το μεγάλο σεντούκι για το Moon Pearl. Οι ακριβείς συνδέσεις ορόφων και δωματίων παραμένουν υπό έλεγχο.",
+          "completion_condition": "Ο αρχηγός έχει ηττηθεί και έχει συλλεχθεί το αντίστοιχο Pendant ή Crystal.",
+          "rewards": [
+            "Moldorm"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_BOSS_MECHANICS_AUDIT_PENDING"
+        },
+        {
+          "id": "ch04_04",
+          "title": "Το επόμενο μονοπάτι",
+          "story": "Στην κορυφή του πύργου ο Moldorm κινείται γρήγορα πάνω σε μια στενή πλατφόρμα. Ο Link πρέπει να χτυπήσει την ουρά του χωρίς να πέσει από την άκρη. Η νίκη αποκαλύπτει το Pendant of Wisdom και το Heart Container.",
+          "objective": "Συνέχισε στην επόμενη διαθέσιμη περιοχή.",
+          "route_summary": "Η συνέχεια ξεκλειδώνει από την ολοκλήρωση των απαιτούμενων γεγονότων και αντικειμένων. Οι προαιρετικές επιστροφές παραμένουν διαθέσιμες όπου το επιτρέπει το παιχνίδι.",
+          "completion_condition": "Έχει καταγραφεί το Pendant/Crystal ή το τελικό γεγονός του κεφαλαίου.",
+          "rewards": [
+            "Moldorm"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 5,
+      "id": "ch05",
+      "title": "Master Sword και Hyrule Castle Tower",
+      "location": "Lost Woods · Hyrule Castle",
+      "world": "light",
+      "scenes": [
+        {
+          "id": "ch05_01",
+          "title": "Το ιερό σπαθί",
+          "story": "Με τα τρία Pendants ενωμένα, ο Link επιστρέφει στα Lost Woods. Στο ιερό άλσος, το Master Sword περιμένει εκείνον που απέδειξε το θάρρος, τη δύναμη και τη σοφία του. Το σπαθί αναγνωρίζει τον Link και περνά στα χέρια του.",
+          "objective": "Στόχος: Το ιερό σπαθί.",
+          "route_summary": "Ακολούθησε το μονοπάτι μέσα στα Lost Woods προς το ιερό σημείο. Με τα τρία Pendants διαθέσιμα, πλησίασε το Master Sword και σήκωσέ το.",
+          "completion_condition": "Η σκηνή ολοκληρώνεται όταν επιβεβαιωθεί το αντίστοιχο γεγονός στο παιχνίδι.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch05_02",
+          "title": "Η πολιορκία του κάστρου",
+          "story": "Η απόκτηση του Master Sword δεν σταματά τον Agahnim. Ο μάγος έχει εδραιώσει την εξουσία του στο Hyrule Castle και ο Link πρέπει να επιστρέψει για να τον αντιμετωπίσει στον πύργο.",
+          "objective": "Στόχος: Η πολιορκία του κάστρου.",
+          "route_summary": "Επέστρεψε στο Hyrule Castle και αναζήτησε την πρόσβαση προς τον πύργο. Χρησιμοποίησε το Master Sword για να αντιμετωπίσεις ισχυρότερους εχθρούς και να ανοίξεις την πορεία.",
+          "completion_condition": "Το βασικό αντικείμενο ή ο μηχανισμός της σκηνής έχει επιβεβαιωθεί.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch05_03",
+          "title": "Η αναμέτρηση με Οι δοκιμασίες του πύργου",
+          "story": "Οι όροφοι του Hyrule Castle Tower φυλάσσονται από ισχυρούς στρατιώτες και κλειδωμένες πόρτες. Ο Link ανεβαίνει σταδιακά, βρίσκει τα κλειδιά και προχωρά προς την αίθουσα του Agahnim.",
+          "objective": "Αρχηγός: Οι δοκιμασίες του πύργου.",
+          "route_summary": "Εξερεύνησε κάθε διαθέσιμο όροφο, άνοιξε τις κλειδωμένες διαδρομές και προετοιμάσου πριν μπεις στην τελική αίθουσα.",
+          "completion_condition": "Ο αρχηγός έχει ηττηθεί και έχει συλλεχθεί το αντίστοιχο Pendant ή Crystal.",
+          "rewards": [
+            "Agahnim — πρώτη αναμέτρηση"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_BOSS_MECHANICS_AUDIT_PENDING"
+        },
+        {
+          "id": "ch05_04",
+          "title": "Το επόμενο μονοπάτι",
+          "story": "Ο Agahnim επιτίθεται με μαγικές σφαίρες. Ο Link δεν μπορεί να τον νικήσει με απλά χτυπήματα· πρέπει να αποκρούει τις σφαίρες με το σπαθί του και να τις επιστρέφει προς τον μάγο. Όταν ο Agahnim ηττηθεί, ανοίγει μια πύλη προς τον Dark World και ο Link παρασύρεται μέσα της.",
+          "objective": "Συνέχισε στην επόμενη διαθέσιμη περιοχή.",
+          "route_summary": "Η συνέχεια ξεκλειδώνει από την ολοκλήρωση των απαιτούμενων γεγονότων και αντικειμένων. Οι προαιρετικές επιστροφές παραμένουν διαθέσιμες όπου το επιτρέπει το παιχνίδι.",
+          "completion_condition": "Έχει καταγραφεί το Pendant/Crystal ή το τελικό γεγονός του κεφαλαίου.",
+          "rewards": [
+            "Agahnim — πρώτη αναμέτρηση"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 6,
+      "id": "ch06",
+      "title": "Palace of Darkness",
+      "location": "Dark World · Eastern Dark World",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch06_01",
+          "title": "Η πρώτη φυλακισμένη Maiden",
+          "story": "Στον Dark World, η γνώριμη Hyrule έχει αλλάξει. Το Palace of Darkness δεσπόζει στην ανατολική περιοχή και μέσα του κρατείται η πρώτη Maiden. Ο Link πρέπει να βρει την είσοδο και να διασχίσει τις αίθουσες που φυλάσσονται από πλάσματα και παγίδες.",
+          "objective": "Στόχος: Η πρώτη φυλακισμένη Maiden.",
+          "route_summary": "Πέρασε από την περιοχή του Dark World προς το Palace of Darkness. Εξερεύνησε τα εξωτερικά περάσματα και άνοιξε την είσοδο του dungeon.",
+          "completion_condition": "Η σκηνή ολοκληρώνεται όταν επιβεβαιωθεί το αντίστοιχο γεγονός στο παιχνίδι.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch06_02",
+          "title": "Το Magic Hammer",
+          "story": "Στο μεγάλο σεντούκι του παλατιού ο Link βρίσκει το Magic Hammer. Με αυτό μπορεί να χτυπά πασσάλους και να αναποδογυρίζει ορισμένους εχθρούς με σκληρό κέλυφος. Το εργαλείο ανοίγει επίσης νέες διαδρομές στον υπερκόσμο.",
+          "objective": "Στόχος: Το Magic Hammer.",
+          "route_summary": "Βρες το Big Key και άνοιξε το μεγάλο σεντούκι για το Magic Hammer. Επιστροφή σε προηγούμενες περιοχές μπορεί να αποκαλύψει περάσματα που πριν ήταν κλειστά.",
+          "completion_condition": "Το βασικό αντικείμενο ή ο μηχανισμός της σκηνής έχει επιβεβαιωθεί.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch06_03",
+          "title": "Η αναμέτρηση με Ο Helmasaur King",
+          "story": "Ο Helmasaur King προστατεύεται από μια σκληρή μάσκα. Ο Link πρέπει να σπάσει την άμυνα του τέρατος και να χτυπήσει το εκτεθειμένο αδύναμο σημείο. Η νίκη απελευθερώνει την πρώτη Maiden από το Crystal.",
+          "objective": "Αρχηγός: Ο Helmasaur King.",
+          "route_summary": "Σπάσε τη μάσκα με Bombs ή το Magic Hammer, χτύπησε το εκτεθειμένο σημείο και πάρε το Crystal και το Heart Container.",
+          "completion_condition": "Ο αρχηγός έχει ηττηθεί και έχει συλλεχθεί το αντίστοιχο Pendant ή Crystal.",
+          "rewards": [
+            "Crystal 1"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_BOSS_MECHANICS_AUDIT_PENDING"
+        },
+        {
+          "id": "ch06_04",
+          "title": "Το επόμενο μονοπάτι",
+          "story": "Η πρώτη Maiden είναι ελεύθερη. Έξι ακόμη Crystals περιμένουν να σπάσουν.",
+          "objective": "Συνέχισε στην επόμενη διαθέσιμη περιοχή.",
+          "route_summary": "Η συνέχεια ξεκλειδώνει από την ολοκλήρωση των απαιτούμενων γεγονότων και αντικειμένων. Οι προαιρετικές επιστροφές παραμένουν διαθέσιμες όπου το επιτρέπει το παιχνίδι.",
+          "completion_condition": "Έχει καταγραφεί το Pendant/Crystal ή το τελικό γεγονός του κεφαλαίου.",
+          "rewards": [
+            "Crystal 1"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 7,
+      "id": "ch07",
+      "title": "Swamp Palace",
+      "location": "Dark World · Swamp",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch07_01",
+          "title": "Το νερό που ανοίγει τον δρόμο",
+          "story": "Η πρόσβαση στο Swamp Palace εξαρτάται από το νερό του Light World. Ο Link πρέπει να ενεργοποιήσει το floodgate ώστε το νερό να φτάσει στον βάλτο του Dark World. Η μετάβαση ανάμεσα στους δύο κόσμους γίνεται μέρος της ίδιας αποστολής.",
+          "objective": "Στόχος: Το νερό που ανοίγει τον δρόμο.",
+          "route_summary": "Επέστρεψε στον Light World, άνοιξε το floodgate και χρησιμοποίησε το Magic Mirror για να επιστρέψεις στο αντίστοιχο σημείο του Dark World. Προχώρησε προς την είσοδο του Swamp Palace.",
+          "completion_condition": "Η σκηνή ολοκληρώνεται όταν επιβεβαιωθεί το αντίστοιχο γεγονός στο παιχνίδι.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch07_02",
+          "title": "Το Hookshot",
+          "story": "Στο μεγάλο σεντούκι του Swamp Palace βρίσκεται το Hookshot. Με αυτό ο Link μπορεί να τραβιέται προς ξύλινες επιφάνειες και ειδικούς στόχους, να περνά χάσματα και να προσεγγίζει αντικείμενα από απόσταση.",
+          "objective": "Στόχος: Το Hookshot.",
+          "route_summary": "Εξερεύνησε τα δωμάτια του παλατιού, χειρίσου τη στάθμη του νερού και βρες το Big Key για το μεγάλο σεντούκι. Πάρε το Hookshot.",
+          "completion_condition": "Το βασικό αντικείμενο ή ο μηχανισμός της σκηνής έχει επιβεβαιωθεί.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch07_03",
+          "title": "Η αναμέτρηση με Ο Arrghus",
+          "story": "Ο Arrghus προστατεύεται από μικρότερα πλάσματα που περιστρέφονται γύρω του. Ο Link πρέπει να απομακρύνει την προστασία με το Hookshot και στη συνέχεια να επιτεθεί στο κύριο σώμα του τέρατος.",
+          "objective": "Αρχηγός: Ο Arrghus.",
+          "route_summary": "Τράβηξε τα μικρά μάτια με το Hookshot, νίκησέ τα και επιτέθηκε στον Arrghus όταν μείνει εκτεθειμένος. Πάρε το Crystal και το Heart Container.",
+          "completion_condition": "Ο αρχηγός έχει ηττηθεί και έχει συλλεχθεί το αντίστοιχο Pendant ή Crystal.",
+          "rewards": [
+            "Crystal 2"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_BOSS_MECHANICS_AUDIT_PENDING"
+        },
+        {
+          "id": "ch07_04",
+          "title": "Το επόμενο μονοπάτι",
+          "story": "Η δεύτερη Maiden ελευθερώθηκε. Το Hookshot θα βοηθήσει τον Link σε πολλές επόμενες περιοχές.",
+          "objective": "Συνέχισε στην επόμενη διαθέσιμη περιοχή.",
+          "route_summary": "Η συνέχεια ξεκλειδώνει από την ολοκλήρωση των απαιτούμενων γεγονότων και αντικειμένων. Οι προαιρετικές επιστροφές παραμένουν διαθέσιμες όπου το επιτρέπει το παιχνίδι.",
+          "completion_condition": "Έχει καταγραφεί το Pendant/Crystal ή το τελικό γεγονός του κεφαλαίου.",
+          "rewards": [
+            "Crystal 2"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 8,
+      "id": "ch08",
+      "title": "Skull Woods",
+      "location": "Dark World · Skull Woods",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch08_01",
+          "title": "Το δάσος με τις υπόγειες εισόδους",
+          "story": "Στα βόρεια του Dark World, το Skull Woods απλώνεται σαν λαβύρινθος από κρανία, ρίζες και ανοίγματα στο έδαφος. Δεν έχει μία ενιαία είσοδο. Ο Link πρέπει να εξερευνήσει διαφορετικά ανοίγματα και να ενώσει τα υπόγεια τμήματα του δάσους.",
+          "objective": "Στόχος: Το δάσος με τις υπόγειες εισόδους.",
+          "route_summary": "Αναζήτησε τις τρύπες στο έδαφος που οδηγούν στα υπόγεια τμήματα. Χρησιμοποίησε τις εξόδους για να κινηθείς ανάμεσα στις διαφορετικές πλευρές του δάσους.",
+          "completion_condition": "Η σκηνή ολοκληρώνεται όταν επιβεβαιωθεί το αντίστοιχο γεγονός στο παιχνίδι.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch08_02",
+          "title": "Το Fire Rod",
+          "story": "Στα βάθη του Skull Woods ο Link βρίσκει το Fire Rod. Η μαγική φλόγα του ανάβει πυρσούς και καίει μεγάλα εμπόδια, ανοίγοντας τον δρόμο προς την καρδιά του δάσους.",
+          "objective": "Στόχος: Το Fire Rod.",
+          "route_summary": "Ενεργοποίησε τους διακόπτες και βρες το μεγάλο σεντούκι. Πάρε το Fire Rod και χρησιμοποίησέ το στο μεγάλο εμπόδιο που φράζει την κύρια είσοδο.",
+          "completion_condition": "Το βασικό αντικείμενο ή ο μηχανισμός της σκηνής έχει επιβεβαιωθεί.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch08_03",
+          "title": "Η αναμέτρηση με Ο Mothula",
+          "story": "Η αίθουσα του Mothula έχει κινούμενο δάπεδο και αιχμηρές παγίδες στις πλευρές. Το τέρας πετά και επιτίθεται με ενεργειακές βολές. Ο Link χρειάζεται να κρατά τον έλεγχο της θέσης του και να επιτίθεται όταν έχει καθαρό άνοιγμα.",
+          "objective": "Αρχηγός: Ο Mothula.",
+          "route_summary": "Μπες στην αίθουσα του αρχηγού, απόφυγε τις ακίδες και τις βολές και χρησιμοποίησε σπαθί ή Fire Rod. Πάρε το Crystal και το Heart Container.",
+          "completion_condition": "Ο αρχηγός έχει ηττηθεί και έχει συλλεχθεί το αντίστοιχο Pendant ή Crystal.",
+          "rewards": [
+            "Crystal 3"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_BOSS_MECHANICS_AUDIT_PENDING"
+        },
+        {
+          "id": "ch08_04",
+          "title": "Το επόμενο μονοπάτι",
+          "story": "Η τρίτη Maiden είναι ελεύθερη. Το δάσος μένει πίσω, μα το επόμενο Crystal κρύβεται σε μια πόλη κλεφτών.",
+          "objective": "Συνέχισε στην επόμενη διαθέσιμη περιοχή.",
+          "route_summary": "Η συνέχεια ξεκλειδώνει από την ολοκλήρωση των απαιτούμενων γεγονότων και αντικειμένων. Οι προαιρετικές επιστροφές παραμένουν διαθέσιμες όπου το επιτρέπει το παιχνίδι.",
+          "completion_condition": "Έχει καταγραφεί το Pendant/Crystal ή το τελικό γεγονός του κεφαλαίου.",
+          "rewards": [
+            "Crystal 3"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 9,
+      "id": "ch09",
+      "title": "Thieves' Town",
+      "location": "Village of Outcasts · Dark World",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch09_01",
+          "title": "Η γυναίκα στο άγαλμα",
+          "story": "Στο Village of Outcasts, μια γυναίκα φαίνεται παγιδευμένη κάτω από το μεγάλο άγαλμα. Ο Link την ακολουθεί μέσα στο Thieves' Town, πιστεύοντας πως πρόκειται για την επόμενη Maiden. Το dungeon όμως κρύβει μια εξαπάτηση.",
+          "objective": "Στόχος: Η γυναίκα στο άγαλμα.",
+          "route_summary": "Μπες στο άνοιγμα κάτω από το άγαλμα και εξερεύνησε το Thieves' Town. Βρες τη γυναίκα και συνόδευσέ την μέσα από τα δωμάτια, χωρίς να παραλείψεις τα περάσματα που οδηγούν στο μεγάλο σεντούκι.",
+          "completion_condition": "Η σκηνή ολοκληρώνεται όταν επιβεβαιωθεί το αντίστοιχο γεγονός στο παιχνίδι.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch09_02",
+          "title": "Η παγίδα του Blind",
+          "story": "Η γυναίκα δεν είναι αυτό που φαίνεται. Ο Blind, ο αρχηγός των κλεφτών, έχει μεταμφιεστεί και η αληθινή μάχη αποκαλύπτεται στην αίθουσα του αρχηγού. Η σκηνή μετατρέπεται από αποστολή διάσωσης σε αναμέτρηση με έναν εχθρό που κρύβει την ταυτότητά του.",
+          "objective": "Στόχος: Η παγίδα του Blind.",
+          "route_summary": "Ολοκλήρωσε τη διαδρομή του dungeon, άνοιξε το μεγάλο σεντούκι και προχώρησε στην αίθουσα του αρχηγού. Η ακριβής σειρά δωματίων και η θέση των κλειδιών θα επαληθευτούν ξεχωριστά.",
+          "completion_condition": "Το βασικό αντικείμενο ή ο μηχανισμός της σκηνής έχει επιβεβαιωθεί.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch09_03",
+          "title": "Η αναμέτρηση με Blind",
+          "story": "Ο Blind επιτίθεται με το κεφάλι του και η μάχη εξελίσσεται σε διαδοχικές φάσεις. Ο Link πρέπει να αποφεύγει τις επιθέσεις και να χτυπά όταν το κεφάλι είναι ευάλωτο. Με τη νίκη, αποκαλύπτεται η αληθινή Maiden και ελευθερώνεται από το τέταρτο Crystal.",
+          "objective": "Αρχηγός: Blind.",
+          "route_summary": "Νίκησε τον Blind, πάρε το Crystal και το Heart Container.",
+          "completion_condition": "Ο αρχηγός έχει ηττηθεί και έχει συλλεχθεί το αντίστοιχο Pendant ή Crystal.",
+          "rewards": [
+            "Crystal 4"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_BOSS_MECHANICS_AUDIT_PENDING"
+        },
+        {
+          "id": "ch09_04",
+          "title": "Το επόμενο μονοπάτι",
+          "story": "Τέσσερις Maidens έχουν ελευθερωθεί. Η επόμενη φυλακή βρίσκεται μέσα στον πάγο.",
+          "objective": "Συνέχισε στην επόμενη διαθέσιμη περιοχή.",
+          "route_summary": "Η συνέχεια ξεκλειδώνει από την ολοκλήρωση των απαιτούμενων γεγονότων και αντικειμένων. Οι προαιρετικές επιστροφές παραμένουν διαθέσιμες όπου το επιτρέπει το παιχνίδι.",
+          "completion_condition": "Έχει καταγραφεί το Pendant/Crystal ή το τελικό γεγονός του κεφαλαίου.",
+          "rewards": [
+            "Crystal 4"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 10,
+      "id": "ch10",
+      "title": "Ice Palace",
+      "location": "Dark World · Ice Lake",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch10_01",
+          "title": "Η είσοδος στον παγωμένο ναό",
+          "story": "Ο Link φτάνει στην παγωμένη λίμνη και αναζητά την είσοδο του Ice Palace. Το εσωτερικό του ναού είναι ολισθηρό, γεμάτο παγωμένες επιφάνειες και διαδρόμους που απαιτούν προσεκτική κίνηση.",
+          "objective": "Στόχος: Η είσοδος στον παγωμένο ναό.",
+          "route_summary": "Προσέγγισε την είσοδο του Ice Palace και κατέβα στα παγωμένα επίπεδα. Χρησιμοποίησε φωτιά όπου χρειάζεται για να αντιμετωπίσεις παγωμένα εμπόδια και εχθρούς.",
+          "completion_condition": "Η σκηνή ολοκληρώνεται όταν επιβεβαιωθεί το αντίστοιχο γεγονός στο παιχνίδι.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch10_02",
+          "title": "Η πορεία μέσα στον πάγο",
+          "story": "Το dungeon απλώνεται σε πολλούς ορόφους. Ο Link πρέπει να μετακινήσει μπλοκ, να ανοίξει κλειδωμένες πόρτες και να αλλάξει τη διαδρομή του ανάμεσα σε πάνω και κάτω επίπεδα. Η σωστή σειρά ενεργειών είναι σημαντικότερη από τη δύναμη.",
+          "objective": "Στόχος: Η πορεία μέσα στον πάγο.",
+          "route_summary": "Αναζήτησε τα κλειδιά και το Big Key, χρησιμοποίησε τους διακόπτες και τα μπλοκ για να ανοίξεις την κάθοδο. Η ακριβής ακολουθία δωματίων θα καταγραφεί από τον SNES χάρτη.",
+          "completion_condition": "Το βασικό αντικείμενο ή ο μηχανισμός της σκηνής έχει επιβεβαιωθεί.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch10_03",
+          "title": "Η αναμέτρηση με Kholdstare",
+          "story": "Ο Kholdstare προστατεύεται αρχικά από ένα κέλυφος πάγου. Ο Link πρέπει να το λιώσει με κατάλληλη επίθεση και έπειτα να αντιμετωπίσει τις μορφές που αποκαλύπτονται. Η μάχη απαιτεί να κινείται διαρκώς και να αποφεύγει τις πτώσεις πάγου.",
+          "objective": "Αρχηγός: Kholdstare.",
+          "route_summary": "Λιώσε το παγωμένο κέλυφος με Fire Rod ή Bombos και νίκησε τις μορφές του Kholdstare. Πάρε το Crystal και το Heart Container.",
+          "completion_condition": "Ο αρχηγός έχει ηττηθεί και έχει συλλεχθεί το αντίστοιχο Pendant ή Crystal.",
+          "rewards": [
+            "Crystal 5"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_BOSS_MECHANICS_AUDIT_PENDING"
+        },
+        {
+          "id": "ch10_04",
+          "title": "Το επόμενο μονοπάτι",
+          "story": "Η πέμπτη Maiden ελευθερώθηκε. Απομένουν δύο, και το επόμενο μονοπάτι περνά από την ομίχλη του Misery Mire.",
+          "objective": "Συνέχισε στην επόμενη διαθέσιμη περιοχή.",
+          "route_summary": "Η συνέχεια ξεκλειδώνει από την ολοκλήρωση των απαιτούμενων γεγονότων και αντικειμένων. Οι προαιρετικές επιστροφές παραμένουν διαθέσιμες όπου το επιτρέπει το παιχνίδι.",
+          "completion_condition": "Έχει καταγραφεί το Pendant/Crystal ή το τελικό γεγονός του κεφαλαίου.",
+          "rewards": [
+            "Crystal 5"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 11,
+      "id": "ch11",
+      "title": "Misery Mire",
+      "location": "Dark World · Swamp of Evil",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch11_01",
+          "title": "Η σφραγίδα της καταιγίδας",
+          "story": "Η είσοδος του Misery Mire είναι κρυμμένη πίσω από μια μαγική σφραγίδα. Ο Link πρέπει να χρησιμοποιήσει το Ether Medallion στο σωστό σημείο για να αποκαλύψει τον δρόμο προς το dungeon.",
+          "objective": "Στόχος: Η σφραγίδα της καταιγίδας.",
+          "route_summary": "Βεβαιώσου ότι έχεις το Ether Medallion και ενεργοποίησέ το στο σύμβολο έξω από το Misery Mire. Μπες στο dungeon όταν ανοίξει η είσοδος.",
+          "completion_condition": "Η σκηνή ολοκληρώνεται όταν επιβεβαιωθεί το αντίστοιχο γεγονός στο παιχνίδι.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch11_02",
+          "title": "Το Cane of Somaria",
+          "story": "Στο εσωτερικό, ο Link βρίσκει το Cane of Somaria. Το μαγικό ραβδί δημιουργεί ένα συμπαγές μπλοκ, το οποίο μπορεί να τοποθετηθεί σε διακόπτες και να χρησιμοποιηθεί για να ενεργοποιήσει μηχανισμούς. Το εργαλείο είναι απαραίτητο για να συνεχίσει βαθύτερα.",
+          "objective": "Στόχος: Το Cane of Somaria.",
+          "route_summary": "Εξερεύνησε τα δωμάτια και βρες το μεγάλο σεντούκι. Χρησιμοποίησε το Cane of Somaria σε διακόπτες και μηχανισμούς που απαιτούν βάρος ή ενεργοποίηση.",
+          "completion_condition": "Το βασικό αντικείμενο ή ο μηχανισμός της σκηνής έχει επιβεβαιωθεί.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch11_03",
+          "title": "Η αναμέτρηση με Vitreous",
+          "story": "Ο Vitreous είναι ένα τεράστιο μάτι που περιβάλλεται από μικρότερα μάτια. Ο Link πρέπει να αντιμετωπίσει πρώτα τα μικρότερα πλάσματα και να εκμεταλλευτεί τα ανοίγματα για να χτυπήσει τον αρχηγό.",
+          "objective": "Αρχηγός: Vitreous.",
+          "route_summary": "Νίκησε τα μικρότερα μάτια και έπειτα χτύπησε τον Vitreous. Πάρε το Crystal και το Heart Container.",
+          "completion_condition": "Ο αρχηγός έχει ηττηθεί και έχει συλλεχθεί το αντίστοιχο Pendant ή Crystal.",
+          "rewards": [
+            "Crystal 6"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_BOSS_MECHANICS_AUDIT_PENDING"
+        },
+        {
+          "id": "ch11_04",
+          "title": "Το επόμενο μονοπάτι",
+          "story": "Έξι Maidens είναι πλέον ελεύθερες. Μόνο το Turtle Rock κρατά την τελευταία.",
+          "objective": "Συνέχισε στην επόμενη διαθέσιμη περιοχή.",
+          "route_summary": "Η συνέχεια ξεκλειδώνει από την ολοκλήρωση των απαιτούμενων γεγονότων και αντικειμένων. Οι προαιρετικές επιστροφές παραμένουν διαθέσιμες όπου το επιτρέπει το παιχνίδι.",
+          "completion_condition": "Έχει καταγραφεί το Pendant/Crystal ή το τελικό γεγονός του κεφαλαίου.",
+          "rewards": [
+            "Crystal 6"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 12,
+      "id": "ch12",
+      "title": "Turtle Rock",
+      "location": "Dark World · Dark Death Mountain",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch12_01",
+          "title": "Το βουνό της χελώνας",
+          "story": "Στο Dark Death Mountain, η είσοδος του Turtle Rock σφραγίζεται από αρχαία μαγεία. Ο Link πρέπει να χρησιμοποιήσει το Quake Medallion για να ανοίξει το στόμιο του dungeon. Η περιοχή είναι γεμάτη επικίνδυνα περάσματα και απόκρημνες πλατφόρμες.",
+          "objective": "Στόχος: Το βουνό της χελώνας.",
+          "route_summary": "Ανέβα στο Dark Death Mountain και εντόπισε το σύμβολο της εισόδου. Χρησιμοποίησε το Quake Medallion για να ανοίξεις το Turtle Rock.",
+          "completion_condition": "Η σκηνή ολοκληρώνεται όταν επιβεβαιωθεί το αντίστοιχο γεγονός στο παιχνίδι.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch12_02",
+          "title": "Οι σωλήνες και το Mirror Shield",
+          "story": "Το Turtle Rock είναι ένας από τους πιο σύνθετους λαβυρίνθους. Οι μαγικοί σωλήνες μεταφέρουν τον Link ανάμεσα σε απομακρυσμένα δωμάτια. Στο μεγάλο σεντούκι βρίσκει το Mirror Shield, που αποκρούει ισχυρότερες ακτίνες και επιθέσεις.",
+          "objective": "Στόχος: Οι σωλήνες και το Mirror Shield.",
+          "route_summary": "Χαρτογράφησε τις εξόδους των σωλήνων, βρες το Big Key και άνοιξε το μεγάλο σεντούκι για το Mirror Shield. Έλεγξε κάθε κλάδο πριν κατέβεις προς τον αρχηγό.",
+          "completion_condition": "Το βασικό αντικείμενο ή ο μηχανισμός της σκηνής έχει επιβεβαιωθεί.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch12_03",
+          "title": "Η αναμέτρηση με Trinexx",
+          "story": "Ο Trinexx έχει τρία κεφάλια: ένα παγωμένο, ένα πύρινο και ένα κεντρικό. Ο Link πρέπει να χρησιμοποιήσει Ice Rod και Fire Rod στα αντίστοιχα κεφάλια, να εκμεταλλευτεί τα ανοίγματα και να χτυπήσει τον εκτεθειμένο πυρήνα.",
+          "objective": "Αρχηγός: Trinexx.",
+          "route_summary": "Χρησιμοποίησε Ice Rod και Fire Rod για τα αντίστοιχα κεφάλια και επιτέθηκε στο κεντρικό σώμα όταν αποκαλυφθεί. Πάρε το τελευταίο Crystal και το Heart Container.",
+          "completion_condition": "Ο αρχηγός έχει ηττηθεί και έχει συλλεχθεί το αντίστοιχο Pendant ή Crystal.",
+          "rewards": [
+            "Crystal 7"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_BOSS_MECHANICS_AUDIT_PENDING"
+        },
+        {
+          "id": "ch12_04",
+          "title": "Το επόμενο μονοπάτι",
+          "story": "Και οι επτά Maidens έχουν ελευθερωθεί. Η δύναμή τους μπορεί πλέον να ανοίξει τον δρόμο προς τον Ganon.",
+          "objective": "Συνέχισε στην επόμενη διαθέσιμη περιοχή.",
+          "route_summary": "Η συνέχεια ξεκλειδώνει από την ολοκλήρωση των απαιτούμενων γεγονότων και αντικειμένων. Οι προαιρετικές επιστροφές παραμένουν διαθέσιμες όπου το επιτρέπει το παιχνίδι.",
+          "completion_condition": "Έχει καταγραφεί το Pendant/Crystal ή το τελικό γεγονός του κεφαλαίου.",
+          "rewards": [
+            "Crystal 7"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        }
+      ]
+    },
+    {
+      "chapter": 13,
+      "id": "ch13",
+      "title": "Ganon's Tower και Pyramid of Power",
+      "location": "Dark World · Ganon's Tower",
+      "world": "dark",
+      "scenes": [
+        {
+          "id": "ch13_01",
+          "title": "Το άνοιγμα του πύργου",
+          "story": "Με τα επτά Crystals συγκεντρωμένα, οι Maidens αποκαλύπτουν την πρόσβαση στο Ganon's Tower. Ο Link μπαίνει στον τελευταίο μεγάλο λαβύρινθο, όπου κάθε όροφος δοκιμάζει όσα έμαθε σε όλη την περιπέτεια.",
+          "objective": "Στόχος: Το άνοιγμα του πύργου.",
+          "route_summary": "Επέστρεψε στην κορυφή της περιοχής όπου βρίσκεται η είσοδος του Ganon's Tower. Με τα επτά Crystals διαθέσιμα, άνοιξε τον δρόμο και μπες στον πύργο.",
+          "completion_condition": "Η σκηνή ολοκληρώνεται όταν επιβεβαιωθεί το αντίστοιχο γεγονός στο παιχνίδι.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch13_02",
+          "title": "Οι τελευταίες δοκιμασίες",
+          "story": "Ο πύργος συνδυάζει δύσκολους εχθρούς, κλειδωμένες πόρτες, παγίδες και διαδρομές που απαιτούν εργαλεία από προηγούμενα dungeons. Ο Link πρέπει να χρησιμοποιήσει σωστά το Hookshot, τα Rods, το Hammer και τα υπόλοιπα αντικείμενα. Στο μεγάλο σεντούκι του πύργου βρίσκει το Red Mail.",
+          "objective": "Στόχος: Οι τελευταίες δοκιμασίες.",
+          "route_summary": "Εξερεύνησε όλους τους ορόφους, συγκέντρωσε τα κλειδιά και πάρε το Red Mail από το μεγάλο σεντούκι. Προετοιμάσου για τη δεύτερη αναμέτρηση με τον Agahnim.",
+          "completion_condition": "Το βασικό αντικείμενο ή ο μηχανισμός της σκηνής έχει επιβεβαιωθεί.",
+          "rewards": [],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        },
+        {
+          "id": "ch13_03",
+          "title": "Η αναμέτρηση με Agahnim — δεύτερη αναμέτρηση",
+          "story": "Ο Agahnim επιστρέφει για μια τελευταία αναμέτρηση. Όπως και πριν, ο Link πρέπει να αποκρούει τις μαγικές σφαίρες και να τις επιστρέφει προς τον μάγο. Όταν ο Agahnim ηττηθεί, ο Ganon μετατρέπεται σε νυχτερίδα και πετά προς την Pyramid of Power.",
+          "objective": "Αρχηγός: Agahnim — δεύτερη αναμέτρηση.",
+          "route_summary": "Νίκησε τον Agahnim και ακολούθησε τη σκοτεινή μορφή του Ganon προς την Pyramid of Power.",
+          "completion_condition": "Ο αρχηγός έχει ηττηθεί και έχει συλλεχθεί το αντίστοιχο Pendant ή Crystal.",
+          "rewards": [
+            "Η προετοιμασία για το τέλος"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_BOSS_MECHANICS_AUDIT_PENDING"
+        },
+        {
+          "id": "ch13_04",
+          "title": "Το επόμενο μονοπάτι",
+          "story": "Πριν από την τελική μάχη, ο Link μπορεί να αναζητήσει τη Great Fairy στην Pyramid Fairy και να αναβαθμίσει το σπαθί και τα βέλη του. Τα Silver Arrows είναι απαραίτητα για το τελικό χτύπημα στον Ganon.",
+          "objective": "Συνέχισε στην επόμενη διαθέσιμη περιοχή.",
+          "route_summary": "Η συνέχεια ξεκλειδώνει από την ολοκλήρωση των απαιτούμενων γεγονότων και αντικειμένων. Οι προαιρετικές επιστροφές παραμένουν διαθέσιμες όπου το επιτρέπει το παιχνίδι.",
+          "completion_condition": "Έχει καταγραφεί το Pendant/Crystal ή το τελικό γεγονός του κεφαλαίου.",
+          "rewards": [
+            "Η προετοιμασία για το τέλος"
+          ],
+          "image_file": null,
+          "step_target": null,
+          "verification_status": "NARRATIVE_DRAFT_ROUTE_AUDIT_PENDING"
+        }
+      ]
+    }
+  ],
+  "completion_checklists": [
+    {
+      "id": "heart_pieces",
+      "title": "24 Pieces of Heart",
+      "target": 24,
+      "items": [],
+      "status": "LOCATION_AUDIT_PENDING"
+    },
+    {
+      "id": "bottles",
+      "title": "4 Bottles",
+      "target": 4,
+      "items": [],
+      "status": "LOCATION_AUDIT_PENDING"
+    },
+    {
+      "id": "crystals",
+      "title": "7 Crystals",
+      "target": 7,
+      "items": [],
+      "status": "CHAPTER_REWARDS"
+    },
+    {
+      "id": "pendants",
+      "title": "3 Pendants",
+      "target": 3,
+      "items": [],
+      "status": "CHAPTER_REWARDS"
+    },
+    {
+      "id": "equipment",
+      "title": "Όλα τα βασικά αντικείμενα και οι αναβαθμίσεις",
+      "target": null,
+      "items": [],
+      "status": "ITEM_LOCATION_AUDIT_PENDING"
+    },
+    {
+      "id": "medallions",
+      "title": "Bombos · Ether · Quake",
+      "target": 3,
+      "items": [],
+      "status": "LOCATION_AUDIT_PENDING"
+    },
+    {
+      "id": "capacity",
+      "title": "Αναβαθμίσεις Bomb και Arrow capacity",
+      "target": null,
+      "items": [],
+      "status": "LOCATION_AUDIT_PENDING"
+    },
+    {
+      "id": "fairies",
+      "title": "Great Fairy και νεράιδες σε Bottles",
+      "target": null,
+      "items": [],
+      "status": "LOCATION_AUDIT_PENDING"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Zelda Dungeon — A Link to the Past 100% Walkthrough",
+      "url": "https://www.zeldadungeon.net/a-link-to-the-past-walkthrough/",
+      "scope": "Κεφάλαια, dungeons, bosses και συλλεκτικά."
+    },
+    {
+      "title": "Zelda Central — A Link to the Past Walkthrough",
+      "url": "https://zeldacentral.com/games/a-link-to-the-past/walkthrough/",
+      "scope": "100% route, heart pieces, bottles, puzzles και rewards."
+    },
+    {
+      "title": "Nintendo SNES Classic Manual",
+      "url": "https://www.nintendo.co.jp/clvs/manuals/common/pdf/CLV-P-SAAEE.pdf",
+      "scope": "Βασικοί κανόνες dungeons, Pendants και Crystals."
+    },
+    {
+      "title": "SweetJohnnyCage — Full 100% Narrated Walkthrough",
+      "url": "https://www.youtube.com/watch?v=fx4G8egJzpg",
+      "scope": "Δεύτερη οπτικοακουστική αναφορά για ακολουθία 100%."
+    }
+  ]
+}

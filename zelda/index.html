@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#06100e" />
+<title>Zelda Traveler — Step by Step... A Legendary Journey</title>
+<link rel="stylesheet" href="./style.css?v=20261208-1">
+</head>
+<body>
+
+<div class="app-shell">
+  <svg class="leaf tl" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/><path d="M8,38 C12,24 24,18 36,20 C28,30 20,38 8,38 Z" fill="#52a33b" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf tr" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/><path d="M8,38 C12,24 24,18 36,20 C28,30 20,38 8,38 Z" fill="#52a33b" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf ml" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf mr" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf bl" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+  <svg class="leaf br" viewBox="0 0 48 48"><path d="M4,24 C10,8 28,6 42,10 C32,22 22,30 4,24 Z" fill="#3a7d2c" stroke="#183812" stroke-width="2"/></svg>
+
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <div class="emblem-plaque">
+      <svg class="triforce-mini" viewBox="0 0 60 50">
+        <polygon points="30,3 17,25 43,25" fill="#ffd859" stroke="#7a4e08" stroke-width="2"/>
+        <polygon points="17,25 4,47 30,47" fill="#f5be36" stroke="#7a4e08" stroke-width="2"/>
+        <polygon points="43,25 30,47 56,47" fill="#f5be36" stroke="#7a4e08" stroke-width="2"/>
+      </svg>
+      <div class="logo-zelda">ZELDA</div>
+      <div class="logo-traveler">TRAVELER</div>
+    </div>
+
+    <div class="subtitle-box">
+      <p>Step by Step...<br/>A Legendary Journey</p>
+      <svg class="fairy-orb" viewBox="0 0 64 64">
+        <path d="M32,30 C16,14 4,18 10,32 C14,38 24,35 32,32 Z" fill="rgba(180,240,255,0.75)"/>
+        <path d="M32,30 C48,14 60,18 54,32 C50,38 40,35 32,32 Z" fill="rgba(180,240,255,0.75)"/>
+        <path d="M32,34 C20,38 14,48 22,52 C27,54 30,44 32,36 Z" fill="rgba(150,230,255,0.6)"/>
+        <path d="M32,34 C44,38 50,48 42,52 C37,54 34,44 32,36 Z" fill="rgba(150,230,255,0.6)"/>
+        <circle cx="32" cy="32" r="13" fill="rgba(88,213,255,0.35)"/>
+        <circle cx="32" cy="32" r="7" fill="#ffffff"/>
+      </svg>
+    </div>
+  </header>
+
+  <!-- MAP TAB: shown only from the bottom navigation -->
+  <div class="tab-view map-tab" id="tab-map">
+  <!-- TOP MAP FRAME -->
+  <section class="parchment-panel">
+    <div class="map-viewport" id="mapViewport">
+      <img class="world-map-img" src="./assets/zelda_map.jpg" alt="Hyrule Map" />
+      <svg class="route-svg" id="routeSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polyline id="routeLine" points="" fill="none" stroke="#ffe066" stroke-width="1.3" stroke-dasharray="2.4,1.6" stroke-linecap="round" />
+      </svg>
+      <svg class="compass-rose" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="24" fill="rgba(42,27,10,0.55)" stroke="#f7cf68" stroke-width="2"/>
+        <polygon points="32,6 37,27 32,32 27,27" fill="#ffd966"/>
+        <polygon points="32,58 37,37 32,32 27,37" fill="#b88428"/>
+        <polygon points="6,32 27,27 32,32 27,37" fill="#b88428"/>
+        <polygon points="58,32 37,27 32,32 37,37" fill="#ffd966"/>
+        <circle cx="32" cy="32" r="4" fill="#fff0b8" stroke="#634008" stroke-width="1.5"/>
+      </svg>
+
+      <div class="link-marker" id="linkMarker" hidden style="left: 22%; top: 74%;">
+        <div class="marker-arrow"></div>
+        <div class="link-sprite-dot">L</div>
+      </div>
+    </div>
+  </section>
+  <div class="map-position-status" id="mapPositionStatus">ΘΕΣΗ LINK: ΑΝΑΜΟΝΗ ΣΥΓΧΡΟΝΙΣΜΟΥ</div>
+
+  <!-- MIDDLE STATS RIBBON -->
+  <section class="stats-ribbon">
+    <div class="stat-cell">
+      <svg width="24" height="24" viewBox="0 0 32 32">
+        <path d="M5,22 L27,22 L27,25 L5,25 Z" fill="#d9c39e"/>
+        <path d="M6,22 L8,11 L15,11 L19,16 L26,18 L27,22 Z" fill="#9c6b3b" stroke="#3b230d" stroke-width="1.5"/>
+      </svg>
+      <div>
+        <div class="stat-big" id="stepsDisplay">—</div>
+        <div class="stat-sub">Βήματα σήμερα · Activity</div><div class="stat-sub" id="activitySyncStatus">Αναμονή σύνδεσης Activity</div>
+      </div>
+    </div>
+
+    <div class="stat-cell center">
+      <svg width="24" height="20" viewBox="0 0 60 50">
+        <polygon points="30,3 17,25 43,25" fill="#ffd859" stroke="#663e06" stroke-width="2"/>
+        <polygon points="17,25 4,47 30,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/>
+        <polygon points="43,25 30,47 56,47" fill="#eab02e" stroke="#663e06" stroke-width="2"/>
+      </svg>
+      <div class="stat-sub" id="goalDisplay">Προορισμός: Hyrule Castle</div>
+    </div>
+
+    <div class="stat-cell right">
+      <div>
+        <div class="stat-sub">Κεφάλαιο</div>
+        <div class="stat-big" id="stageDisplay">01</div>
+      </div>
+    </div>
+  </section>
+
+  </div>
+
+  <!-- BOTTOM DYNAMIC PARCHMENT CARD -->
+  <main class="parchment-panel">
+    <div class="tab-view active" id="tab-chronicle">
+      <div class="quest-banner">
+        <h2 id="questBannerText">ΚΕΦΑΛΑΙΟ 01 – Η ΔΙΑΣΩΣΗ ΤΗΣ ZELDA</h2>
+      </div>
+
+      <div class="quest-split story-only">
+        <div class="story-copy">
+          <div>
+            <p id="storyLine1">Μέσα στη νύχτα, ο Link ξεκινά από το σπίτι του και κατευθύνεται προς το Hyrule Castle, ακολουθώντας το κάλεσμα της Zelda.</p>
+            <p id="storyLine2">Βρες τη Zelda, ελευθέρωσέ την και συνόδευσέ την με ασφάλεια στο Sanctuary.</p>
+          </div>
+          <div class="divider-ornament">── ◇ ──</div>
+        </div>
+      </div>
+
+
+      <figure class="story-scene-card">
+        <div class="story-scene-image" id="storySceneImage">
+          <span id="storySceneFallback">ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ ΣΚΗΝΗΣ · ΑΝΑΜΟΝΗ ΕΙΚΟΝΑΣ</span>
+          <img id="storySceneImg" alt="Στιγμιότυπο από την τρέχουσα σκηνή του A Link to the Past" hidden />
+        </div>
+        <figcaption class="story-scene-caption" id="storySceneCaption">Η εικόνα της τρέχουσας σκηνής θα εμφανίζεται εδώ.</figcaption>
+      </figure>
+
+      <section class="boss-panel" id="bossPanel" hidden>
+        <div class="boss-panel-head">ΠΡΙΝ ΑΠΟ ΤΗΝ ΑΝΑΜΕΤΡΗΣΗ</div>
+        <div class="boss-art" id="bossArt">
+          <div class="boss-art-fallback" id="bossArtFallback">ΑΡΧΗΓΟΣ</div>
+          <img id="bossImage" alt="Εικόνα αρχηγού" hidden />
+        </div>
+        <div class="boss-probability">
+          <div class="boss-probability-value" id="bossProbability">—%</div>
+          <div class="boss-probability-label">ΠΙΘΑΝΟΤΗΤΑ ΝΙΚΗΣ</div>
+          <div class="boss-probability-track"><div class="boss-probability-fill" id="bossProbabilityFill"></div></div>
+        </div>
+        <div class="boss-details">
+          <div class="boss-stat-row"><span>Καρδιές Link</span><strong id="bossHeartSummary">—</strong></div>
+          <div class="boss-stat-row"><span>Υποστηρικτικά αντικείμενα</span><strong id="bossItemSummary">—</strong></div>
+          <div class="boss-stat-row"><span>Fairies σε μπουκάλια</span><strong id="bossFairySummary">0</strong></div>
+          <div class="boss-prep">
+            <h3>ΠΡΟΕΤΟΙΜΑΣΙΑ LINK</h3>
+            <label class="boss-heart-control"><span>Καρδιές που έχεις</span><input id="bossCurrentHearts" type="number" min="1" max="20" value="3" /></label>
+            <div id="bossItemChecklist"></div>
+            <div class="boss-fairy-control"><span>Fairies σε μπουκάλια</span><div class="boss-fairy-actions"><button class="boss-mini-btn" id="bossFairyMinus" type="button">−</button><strong id="bossFairyCount">0</strong><button class="boss-mini-btn" id="bossFairyPlus" type="button">+</button></div></div>
+            <label class="boss-check"><input id="bossUseFairy" type="checkbox" /> Χρήση μίας Fairy σε αυτή τη μάχη (+5%)</label>
+          </div>
+          <div class="boss-caveat" id="bossDifficultyNote"></div>
+          <div class="boss-action-row">
+            <button class="boss-action-btn" id="bossFightBtn" type="button">ΕΠΙΤΙΘΕΜΑΙ</button>
+            <button class="boss-action-btn secondary" id="bossPrepareBtn" type="button">ΟΧΙ ΑΚΟΜΗ · ΣΥΝΕΧΙΖΩ ΠΡΟΕΤΟΙΜΑΣΙΑ</button>
+          </div>
+          <div class="boss-message" id="bossMessage" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+      <section class="step-gate" id="stepGate">
+        <div class="step-gate-top"><span id="stepGateTitle">ΣΚΗΝΗ ΙΣΤΟΡΙΑΣ</span><span id="stepGateStatus">ΠΡΟΕΠΙΣΚΟΠΗΣΗ</span></div>
+        <div class="step-gate-number"><span id="stepGateRemaining">—</span></div>
+        <div class="step-gate-note" id="stepGateNote">Η αφήγηση προβάλλεται ανά σκηνή. Η πρόοδος με πραγματικά βήματα θα ενεργοποιηθεί μετά την επαλήθευση των διαδρομών.</div>
+        <div class="story-scene-controls">
+          <button type="button" class="secondary-btn" id="storyPrevBtn">← Προηγούμενη</button>
+          <span id="storySceneCounter">Σκηνή 1 / 1</span>
+          <button type="button" class="secondary-btn" id="storyNextBtn">Επόμενη →</button>
+        </div>
+      </section>
+
+      <div class="mission-box">
+        <div class="excl-coin">!</div>
+        <div class="mission-text">
+          <strong id="missionTitle">Κύριος στόχος:</strong>
+          <span id="missionDesc">Βρες τη Zelda στο Hyrule Castle, ελευθέρωσέ την και ολοκλήρωσε τη διαφυγή προς το Sanctuary.</span>
+        </div>
+      </div>
+
+
+
+
+      <div class="demo-controls" style="display:none" aria-hidden="true">
+        <button class="demo-btn" id="prevQuestBtn">ΠΡΟΗΓΟΥΜΕΝΟ</button>
+        <button class="demo-btn" id="nextQuestBtn">ΕΠΟΜΕΝΟ ΚΕΦΑΛΑΙΟ</button>
+      </div>
+    </div>
+
+    <div class="tab-view" id="tab-items">
+      <div class="quest-banner">
+        <h2>ΑΝΤΙΚΕΙΜΕΝΑ & ΕΞΟΠΛΙΣΜΟΣ</h2>
+      </div>
+      <div class="inv-wrapper">
+        <div class="inv-image-box inventory-art" id="inventoryArt">
+          <img src="./assets/inventory_pixel.jpg" alt="Αχνό περίγραμμα αντικειμένων που θα φωτίζονται με το ξεκλείδωμα" />
+        </div>
+        <p class="map-position-status">Τα αντικείμενα φωτίζονται μόνο όταν καταγραφεί το αντίστοιχο γεγονός στο παιχνίδι.</p>
+        <div class="unlocked-strip" id="unlockedItemsStrip"></div>
+      </div>
+    </div>
+
+    <div class="tab-view" id="tab-missions">
+      <div class="quest-banner">
+        <h2>ΑΠΟΣΤΟΛΕΣ & ΠΡΟΟΔΟΣ</h2>
+      </div>
+      <p class="mission-chapter-body" style="margin-bottom:9px;border:0;padding:0 2px;background:transparent;">
+        Όλα τα κύρια κεφάλαια και οι στόχοι τους. Άνοιξε κάθε κεφάλαιο για να δεις τις αποστολές, τις απαιτήσεις και τα αντικείμενά του.
+      </p>
+      <div class="mission-list" id="mainMissionList"></div>
+      <section class="side-quest-section">
+        <div class="quest-banner"><h2>ΥΠΟΑΠΟΣΤΟΛΕΣ · EXTRA ΑΝΤΙΚΕΙΜΕΝΑ</h2></div>
+        <div id="sideMissionList"></div>
+      </section>
+    </div>
+
+    <div class="tab-view" id="tab-settings">
+      <div class="quest-banner">
+        <h2>ΡΥΘΜΙΣΕΙΣ & ΔΙΑΔΡΟΜΕΣ</h2>
+      </div>
+      <section class="zelda-account-panel">
+        <h3>ΛΟΓΑΡΙΑΣΜΟΣ ΠΑΙΚΤΗ</h3>
+        <p id="zeldaAccountStatus">Δημιούργησε λογαριασμό ή συνδέσου για να καταγράφονται τα δικά σου βήματα.</p>
+        <div id="zeldaAccountForm">
+          <label for="zeldaPlayerName">Όνομα παίκτη</label>
+          <input id="zeldaPlayerName" type="text" maxlength="24" autocomplete="username" placeholder="Το όνομά σου">
+          <label for="zeldaCredentialType">Τρόπος ασφάλειας</label>
+          <select id="zeldaCredentialType" class="zelda-credential-select">
+            <option value="pin">PIN · 4 έως 8 ψηφία</option>
+            <option value="password">Κωδικός πρόσβασης · 6 έως 20 χαρακτήρες</option>
+          </select>
+          <label for="zeldaPlayerPin" id="zeldaCredentialLabel">PIN</label>
+          <input id="zeldaPlayerPin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" autocomplete="new-password" placeholder="4–8 ψηφία">
+          <p class="zelda-credential-hint">Χρησιμοποίησε το ίδιο στοιχείο σύνδεσης κάθε φορά που συνδέεσαι.</p>
+          <div class="zelda-account-actions">
+            <button type="button" class="demo-btn" id="zeldaRegisterBtn">Δημιουργία</button>
+            <button type="button" class="demo-btn" id="zeldaLoginBtn">Σύνδεση</button>
+          </div>
+        </div>
+        <div id="zeldaAccountActive" hidden>
+          <p id="zeldaPlayerWelcome"></p>
+          <button type="button" class="demo-btn" id="zeldaConnectActivityBtn">Σύνδεση Activity APK</button>
+          <button type="button" class="demo-btn" id="zeldaLogoutBtn">Αποσύνδεση λογαριασμού</button>
+        </div>
+      </section>
+      <div class="story-copy" style="padding: 6px 4px;">
+        <p><strong>Κανονικό περιεχόμενο:</strong> Τα κεφάλαια και οι στόχοι προέρχονται από το The Legend of Zelda: A Link to the Past για SNES.</p>
+        <p><strong>Προσωπικά βήματα:</strong> Κάθε λογαριασμός Zelda συνδέεται ξεχωριστά με το Activity. Η Ποδηλασία δεν απαιτείται.</p>
+        <p>Η περιήγηση στα κεφάλαια εδώ αλλάζει μόνο την προβολή. Δεν καταγράφει ολοκλήρωση αποστολής.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- PINNED BOTTOM NAVIGATION -->
+<div class="bottom-nav-wrap">
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="chronicle">
+      <svg class="nav-icon" viewBox="0 0 32 32"><path d="M8,6 L24,6 L24,25 L8,25 Z" fill="#f3dfb3" stroke="#5c3a10" stroke-width="2"/><line x1="11" y1="11" x2="21" y2="11" stroke="#7a4e16" stroke-width="2"/><line x1="11" y1="16" x2="21" y2="16" stroke="#7a4e16" stroke-width="2"/><line x1="11" y1="21" x2="17" y2="21" stroke="#7a4e16" stroke-width="2"/></svg>
+      <span>ΧΡΟΝΙΚΟ</span>
+    </button>
+
+    <button class="nav-btn" data-tab="missions">
+      <svg class="nav-icon" viewBox="0 0 32 32"><path d="M7 5h18v22H7z" fill="#f3dfb3" stroke="#5c3a10" stroke-width="2"/><path d="M11 11h10M11 16h10M11 21h7" stroke="#7a4e16" stroke-width="2" stroke-linecap="round"/><path d="m21 22 2 2 4-5" fill="none" stroke="#2f8a42" stroke-width="2"/></svg>
+      <span>ΑΠΟΣΤΟΛΕΣ</span>
+    </button>
+
+    <button class="nav-btn" data-tab="items">
+      <svg class="nav-icon" viewBox="0 0 32 32"><path d="M11,10 L21,10 L25,18 C25,24 21,27 16,27 C11,27 7,24 7,18 Z" fill="#c79546" stroke="#4a2e08" stroke-width="2"/><path d="M12,7 L20,7 L18,10 L14,10 Z" fill="#e5b869" stroke="#4a2e08" stroke-width="1.5"/></svg>
+      <span>ΑΝΤΙΚΕΙΜΕΝΑ</span>
+    </button>
+
+    <button class="nav-btn" data-tab="map">
+      <svg class="nav-icon" viewBox="0 0 32 32"><polygon points="5,8 12,6 20,9 27,7 27,24 20,26 12,23 5,25" fill="#e5c88b" stroke="#4a2e08" stroke-width="2"/><path d="M10,14 Q16,11 22,17" fill="none" stroke="#b8291c" stroke-width="2" stroke-dasharray="2,2"/></svg>
+      <span>ΧΑΡΤΗΣ</span>
+    </button>
+
+    <button class="nav-btn" data-tab="settings">
+      <svg class="nav-icon" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7" fill="#d99e32" stroke="#4a2e08" stroke-width="2"/><circle cx="16" cy="16" r="2.5" fill="#2c1d0d"/><path d="M16,4 L16,8 M16,24 L16,28 M4,16 L8,16 M24,16 L28,16 M8,8 L11,11 M21,21 L24,24 M24,8 L21,11 M11,21 L8,24" stroke="#f7cf68" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>ΡΥΘΜΙΣΕΙΣ</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+  const QUEST_INDEX_URL = "./data/quest_index_v1.json";
+  const ACTIVITY_SYNC_URL = "https://zrbmsziipzabnniqcpav.supabase.co/functions/v1/activity-sync";
+  const ZELDA_ACTIVITY_TOKEN_KEY = "zeldaTravelerActivityTokenV1";
+  const ZELDA_PLAYER_TOKEN_KEY = "zeldaTravelerPlayerTokenV1";
+
+  const BATTLE_DATA_URL = "./data/battle_system_v1.json";
+  const STORY_SCENES_URL = "./data/storybook_v3.json";
+  let BATTLE_DATA = { rules: {}, bosses: [] };
+  let STORY_SCENES = [];
+  let activeBoss = null;
+  let battleState = JSON.parse(localStorage.getItem("zeldaTravelerBattleState") || '{"hearts":3,"fairies":0,"usedFairies":0,"defeatedBosses":[],"retryFromHome":false,"deferred":false}');
+  const storySceneImage = document.getElementById("storySceneImage");
+  const storySceneImg = document.getElementById("storySceneImg");
+  const storySceneFallback = document.getElementById("storySceneFallback");
+  const storySceneCaption = document.getElementById("storySceneCaption");
+
+  function saveBattleState(){ localStorage.setItem("zeldaTravelerBattleState", JSON.stringify(battleState)); }
+  function bossForChapter(chapter){
+    const bosses = BATTLE_DATA.bosses || [];
+    return bosses.find(b => b.chapter === chapter && !battleState.defeatedBosses.includes(b.id)) || null;
+  }
+  let storySceneIndex = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneIndex") || 0));
+  let storySceneSteps = Math.max(0, Number(localStorage.getItem("zeldaTravelerStorySceneSteps") || 0));
+  let latestZeldaTodaySteps = 0;
+  let activeZeldaPlayerId = localStorage.getItem("zeldaTravelerActivePlayerId") || "legacy";
+  const zeldaAppliedKey = suffix => "zeldaTravelerActivityApplied:" + activeZeldaPlayerId + ":" + suffix;
+  let zeldaActivitySyncBusy = false;
+  function renderStoryScene(){
+    if(!QUESTS.length) return;
+    const quest=QUESTS[activeQuestIndex];
+    const chapterScenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
+    if(!chapterScenes.length) return;
+    storySceneIndex=Math.max(0,Math.min(storySceneIndex,chapterScenes.length-1));
+    const scene=chapterScenes[storySceneIndex];
+    const encounterBoss=scene.boss_encounter ? (BATTLE_DATA.bosses||[]).find(b=>b.chapter===quest.chapter) : null;
+    const bossWon=!!(encounterBoss && (battleState.defeatedBosses||[]).includes(encounterBoss.id));
+    storyLine1.textContent=scene.story || scene.title || "";
+    storyLine2.textContent="";
+    storyLine2.hidden=true;
+    const imagePath=scene.image_file ? "./"+scene.image_file.replace(/^\.\//,"") : "";
+    if(imagePath){
+      storySceneImg.hidden=true;
+      storySceneFallback.hidden=false;
+      storySceneFallback.textContent="ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ · ΕΚΚΡΕΜΕΙ Η ΠΡΟΣΘΗΚΗ ΤΗΣ ΕΙΚΟΝΑΣ";
+      storySceneImage.classList.remove("has-image");
+      storySceneImg.onload=()=>{storySceneImg.hidden=false;storySceneFallback.hidden=true;storySceneImage.classList.add("has-image");};
+      storySceneImg.onerror=()=>{storySceneImg.hidden=true;storySceneFallback.hidden=false;storySceneFallback.textContent="ΑΥΘΕΝΤΙΚΟ ΣΤΙΓΜΙΟΤΥΠΟ · ΕΚΚΡΕΜΕΙ Η ΠΡΟΣΘΗΚΗ ΤΗΣ ΕΙΚΟΝΑΣ";storySceneImage.classList.remove("has-image");};
+      storySceneImg.src=imagePath;
+    } else {
+      storySceneImg.hidden=true;storySceneImage.classList.remove("has-image");
+      storySceneFallback.hidden=false;storySceneFallback.textContent="Η ΕΙΚΟΝΑ ΤΗΣ ΣΚΗΝΗΣ ΕΚΚΡΕΜΕΙ";
+    }
+    const target=Math.max(0,Number(scene.step_target)||0);
+    const ready=!scene.final_scene && (scene.boss_encounter ? bossWon : target>0 && storySceneSteps>=target);
+    storySceneImage.classList.toggle("is-unlocked",ready);
+    storySceneImage.setAttribute("role",scene.final_scene?"img":"button");
+    storySceneImage.setAttribute("tabindex",scene.final_scene?"-1":"0");
+    storySceneImage.setAttribute("aria-label",scene.final_scene?"Τέλος Κεφαλαίου 01":"Πάτησε για να συνεχίσεις την ιστορία");
+    storySceneCaption.textContent=scene.image_caption || scene.title;
+    const gate=document.getElementById("stepGate");
+    gate.hidden=!!scene.final_scene || !!scene.boss_encounter;
+    document.getElementById("stepGateTitle").textContent=scene.boss_encounter?"ΑΝΑΜΕΤΡΗΣΗ ΜΕ ΤΟΝ ΑΡΧΗΓΟ":"ΒΗΜΑΤΑ ΓΙΑ ΤΗ ΣΥΝΕΧΕΙΑ";
+    document.getElementById("stepGateStatus").textContent=scene.boss_encounter?(bossWon?"ΝΙΚΗ":"ΑΡΧΗΓΟΣ"):ready?"ΞΕΚΛΕΙΔΩΣΕ":"ΠΡΟΟΔΟΣ";
+    document.getElementById("stepGateRemaining").textContent=scene.boss_encounter?(bossWon?"ΠΑΤΗΣΕ ΓΙΑ ΣΥΝΕΧΕΙΑ":"ΕΤΟΙΜΑΣΟΥ ΓΙΑ ΜΑΧΗ"):target?(ready?"ΣΥΝΕΧΙΣΕ":"ΑΠΟΜΕΝΟΥΝ "+Math.max(0,target-storySceneSteps)+" ΒΗΜΑΤΑ"):"";
+    document.getElementById("stepGateNote").textContent=scene.boss_encounter?(bossWon?"Ο φρουρός νικήθηκε. Πάτησε την εικόνα για να συνεχίσεις με τη Zelda.":"Δες την πιθανότητα νίκης παρακάτω. Μπορείς να επιτεθείς ή να αναβάλεις τη μάχη για να προετοιμαστείς.") :target?(ready?"Πάτησε πάνω στην εικόνα για να συνεχιστεί η ιστορία.":"Έχεις κάνει "+Math.min(storySceneSteps,target)+" από "+target+" βήματα. Όταν συμπληρωθούν, πάτησε την εικόνα."):"";
+    document.getElementById("storySceneCounter").textContent="";
+    document.getElementById("storyPrevBtn").hidden=true;
+    document.getElementById("storyNextBtn").hidden=true;
+    renderBossPanel();
+  }
+  function advanceStoryScene(){
+    const quest=QUESTS[activeQuestIndex];
+    const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
+    const current=scenes[storySceneIndex];
+    if(!current || current.final_scene) return false;
+    if(current.boss_encounter){
+      const boss=(BATTLE_DATA.bosses||[]).find(b=>b.chapter===quest.chapter);
+      if(!boss || !(battleState.defeatedBosses||[]).includes(boss.id)) return false;
+    } else {
+      const target=Math.max(0,Number(current.step_target)||0);
+      if(!current.final_scene && (!target || storySceneSteps<target)) return false;
+    }
+    if(storySceneIndex>=scenes.length-1) return false;
+    if(!current.boss_encounter && !current.final_scene) storySceneSteps=Math.max(0,storySceneSteps-Math.max(0,Number(current.step_target)||0));
+    storySceneIndex++;
+    localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));
+    localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
+    renderStoryScene();
+    applyPendingZeldaActivitySteps();
+    return true;
+  }
+  storySceneImage.addEventListener("click",advanceStoryScene);
+  storySceneImage.addEventListener("keydown",event=>{
+    if((event.key==="Enter" || event.key===" ") && advanceStoryScene()) event.preventDefault();
+  });
+  function calculateBossProbability(boss, useFairy){
+    const rules=BATTLE_DATA.rules || {};
+    const defeatedCount=(battleState.defeatedBosses || []).length;
+    let chance;
+    if(defeatedCount < (rules.intro_bosses_count || 2)){
+      chance=rules.intro_boss_base_probability || 85;
+    } else {
+      const current=Math.max(1,Math.min(20,Number(battleState.hearts)||1));
+      const missing=Math.max(0,(boss.heart_target||current)-current);
+      chance=(rules.fully_prepared_base_probability||90)-missing*(rules.missing_heart_penalty_points||3);
+      const checklist=boss.helpful_items||[];
+      checklist.forEach(item=>{
+        if(item.penalty>0 && !unlockedItemNames.has(item.id)) chance-=item.penalty;
+      });
+    }
+    if(useFairy && battleState.fairies>0) chance+=(rules.fairy_bonus_points_each||5);
+    return Math.max(rules.minimum_probability||10,Math.min(rules.maximum_probability||95,Math.round(chance)));
+  }
+
+  function renderBossPanel(){
+    const panel=document.getElementById("bossPanel");
+    if(!QUESTS.length || !BATTLE_DATA.bosses.length){panel.hidden=true;return;}
+    const quest=QUESTS[activeQuestIndex];
+    const currentScene=STORY_SCENES.filter(s=>s.chapter===quest.chapter)[storySceneIndex];
+    if(!currentScene || !currentScene.boss_encounter){panel.hidden=true;return;}
+    const boss=bossForChapter(quest.chapter);
+    if(!boss){panel.hidden=true;return;}
+    activeBoss=boss;
+    panel.hidden=false;
+    const bossImg=document.getElementById("bossImage");
+    const art=document.getElementById("bossArt");
+    const isStoryBossScene=!!currentScene.boss_encounter;
+    art.hidden=isStoryBossScene;
+    art.style.display=isStoryBossScene?"none":"";
+    document.getElementById("bossArtFallback").textContent=boss.name+" · ΣΤΙΓΜΙΟΤΥΠΟ ΕΚΚΡΕΜΕΙ";
+    bossImg.hidden=true;
+    bossImg.onerror=()=>{bossImg.hidden=true;art.classList.remove("has-image");};
+    bossImg.onload=()=>{bossImg.hidden=false;art.classList.add("has-image");};
+    bossImg.src=boss.image.replace("../","./");
+    document.getElementById("bossCurrentHearts").value=battleState.hearts;
+    document.getElementById("bossFairyCount").textContent=battleState.fairies;
+    document.getElementById("bossFairySummary").textContent=battleState.fairies;
+    document.getElementById("bossHeartSummary").textContent=battleState.hearts+" / "+boss.heart_target;
+    const checklist=document.getElementById("bossItemChecklist");
+    checklist.innerHTML=(boss.helpful_items||[]).map(item=>{
+      const checked=unlockedItemNames.has(item.id);
+      return '<label class="boss-check"><input type="checkbox" data-boss-item="'+escapeHtml(item.id)+'" '+(checked?'checked':'')+' /> <span>'+escapeHtml(item.name)+(item.penalty>0?' (−'+item.penalty+'%)':'')+'</span></label>';
+    }).join("");
+    const missing=(boss.helpful_items||[]).filter(i=>i.penalty>0&&!unlockedItemNames.has(i.id)).length;
+    document.getElementById("bossItemSummary").textContent=(boss.helpful_items||[]).filter(i=>unlockedItemNames.has(i.id)).length+" / "+(boss.helpful_items||[]).length;
+    const useFairy=document.getElementById("bossUseFairy").checked && battleState.fairies>0;
+    const chance=calculateBossProbability(boss,useFairy);
+    document.getElementById("bossProbability").textContent=chance+"%";
+    document.getElementById("bossProbabilityFill").style.width=chance+"%";
+    const early=(battleState.defeatedBosses||[]).length < (BATTLE_DATA.rules.intro_bosses_count||2);
+    document.getElementById("bossDifficultyNote").textContent=early
+      ? "Αρχική περίοδος: οι πρώτες δύο νίκες αρχηγών έχουν ίδια βασική δυσκολία για όλους. Οι ελλείψεις προαιρετικού εξοπλισμού δεν επιβάλλουν ποινή."
+      : "Η πιθανότητα υπολογίζεται από τις καρδιές που διαθέτεις και τις προαιρετικές ενισχύσεις που λείπουν. Τα απαραίτητα αντικείμενα του αυθεντικού μηχανισμού δεν αντικαθίστανται από ποσοστά.";
+    document.getElementById("bossFightBtn").disabled=false;
+    document.getElementById("bossFightBtn").textContent="ΞΕΚΙΝΑ ΤΗ ΜΑΧΗ";
+    document.getElementById("bossFairyMinus").disabled=battleState.fairies<=0;
+    document.getElementById("bossFairyPlus").disabled=battleState.fairies>=4;
+  }
+
+  function refreshBossChance(){
+    if(activeBoss) renderBossPanel();
+  }
+
+  document.getElementById("bossCurrentHearts").addEventListener("change",e=>{
+    battleState.hearts=Math.max(1,Math.min(20,Number(e.target.value)||1));saveBattleState();renderBossPanel();
+  });
+  document.getElementById("bossFairyPlus").addEventListener("click",()=>{battleState.fairies=Math.min(4,battleState.fairies+1);saveBattleState();renderBossPanel();});
+  document.getElementById("bossFairyMinus").addEventListener("click",()=>{battleState.fairies=Math.max(0,battleState.fairies-1);saveBattleState();renderBossPanel();});
+  document.getElementById("bossUseFairy").addEventListener("change",renderBossPanel);
+  document.getElementById("bossItemChecklist").addEventListener("change",e=>{
+    const input=e.target.closest("[data-boss-item]");
+    if(!input || input.disabled) return;
+    const item=(activeBoss.helpful_items||[]).find(i=>i.id===input.dataset.bossItem);
+    if(!item || item.penalty<=0) return;
+    if(input.checked) unlockedItemNames.add(item.id); else unlockedItemNames.delete(item.id);
+    localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));
+    renderInventory();renderBossPanel();
+  });
+  document.getElementById("bossPrepareBtn").addEventListener("click",()=>{
+    battleState.deferred=true;saveBattleState();
+    const message=document.getElementById("bossMessage");
+    message.textContent="Η αναμέτρηση αναβλήθηκε. Μπορείς να συνεχίσεις την εξερεύνηση, να αναζητήσεις καρδιές και αντικείμενα και να επιστρέψεις όταν είσαι έτοιμος.";
+    message.classList.add("visible");
+    document.querySelector('[data-tab="missions"]').click();
+  });
+  document.getElementById("bossFightBtn").addEventListener("click",()=>{
+    if(!activeBoss) return;
+    const foughtBoss=activeBoss;
+    const useFairy=document.getElementById("bossUseFairy").checked && battleState.fairies>0;
+    const chance=calculateBossProbability(foughtBoss,useFairy);
+    if(useFairy){battleState.fairies=Math.max(0,battleState.fairies-1);battleState.usedFairies=(battleState.usedFairies||0)+1;document.getElementById("bossUseFairy").checked=false;}
+    const won=Math.random()*100<chance;
+    if(won){
+      if(!battleState.defeatedBosses.includes(foughtBoss.id)) battleState.defeatedBosses.push(foughtBoss.id);
+      battleState.retryFromHome=false;
+      saveBattleState();
+      const nextBoss=(BATTLE_DATA.bosses||[]).find(b=>b.chapter===foughtBoss.chapter && !battleState.defeatedBosses.includes(b.id));
+      if(nextBoss){
+        renderBossPanel();
+        const nextMessage=document.getElementById("bossMessage");
+        nextMessage.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Η επόμενη αναμέτρηση είναι με τον "+nextBoss.name+".";
+        nextMessage.classList.add("visible");
+      }else{
+        const message=document.getElementById("bossMessage");
+        message.textContent="ΝΙΚΗ! Ο Link νίκησε τον "+foughtBoss.name+". Πάτησε τη φωτογραφία του φρουρού για να ελευθερώσεις τη Zelda και να συνεχίσεις.";
+        message.classList.add("visible");
+        document.getElementById("bossFightBtn").disabled=true;
+        document.getElementById("bossFightBtn").textContent="ΝΙΚΗΘΗΚΕ";
+        document.getElementById("bossFairyCount").textContent=battleState.fairies;
+        renderStoryScene();
+      }
+    }else{
+      battleState.retryFromHome=true;
+      battleState.retryBossId=foughtBoss.id;
+      battleState.retryChapter=foughtBoss.chapter;
+      saveBattleState();
+      const message=document.getElementById("bossMessage");
+      message.textContent="ΗΤΤΑ. Ο Link ξυπνά στο σπίτι του. Οι προηγούμενες αποστολές, καρδιές και αντικείμενα διατηρούνται, αλλά πρέπει να επαναλάβει την ίδια αποστολή πριν δοκιμάσει ξανά.";
+      message.classList.add("visible");
+      document.getElementById("bossFairyCount").textContent=battleState.fairies;
+      renderBossPanel();
+      message.textContent="ΗΤΤΑ. Ο Link ξυπνά στο σπίτι του. Οι προηγούμενες αποστολές, καρδιές και αντικείμενα διατηρούνται, αλλά πρέπει να επαναλάβει την ίδια αποστολή πριν δοκιμάσει ξανά.";
+      message.classList.add("visible");
+    }
+    renderInventory();
+  });
+  async function loadBattleAndScenes(){
+    try{
+      const [battleResponse,sceneResponse]=await Promise.all([fetch(BATTLE_DATA_URL,{cache:"no-cache"}),fetch(STORY_SCENES_URL,{cache:"no-cache"})]);
+      if(!battleResponse.ok) throw new Error("battle data HTTP "+battleResponse.status);
+      if(!sceneResponse.ok) throw new Error("story scenes HTTP "+sceneResponse.status);
+      BATTLE_DATA=await battleResponse.json();
+      const sceneData=await sceneResponse.json();
+      STORY_SCENES=(sceneData.chapters||[]).flatMap(ch=>(ch.scenes||[]).map(scene=>({...scene,chapter:ch.chapter,chapter_title:ch.title,location:ch.location,world:ch.world})));
+      renderInventory();
+      renderStoryScene();renderBossPanel();
+    }catch(error){console.error("Zelda Traveler battle/story load error",error);}
+  }
+  window.ZeldaTraveler=window.ZeldaTraveler||{};
+  window.ZeldaTraveler.getBattleState=()=>JSON.parse(JSON.stringify(battleState));
+  window.ZeldaTraveler.getStorySceneProgress=()=>({sceneIndex:storySceneIndex,steps:storySceneSteps});
+  window.ZeldaTraveler.getCurrentStoryScene=()=>{const q=QUESTS[activeQuestIndex];const s=q?STORY_SCENES.filter(x=>x.chapter===q.chapter)[Math.min(storySceneIndex,Math.max(0,STORY_SCENES.filter(x=>x.chapter===q.chapter).length-1))]:null;return s?JSON.parse(JSON.stringify(s)):null;};
+  function zeldaLocalDate(){
+    const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Athens",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+    const part=name=>parts.find(item=>item.type===name)?.value||"00";
+    return part("year")+"-"+part("month")+"-"+part("day");
+  }
+  function applyPendingZeldaActivitySteps(){
+    if(!QUESTS.length || !STORY_SCENES.length) return;
+    const day=zeldaLocalDate();
+    const dayKey=zeldaAppliedKey("day"),stepsKey=zeldaAppliedKey("steps");
+    const savedDay=localStorage.getItem(dayKey);
+    let applied=savedDay===day?Math.max(0,Number(localStorage.getItem(stepsKey)||0)):0;
+    if(savedDay!==day){
+      localStorage.setItem(dayKey,day);
+      localStorage.setItem(stepsKey,"0");
+    }
+    let remaining=Math.max(0,latestZeldaTodaySteps-applied);
+    while(remaining>0){
+      const quest=QUESTS[activeQuestIndex];
+      if(!quest) break;
+      const scenes=STORY_SCENES.filter(scene=>scene.chapter===quest.chapter);
+      const scene=scenes[storySceneIndex];
+      if(!scene || scene.boss_encounter || scene.final_scene) break;
+      const target=Math.max(0,Number(scene.step_target)||0);
+      if(!target) break;
+      const available=Math.max(0,target-storySceneSteps);
+      if(!available) break;
+      const amount=Math.min(remaining,available);
+      if(!window.ZeldaTraveler.addSteps(amount)) break;
+      applied+=amount;
+      remaining-=amount;
+      localStorage.setItem(stepsKey,String(applied));
+      // The player still advances the story manually after the scene unlocks.
+      break;
+    }
+  }
+  async function zeldaActivityRequest(action,payload,token){
+    const response=await fetch(ACTIVITY_SYNC_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+(token||"")},
+      cache:"no-store",
+      body:JSON.stringify({action,...(payload||{})})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok || data.ok===false || data.error) {
+      const error=new Error(data.error||("Σφάλμα σύνδεσης ("+response.status+")."));
+      error.status=response.status;
+      throw error;
+    }
+    return data;
+  }
+
+  function renderZeldaAccount(player){
+    const form=document.getElementById("zeldaAccountForm"),active=document.getElementById("zeldaAccountActive"),status=document.getElementById("zeldaAccountStatus");
+    if(player){activeZeldaPlayerId=String(player.id);localStorage.setItem("zeldaTravelerActivePlayerId",activeZeldaPlayerId);form.hidden=true;active.hidden=false;document.getElementById("zeldaPlayerWelcome").textContent="Συνδεδεμένος παίκτης: "+player.name;status.textContent="Ο λογαριασμός σου είναι ενεργός. Τα βήματα καταγράφονται ξεχωριστά για αυτόν τον παίκτη.";}
+    else{activeZeldaPlayerId="legacy";localStorage.removeItem("zeldaTravelerActivePlayerId");form.hidden=false;active.hidden=true;if(!status.dataset.error)status.textContent="Δημιούργησε λογαριασμό ή συνδέσου για να καταγράφονται τα δικά σου βήματα.";}
+  }
+  function updateZeldaCredentialField(){
+    const mode=document.getElementById("zeldaCredentialType").value,input=document.getElementById("zeldaPlayerPin"),label=document.getElementById("zeldaCredentialLabel");
+    if(mode==="pin"){label.textContent="PIN (4–8 ψηφία)";input.inputMode="numeric";input.pattern="[0-9]*";input.maxLength=8;input.minLength=4;input.placeholder="4–8 ψηφία";}
+    else{label.textContent="Κωδικός πρόσβασης (6–20 χαρακτήρες)";input.removeAttribute("inputmode");input.removeAttribute("pattern");input.maxLength=20;input.minLength=6;input.placeholder="6–20 χαρακτήρες";}
+  }
+  document.getElementById("zeldaCredentialType").addEventListener("change",updateZeldaCredentialField);
+  async function zeldaAccountSubmit(action){
+    const name=document.getElementById("zeldaPlayerName").value.trim(),credential=document.getElementById("zeldaPlayerPin").value,credentialType=document.getElementById("zeldaCredentialType").value,status=document.getElementById("zeldaAccountStatus");
+    document.getElementById("zeldaPlayerPin").autocomplete=action==="registerZeldaPlayer"?"new-password":"current-password";
+    status.dataset.error="";status.textContent=action==="registerZeldaPlayer"?"Δημιουργία λογαριασμού...":"Έλεγχος στοιχείων...";
+    try{const data=await zeldaActivityRequest(action,{name,credential,credentialType},"");if(!/^[0-9a-f]{64}$/.test(data.playerToken||""))throw new Error("Δεν επιστράφηκε έγκυρο κλειδί λογαριασμού.");localStorage.setItem(ZELDA_PLAYER_TOKEN_KEY,data.playerToken);document.getElementById("zeldaPlayerPin").value="";renderZeldaAccount(data.player);await syncZeldaActivitySteps();}
+    catch(error){status.dataset.error="1";status.textContent=error.message||"Δεν ολοκληρώθηκε η σύνδεση.";}
+  }
+  async function initializeZeldaPlayer(){
+    const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);if(!token){renderZeldaAccount(null);return;}
+    try{const data=await zeldaActivityRequest("zeldaPlayerMe",{},token);renderZeldaAccount(data.player);}
+    catch(error){localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);renderZeldaAccount(null);document.getElementById("zeldaAccountStatus").textContent=error.message||"Συνδέσου ξανά με το όνομα και το PIN σου.";}
+  }
+  updateZeldaCredentialField();
+  document.getElementById("zeldaRegisterBtn").addEventListener("click",()=>zeldaAccountSubmit("registerZeldaPlayer"));
+  document.getElementById("zeldaLoginBtn").addEventListener("click",()=>zeldaAccountSubmit("loginZeldaPlayer"));
+  document.getElementById("zeldaLogoutBtn").addEventListener("click",async()=>{
+    const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);if(token)try{await zeldaActivityRequest("logoutZeldaPlayer",{},token);}catch(_){}
+    localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);renderZeldaAccount(null);latestZeldaTodaySteps=0;stepsDisplay.textContent="—";
+    const status=document.getElementById("activitySyncStatus");if(status)status.textContent="Συνδέσου ξανά για τα προσωπικά σου βήματα.";
+  });
+  document.getElementById("zeldaConnectActivityBtn").addEventListener("click",async()=>{
+    const token=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY);if(!token){alert("Συνδέσου πρώτα στον λογαριασμό Zelda.");return;}
+    const button=document.getElementById("zeldaConnectActivityBtn");button.disabled=true;button.textContent="Δημιουργία ασφαλούς σύνδεσης...";
+    try{const data=await zeldaActivityRequest("createZeldaDevicePairCode",{},token);if(!/^[0-9a-f]{64}$/.test(data.pairCode||""))throw new Error("Δεν δημιουργήθηκε έγκυρος κωδικός.");location.href="seemsfunnyactivity://zelda-connect?code="+data.pairCode;button.textContent="Άνοιγμα Activity APK...";}
+    catch(error){button.textContent=error.message||"Αποτυχία σύνδεσης";setTimeout(()=>{button.textContent="Σύνδεση Activity APK";button.disabled=false;},2500);}
+  });
+
+  async function syncZeldaActivitySteps(){
+    if(zeldaActivitySyncBusy) return;
+    const playerToken=localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY),legacyToken=localStorage.getItem(ZELDA_ACTIVITY_TOKEN_KEY);
+    if(!playerToken&&!legacyToken)return;
+    zeldaActivitySyncBusy=true;
+    try{
+      const data=playerToken?await zeldaActivityRequest("zeldaPlayerSteps",{},playerToken):await zeldaActivityRequest("zeldaSteps",{},legacyToken);
+      const today=zeldaLocalDate();
+      const row=(data.days||[]).find(item=>item.activity_date===today);
+      latestZeldaTodaySteps=Math.max(0,Math.floor(Number(row&&row.steps)||0));
+      stepsDisplay.textContent=latestZeldaTodaySteps.toLocaleString("el-GR");
+      const status=document.getElementById("activitySyncStatus");
+      if(status) status.textContent=(playerToken?"Λογαριασμός Zelda · ":"Activity · ")+new Date().toLocaleTimeString("el-GR",{hour:"2-digit",minute:"2-digit"});
+      applyPendingZeldaActivitySteps();
+    }catch(error){
+      const status=document.getElementById("activitySyncStatus");
+      if(status) status.textContent=error.message||"Αποτυχία λήψης βημάτων από Activity";
+      if(error.status===401){if(playerToken){localStorage.removeItem(ZELDA_PLAYER_TOKEN_KEY);renderZeldaAccount(null);}else localStorage.removeItem(ZELDA_ACTIVITY_TOKEN_KEY);}
+    }finally{zeldaActivitySyncBusy=false;}
+  }
+  async function initializeZeldaActivity(){
+    const fragment=new URLSearchParams(location.hash.replace(/^#/,""));
+    const pairCode=fragment.get("pair");
+    if(pairCode && /^[0-9a-f]{64}$/.test(pairCode)){
+      history.replaceState(null,"",location.pathname+location.search);
+      const status=document.getElementById("activitySyncStatus");
+      if(status) status.textContent="Ολοκλήρωση ασφαλούς σύνδεσης...";
+      try{
+        const data=await zeldaActivityRequest("exchangeZeldaPairCode",{pairCode},"");
+        if(!/^[0-9a-f]{64}$/.test(data.zeldaToken||"")) throw new Error("Δεν επιστράφηκε έγκυρο κλειδί Zelda.");
+        localStorage.setItem(ZELDA_ACTIVITY_TOKEN_KEY,data.zeldaToken);
+        if(status) status.textContent="Η σύνδεση Activity ολοκληρώθηκε.";
+      }catch(error){
+        if(status) status.textContent=error.message||"Η σύνδεση Zelda απέτυχε. Δημιούργησε νέο σύνδεσμο από το Activity.";
+        return;
+      }
+    }
+    if(localStorage.getItem(ZELDA_PLAYER_TOKEN_KEY)||localStorage.getItem(ZELDA_ACTIVITY_TOKEN_KEY)) await syncZeldaActivitySteps();
+    else {
+      const status=document.getElementById("activitySyncStatus");
+      if(status) status.textContent="Άνοιξε το Activity και πάτησε «Σύνδεση με Zelda Traveler».";
+    }
+  }
+
+  window.ZeldaTraveler.addSteps=delta=>{
+    const amount=Math.max(0,Math.floor(Number(delta)||0));
+    if(!amount || !STORY_SCENES.length) return false;
+    const currentChapter=QUESTS[activeQuestIndex] ? QUESTS[activeQuestIndex].chapter : 1;
+    const scenes=STORY_SCENES.filter(s=>s.chapter===currentChapter);
+    if(!scenes.length) return false;
+    if(scenes[storySceneIndex] && scenes[storySceneIndex].boss_encounter) return false;
+    const currentTarget=Math.max(0,Number(scenes[storySceneIndex] && scenes[storySceneIndex].step_target)||0);
+    if(!currentTarget) return false;
+    storySceneSteps=Math.min(currentTarget,storySceneSteps+amount);
+    localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));
+    localStorage.setItem("zeldaTravelerStorySceneSteps",String(storySceneSteps));
+    renderStoryScene();
+    return true;
+  };
+  window.ZeldaTraveler.setHearts=value=>{battleState.hearts=Math.max(1,Math.min(20,Number(value)||1));saveBattleState();renderBossPanel();};
+  window.ZeldaTraveler.addFairy=()=>{battleState.fairies=Math.min(4,battleState.fairies+1);saveBattleState();renderInventory();renderBossPanel();};
+  window.ZeldaTraveler.unlockBossItem=id=>{unlockedItemNames.add(id);localStorage.setItem("zeldaTravelerUnlockedItems",JSON.stringify([...unlockedItemNames]));renderInventory();renderBossPanel();};
+
+  let QUESTS = [];
+  let QUEST_DATA = { optional_checklist: [] };
+  let activeQuestIndex = 0;
+
+  const stepsDisplay = document.getElementById("stepsDisplay");
+  const goalDisplay = document.getElementById("goalDisplay");
+  const stageDisplay = document.getElementById("stageDisplay");
+  const linkMarker = document.getElementById("linkMarker");
+  const routeLine = document.getElementById("routeLine");
+  const questBannerText = document.getElementById("questBannerText");
+  const storyLine1 = document.getElementById("storyLine1");
+  const storyLine2 = document.getElementById("storyLine2");
+  const missionTitle = document.getElementById("missionTitle");
+  const missionDesc = document.getElementById("missionDesc");
+  const unlockedItemsStrip = document.getElementById("unlockedItemsStrip");
+  const inventoryArt = document.getElementById("inventoryArt");
+  const mainMissionList = document.getElementById("mainMissionList");
+  const sideMissionList = document.getElementById("sideMissionList");
+  const mapPositionStatus = document.getElementById("mapPositionStatus");
+  const unlockedItemNames = new Set(JSON.parse(localStorage.getItem("zeldaTravelerUnlockedItems") || "[]"));
+  const completedMissionSteps = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedMissionSteps") || "[]"));
+  const completedOptionalSteps = new Set(JSON.parse(localStorage.getItem("zeldaTravelerCompletedOptionalSteps") || "[]"));
+
+  function renderQuest() {
+    if (!QUESTS.length) return;
+    const quest = QUESTS[activeQuestIndex];
+
+    stepsDisplay.textContent = "—";
+    goalDisplay.textContent = "Προορισμός: " + quest.target_name;
+    stageDisplay.textContent = String(quest.chapter).padStart(2, "0");
+    questBannerText.textContent = quest.banner;
+    storyLine1.textContent = quest.story_line_1;
+    storyLine2.textContent = quest.story_line_2;
+
+    // The map marker is only displayed after a real position is supplied by the progress adapter.
+    routeLine.setAttribute("points", "");
+
+    document.getElementById("prevQuestBtn").disabled = activeQuestIndex === 0;
+    document.getElementById("nextQuestBtn").disabled = activeQuestIndex === QUESTS.length - 1;
+    renderStoryScene();
+    applyPendingZeldaActivitySteps();
+  }
+
+  document.getElementById("storyPrevBtn").addEventListener("click",()=>{
+    if(storySceneIndex>0){storySceneIndex--;localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));renderStoryScene();}
+  });
+  document.getElementById("storyNextBtn").addEventListener("click",()=>{
+    const quest=QUESTS[activeQuestIndex];
+    const scenes=STORY_SCENES.filter(s=>s.chapter===quest.chapter);
+    if(storySceneIndex<scenes.length-1){storySceneIndex++;localStorage.setItem("zeldaTravelerStorySceneIndex",String(storySceneIndex));renderStoryScene();}
+  });
+
+  function renderInventory() {
+    if (!QUESTS.length) return;
+    const battleItems=(BATTLE_DATA.bosses||[]).flatMap(boss=>boss.helpful_items||[]);
+    const itemLabels=new Map(battleItems.map(item=>[item.id,item.name]));
+    const allItems=[...new Set([...QUESTS.flatMap(q=>q.major_items||[]),...battleItems.map(item=>item.id)])];
+    unlockedItemsStrip.innerHTML=allItems.map(item=>{
+      const unlocked=unlockedItemNames.has(item);
+      const label=itemLabels.get(item)||item;
+      return '<span class="item-pill '+(unlocked?'unlocked':'locked')+'">'+(unlocked?'✦ ':'🔒 ')+escapeHtml(label)+'</span>';
+    }).join("");
+    if(battleState.fairies>0){
+      unlockedItemsStrip.innerHTML+='<span class="item-pill unlocked">🧚 Fairy × '+battleState.fairies+'</span>';
+    }
+    inventoryArt.classList.toggle("has-unlocks",unlockedItemNames.size>0 || battleState.fairies>0);
+  }
+  function renderMissions() {
+    if (!QUESTS.length) return;
+    mainMissionList.innerHTML = QUESTS.map((quest, index) => {
+      const items = (quest.major_items || []).map(item =>
+        '<span class="mission-item-tag">' + escapeHtml(item) + '</span>'
+      ).join("");
+      const events = (quest.required_events || []).map(event =>
+        '<span class="mission-item-tag">' + escapeHtml(event.replaceAll("_", " ")) + '</span>'
+      ).join("");
+      let detailedSteps = "";
+      if (Array.isArray(quest.missions) && quest.missions.length) {
+        const mainSteps = quest.missions.filter(step => step.kind === "main");
+        const optionalSteps = quest.missions.filter(step => step.kind === "optional");
+        const done = quest.missions.filter(step => completedMissionSteps.has(step.id)).length;
+        const total = quest.missions.length;
+        const pct = total ? Math.round(done / total * 100) : 0;
+        const renderStep = step => {
+          const checked = completedMissionSteps.has(step.id);
+          const rewards = (step.rewards || []).length
+            ? '<div class="mission-step-reward">ΑΝΤΑΜΟΙΒΗ: ' + step.rewards.map(escapeHtml).join(" · ") + '</div>'
+            : "";
+          return '<article class="mission-step' + (checked ? ' is-complete' : '') + '">' +
+            '<div class="mission-step-head">' +
+              '<input type="checkbox" data-mission-step="' + escapeHtml(step.id) + '"' + (checked ? ' checked' : '') + ' aria-label="Σήμανση ολοκλήρωσης: ' + escapeHtml(step.title) + '">' +
+              '<div><div class="mission-step-title">' + escapeHtml(step.title) + '</div>' +
+              '<div class="mission-step-location">' + escapeHtml(step.location || "") + '</div></div>' +
+            '</div>' +
+            '<p class="mission-step-story">' + escapeHtml(step.story) + '</p>' +
+            '<p class="mission-step-route"><strong>ΑΠΟΣΤΟΛΗ:</strong> ' + escapeHtml(step.route || step.completion || "Συνέχισε την ιστορία.") + '</p>' +
+            rewards + '</article>';
+        };
+        detailedSteps =
+          '<div class="mission-progress"><div class="mission-progress-label"><span>ΠΡΟΟΔΟΣ ΚΕΦΑΛΑΙΟΥ</span><span data-mission-progress-label="' + escapeHtml(quest.id) + '">' + done + ' / ' + total + '</span></div>' +
+          '<div class="mission-progress-track"><div class="mission-progress-fill" data-mission-progress-fill="' + escapeHtml(quest.id) + '" style="width:' + pct + '%"></div></div></div>' +
+          (quest.chapter_scope_note ? '<p>' + escapeHtml(quest.chapter_scope_note) + '</p>' : '') +
+          '<div class="mission-step-group-title">ΚΥΡΙΑ ΑΠΟΣΤΟΛΗ · ΔΙΑΣΩΣΗ ZELDA</div>' +
+          '<div class="mission-step-list">' + mainSteps.map(renderStep).join("") + '</div>' +
+          '<div class="mission-step-group-title">ΠΡΟΑΙΡΕΤΙΚΗ ΣΥΛΛΟΓΗ · ΠΛΗΡΗΣ ΠΡΟΕΤΟΙΜΑΣΙΑ 100%</div>' +
+          '<div class="mission-step-list">' + optionalSteps.map(renderStep).join("") + '</div>';
+      }
+      return '<details class="mission-chapter"' + (index === 0 ? ' open' : '') + '>' +
+        '<summary>' + escapeHtml(quest.banner) + '</summary>' +
+        '<div class="mission-chapter-body">' +
+          '<span class="mission-kicker">ΚΥΡΙΟΣ ΣΤΟΧΟΣ</span><p>' + escapeHtml(quest.mission_description) + '</p>' +
+          '<p><span class="mission-kicker">ΠΕΡΙΟΧΗ / ΠΡΟΟΡΙΣΜΟΣ</span>' + escapeHtml(quest.target_name) + '</p>' +
+          '<p><span class="mission-kicker">ΣΥΝΘΗΚΗ ΟΛΟΚΛΗΡΩΣΗΣ</span>' + escapeHtml(quest.completion_condition || "Υπό επαλήθευση") + '</p>' +
+          (quest.boss_or_encounter ? '<p><span class="mission-kicker">ΑΝΤΙΠΑΛΟΣ / ΑΝΑΜΕΤΡΗΣΗ</span>' + escapeHtml(quest.boss_or_encounter) + '</p>' : '') +
+          detailedSteps +
+          '<span class="mission-kicker" style="margin-top:9px">ΑΝΤΙΚΕΙΜΕΝΑ ΚΕΦΑΛΑΙΟΥ</span><div class="mission-item-row">' + items + '</div>' +
+          '<span class="mission-kicker" style="margin-top:9px">ΑΠΑΙΤΟΥΜΕΝΑ ΓΕΓΟΝΟΤΑ ΠΑΙΧΝΙΔΙΟΥ</span><div class="mission-item-row">' + events + '</div>' +
+        '</div></details>';
+    }).join("");
+
+    const optional = (QUEST_DATA.optional_checklist || []);
+    sideMissionList.innerHTML = optional.map(group => {
+      const items=group.items||[];
+      const done=items.filter(item=>completedOptionalSteps.has(item.id)).length;
+      return '<details class="side-quest" open><summary><strong>'+escapeHtml(group.name)+'</strong><span class="mission-item-tag">'+done+' / '+items.length+'</span></summary>'+
+        '<p>'+escapeHtml(group.objective||"")+'</p><div class="optional-checklist-items">'+items.map(item=>{
+          const checked=completedOptionalSteps.has(item.id);
+          return '<label class="optional-check-item"><input type="checkbox" data-optional-check="'+escapeHtml(item.id)+'"'+(checked?' checked':'')+'><span><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.location||"Θέση υπό έλεγχο")+'</small></span></label>';
+        }).join("")+'</div></details>';
+    }).join("");
+  }
+
+  sideMissionList.addEventListener("change",event=>{
+    const checkbox=event.target.closest("[data-optional-check]");
+    if(!checkbox) return;
+    const id=checkbox.dataset.optionalCheck;
+    if(checkbox.checked) completedOptionalSteps.add(id); else completedOptionalSteps.delete(id);
+    localStorage.setItem("zeldaTravelerCompletedOptionalSteps",JSON.stringify([...completedOptionalSteps]));
+    renderMissions();
+  });
+  mainMissionList.addEventListener("change", event => {
+    const checkbox = event.target.closest("[data-mission-step]");
+    if (!checkbox) return;
+    const stepId = checkbox.dataset.missionStep;
+    if (checkbox.checked) completedMissionSteps.add(stepId);
+    else completedMissionSteps.delete(stepId);
+    localStorage.setItem("zeldaTravelerCompletedMissionSteps", JSON.stringify([...completedMissionSteps]));
+    const card = checkbox.closest(".mission-step");
+    if (card) card.classList.toggle("is-complete", checkbox.checked);
+    const quest = QUESTS.find(item => Array.isArray(item.missions) && item.missions.some(step => step.id === stepId));
+    if (quest) {
+      const done = quest.missions.filter(step => completedMissionSteps.has(step.id)).length;
+      const total = quest.missions.length;
+      const label = mainMissionList.querySelector('[data-mission-progress-label="' + quest.id + '"]');
+      const fill = mainMissionList.querySelector('[data-mission-progress-fill="' + quest.id + '"]');
+      if (label) label.textContent = done + " / " + total;
+      if (fill) fill.style.width = (total ? done / total * 100 : 0) + "%";
+    }
+  });
+
+  function unlockItem(itemName) {
+    const knownItems = new Set([...QUESTS.flatMap(q => q.major_items || []), ...(BATTLE_DATA.bosses || []).flatMap(boss => (boss.helpful_items || []).map(item => item.id))]);
+    if (!knownItems.has(itemName)) return false;
+    unlockedItemNames.add(itemName);
+    localStorage.setItem("zeldaTravelerUnlockedItems", JSON.stringify([...unlockedItemNames]));
+    renderInventory();
+    return true;
+  }
+
+  // Game/progress integration contract: call this only after the actual game confirms an item pickup.
+  window.ZeldaTraveler = window.ZeldaTraveler || {};
+  window.ZeldaTraveler.unlockItem = unlockItem;
+  window.addEventListener("zelda:item-unlocked", event => {
+    if (event.detail && typeof event.detail.name === "string") unlockItem(event.detail.name);
+  });
+
+  // Coordinates are normalized percentages from the verified world-map coordinate dataset.
+  window.ZeldaTraveler.setMapPosition = function(x, y, label) {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 100 || y < 0 || y > 100) return false;
+    linkMarker.style.left = x + "%";
+    linkMarker.style.top = y + "%";
+    linkMarker.hidden = false;
+    mapPositionStatus.textContent = "ΘΕΣΗ LINK: " + (label || "ΤΕΛΕΥΤΑΙΑ ΕΠΙΒΕΒΑΙΩΜΕΝΗ ΘΕΣΗ");
+    return true;
+  };
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+  }
+
+  document.getElementById("prevQuestBtn").addEventListener("click", () => {
+    if (activeQuestIndex > 0) {
+      activeQuestIndex -= 1;
+      renderQuest();
+      renderStoryScene();
+      renderBossPanel();
+    }
+  });
+
+  document.getElementById("nextQuestBtn").addEventListener("click", () => {
+    if (activeQuestIndex < QUESTS.length - 1) {
+      activeQuestIndex += 1;
+      renderQuest();
+      renderStoryScene();
+      renderBossPanel();
+    }
+  });
+
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      document.querySelector(".app-shell").classList.toggle("map-mode", target === "map");
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
+
+      if (target === "items") {
+        document.getElementById("tab-items").classList.add("active");
+      } else if (target === "missions") {
+        document.getElementById("tab-missions").classList.add("active");
+      } else if (target === "settings") {
+        document.getElementById("tab-settings").classList.add("active");
+      } else if (target === "map") {
+        document.getElementById("tab-map").classList.add("active");
+      } else {
+        document.getElementById("tab-chronicle").classList.add("active");
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  async function loadQuestIndex() {
+    try {
+      const response = await fetch(QUEST_INDEX_URL, { cache: "no-cache" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+      if (!Array.isArray(data.main_quests) || data.main_quests.length !== 13) {
+        throw new Error("Το quest index δεν περιέχει τα αναμενόμενα 13 κεφάλαια.");
+      }
+      QUEST_DATA = data;
+      QUESTS = data.main_quests;
+      renderQuest();
+      renderInventory();
+      renderMissions();
+      renderStoryScene();
+      renderBossPanel();
+    } catch (error) {
+      questBannerText.textContent = "ΑΔΥΝΑΤΗ Η ΦΟΡΤΩΣΗ ΤΩΝ QUESTS";
+      storyLine1.textContent = "Δεν ήταν δυνατή η ανάγνωση του data/quest_index_v1.json.";
+      storyLine2.textContent = "Έλεγξε ότι το αρχείο έχει ανέβει στο ίδιο GitHub Pages branch.";
+      missionTitle.textContent = "Σφάλμα φόρτωσης:";
+      missionDesc.textContent = error.message;
+      console.error(error);
+    }
+  }
+
+  Promise.all([loadQuestIndex(),loadBattleAndScenes()]).then(async()=>{
+    await initializeZeldaPlayer();
+    await initializeZeldaActivity();
+    window.setInterval(syncZeldaActivitySteps,15*60*1000);
+  });
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible") syncZeldaActivitySteps();
+  });
+</script>
+</body>
+</html>
