@@ -25,11 +25,9 @@ assert.equal(Object.keys(gameRoutes).length,25);
 for(const folder of ['chessfunny','tavlifunny','solitairefunny','minesweeperfunny','tichufunny','tichufunnyonline'])
  assert.ok(!html.includes("url:'./"+folder+"/"),'No old local game reference '+folder);
 assert.ok(!/willtheycome|will-they-come/.test(html),'No duplicate arrival game in launcher');
-assert.equal((html.match(/data-game="/g)||[]).length,2,'Only Sudoku and Reversi are currently visible in Games');
-for(const game of ['sudokufunny','reversifunny'])
- assert.ok(html.includes('data-game="'+game+'"'),'Visible game '+game);
-for(const game of Object.keys(gameRoutes).filter(x=>!['sudokufunny','reversifunny'].includes(x)))
- assert.ok(!html.includes('data-game="'+game+'"'),'Deferred game hidden from current hub: '+game);
+assert.equal((html.match(/data-game="/g)||[]).length,25,'All 25 games are listed in the Games hub');
+for(const game of Object.keys(gameRoutes))
+ assert.ok(html.includes('data-game="'+game+'"'),'Games hub entry '+game);
 assert.equal((html.match(/data-app="/g)||[]).length,14,'Fourteen home application tiles');
 assert.match(html,/id="tab-admin"[^>]*data-app="admin"/);
 assert.match(html,/id="tab-zelda"[^>]*data-app="zelda"/);
@@ -43,7 +41,7 @@ assert.match(html,/id="tab-predictions"[^>]*data-app="predictions"/);
 assert.match(html,/predictions:\{name:'Προβλέψεις',url:'https:\/\/seemsfunny21\.github\.io\/predictions\/'\}/);
 assert.ok(!/data-game="predictions"/.test(html),'Predictions is not a duplicate game');
 console.log('PASS standalone Predictions tile');
-console.log('PASS 25 canonical Games routes retained; only Sudoku and Reversi shown, with no legacy local game references');
+console.log('PASS all 25 canonical Games routes and hub entries retained, with no legacy local game references');
 assert.match(html,/class="app-grid"/);
 assert.match(html,/repeat\(3,minmax\(0,1fr\)\)/);
 assert.match(html,/let current='home'/);
