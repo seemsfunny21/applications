@@ -84,3 +84,4 @@ jobs:
           retention-days: 30
 
 # Stable signing pipeline for the Activity bridge APK.
+# Rebuild after Activity WebView viewport fixes; preserve the existing signing key.
