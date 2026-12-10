@@ -82,3 +82,5 @@ jobs:
           path: dist/*
           if-no-files-found: error
           retention-days: 30
+
+# Stable signing pipeline for the Activity bridge APK.
