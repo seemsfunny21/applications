@@ -1,0 +1,29 @@
+# Signing material — never commit (CI uses secrets/env)
+*.jks
+*.keystore
+*.p12
+*.pfx
+key.properties
+keystore.properties
+
+# Local config / secrets
+local.properties
+.env
+.env.*
+!.env.example
+
+# Android / Gradle build outputs
+.gradle/
+build/
+*/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+
+# Node (tests/tooling)
+node_modules/
