@@ -63,7 +63,7 @@ jobs:
         run: |
           APK="activity/android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='gr.seemsfunny.activitybridge' versionCode='12'"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='gr.seemsfunny.activitybridge' versionCode='13'"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions "$APK" | tee /tmp/activity-permissions.txt
           grep -Fq "android.permission.INTERNET" /tmp/activity-permissions.txt
@@ -83,5 +83,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-# Stable signing pipeline for the Activity bridge APK.
-# Rebuild after Activity WebView viewport fixes; preserve the existing signing key.
+# Stable signing pipeline for the standalone Activity APK v1.3.
+# Zelda device pairing and step sync use zelda-account; Voltes remains on activity-sync.
+# Preserve the existing signing key so v1.3 updates the installed Activity app.
