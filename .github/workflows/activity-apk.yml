@@ -97,3 +97,4 @@ jobs:
 # Stable signing pipeline for the standalone Activity APK v1.6.
 # Zelda opens directly from the native dashboard; a failed web load now exposes a retry screen.
 # The Zelda pairing and launch links use the installed Activity scheme with a direct APK fallback.
+# Rebuild Activity v1.6 with explicit WebView touch-focus handling.
