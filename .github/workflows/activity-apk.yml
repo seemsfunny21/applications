@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -82,6 +82,17 @@ jobs:
           path: dist/*
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish stable Activity APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Applications — latest Android APK
+          files: |
+            dist/activity.apk
+            dist/activity.apk.sha256
+          overwrite_files: true
+          make_latest: true
 
 # Stable signing pipeline for the standalone Activity APK v1.4.
 # Zelda device pairing and step sync use zelda-account; Voltes remains on activity-sync.
