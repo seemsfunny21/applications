@@ -99,3 +99,4 @@ jobs:
 # The Zelda pairing and launch links use the installed Activity scheme with a direct APK fallback.
 # Rebuild Activity v1.6 with explicit WebView touch-focus handling.
 # Kotlin source newline syntax corrected after compiler validation.
+# Rebuild from canonical activity/main with the encrypted Zelda player-session WebView bridge.
