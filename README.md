@@ -26,15 +26,19 @@ https://seemsfunny21.github.io/applications/
 
 ## Android APK
 
-Το APK περιλαμβάνει:
-- Όλες τις 13 ενότητες του κεντρικού hub.
+Το standalone Activity APK (v1.7, versionCode 17) δημοσιεύεται ως activity.apk στο Release latest:
+https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk
+
+Περιλαμβάνει:
 - Native Δραστηριότητα με Health Connect.
 - Ασφαλή σύνδεση Activity με το προφίλ Ποδηλασίας μέσω προσωρινού κωδικού μίας χρήσης.
+- Ξεχωριστό κρυπτογραφημένο Zelda player-session token στο Android Keystore όταν ο χρήστης επιλέγει «ΝΑΙ, ΝΑ ΜΕ ΘΥΜΑΤΑΙ».
+- Ξεχωριστά credentials για Zelda player, Zelda paired device και Voltes member· δεν ανταλλάσσονται μεταξύ τους.
 - Τοπικό ιστορικό μετρήσεων και προγραμματισμένο συγχρονισμό.
-- Αποστολή ημερήσιων βημάτων στην Ποδηλασία για τις ανταμοιβές.
+- Αποστολή ημερήσιων βημάτων στην Ποδηλασία και στο Zelda χωρίς κοινό token.
 
 ## Build και έλεγχοι
 
-Το GitHub Actions δημιουργεί το υπογεγραμμένο APK στο Release `latest` με όνομα `applications.apk`.
+Το GitHub Actions δημιουργεί το υπογεγραμμένο Activity APK στο Release `latest` με όνομα `activity.apk`. Το build του v1.7 επαλήθευσε package versionCode 17, υπογραφή APK και Health Connect permissions.
 
 Οι αυτοματοποιημένοι Android UI έλεγχοι καλύπτουν τρεις-κουμπιών και gesture navigation, καθώς και περιστροφή σε landscape. Απαιτείται επιπλέον τελικός έλεγχος σε πραγματικό κινητό για συνδέσεις, Health Connect, συγχρονισμό, ειδοποιήσεις και λειτουργίες που εξαρτώνται από τη συσκευή.
