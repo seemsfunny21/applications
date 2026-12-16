@@ -63,7 +63,7 @@ jobs:
         run: |
           APK="activity/android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='gr.seemsfunny.activitybridge' versionCode='16'"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='gr.seemsfunny.activitybridge' versionCode='17'"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions "$APK" | tee /tmp/activity-permissions.txt
           grep -Fq "android.permission.INTERNET" /tmp/activity-permissions.txt
@@ -94,9 +94,11 @@ jobs:
           overwrite_files: true
           make_latest: true
 
-# Stable signing pipeline for the standalone Activity APK v1.6.
+# Stable signing pipeline for the standalone Activity APK v1.7.
 # Zelda opens directly from the native dashboard; a failed web load now exposes a retry screen.
 # The Zelda pairing and launch links use the installed Activity scheme with a direct APK fallback.
 # Rebuild Activity v1.6 with explicit WebView touch-focus handling.
 # Kotlin source newline syntax corrected after compiler validation.
 # Rebuild from canonical activity/main with the encrypted Zelda player-session WebView bridge.
+
+# Verify the canonical activity/main versionCode 17 after the secure Zelda player-session bridge merge.
