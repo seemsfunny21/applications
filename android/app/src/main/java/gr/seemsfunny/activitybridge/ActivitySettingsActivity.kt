@@ -106,6 +106,7 @@ class ActivitySettingsActivity : ComponentActivity() {
         }
         button("Σύνδεση με την Ποδηλασία · βήματα") { connectVoltes() }
         button("Άμεσος συγχρονισμός βημάτων") { syncVoltesSteps() }
+        button("Άμεσος συγχρονισμός Zelda") { syncZeldaSteps() }
         button("Αποσύνδεση από την Ποδηλασία") {
             lifecycleScope.launch {
                 try { withContext(Dispatchers.IO) { ActivityCloud.logout(this@ActivitySettingsActivity) } }
@@ -155,6 +156,10 @@ class ActivitySettingsActivity : ComponentActivity() {
 
     private fun handleIncomingIntent(incoming: Intent?) {
         val uri = incoming?.data ?: return
+        if (uri.scheme == "seemsfunnyactivity" && uri.host == "zelda-connect") {
+            handleZeldaConnectIntent(incoming)
+            return
+        }
         if (uri.scheme == "seemsfunnyactivity" && uri.host == "sync") {
             incoming.data = null
             // Keep the native sync screen open so the user can see the result.
@@ -164,6 +169,29 @@ class ActivitySettingsActivity : ComponentActivity() {
             return
         }
         handleConnectIntent(incoming)
+    }
+
+    private fun handleZeldaConnectIntent(incoming: Intent?) {
+        val uri = incoming?.data ?: return
+        if (uri.scheme != "seemsfunnyactivity" || uri.host != "zelda-connect") return
+        val code = uri.getQueryParameter("code")
+        incoming.data = null
+        if (code.isNullOrBlank() || !code.matches(Regex("^[0-9a-f]{64}$"))) {
+            status.text = "Ο σύνδεσμος σύνδεσης Zelda δεν είναι έγκυρος. Δημιούργησε νέο από τις ρυθμίσεις λογαριασμού."
+            return
+        }
+        lifecycleScope.launch {
+            try {
+                status.text = "Ασφαλής σύνδεση με τον λογαριασμό Zelda..."
+                val player = withContext(Dispatchers.IO) {
+                    ActivityCloud.exchangeZeldaPairCode(this@ActivitySettingsActivity, code)
+                }
+                status.text = "✓ Συνδέθηκε το Activity APK με τον λογαριασμό Zelda ($player)."
+                syncZeldaSteps()
+            } catch (e: Exception) {
+                status.text = e.message ?: "Η σύνδεση Zelda απέτυχε. Δημιούργησε νέο σύνδεσμο από το παιχνίδι."
+            }
+        }
     }
 
     private fun handleConnectIntent(incoming: Intent?) {
@@ -218,10 +246,43 @@ class ActivitySettingsActivity : ComponentActivity() {
             else requestBackground.launch(setOf(backgroundPermission))
         }
     }
+    private fun syncZeldaSteps(closeWhenDone: Boolean = false) {
+        val hc = client
+        if (hc == null) { status.text = "Το Health Connect δεν είναι διαθέσιμο."; if (closeWhenDone) finish(); return }
+        if (!ActivityCloud.hasZeldaToken(this)) {
+            status.text = "Δεν υπάρχει σύνδεση Zelda. Άνοιξε τις Ρυθμίσεις λογαριασμού στο Zelda και πάτησε «Σύνδεση Activity APK»."
+            if (closeWhenDone) finish()
+            return
+        }
+        lifecycleScope.launch {
+            try {
+                val granted = hc.permissionController.getGrantedPermissions()
+                if (stepsPermission !in granted) {
+                    pendingCloudSync = true
+                    requestCloudSteps.launch(setOf(stepsPermission))
+                    return@launch
+                }
+                status.text = "Συγχρονισμός βημάτων με τον λογαριασμό Zelda..."
+                val saved = withContext(Dispatchers.IO) {
+                    ActivityCloud.syncZeldaDailySteps(this@ActivitySettingsActivity, hc, 7)
+                }
+                status.text = "✓ Το Zelda ενημερώθηκε με $saved ημερήσια σύνολα βημάτων."
+                if (closeWhenDone) finish()
+            } catch (e: Exception) {
+                status.text = e.message ?: "Αποτυχία συγχρονισμού με το Zelda."
+                if (closeWhenDone) finish()
+            }
+        }
+    }
+
     private fun syncVoltesSteps(closeWhenDone: Boolean = false) {
         val hc = client
         if (hc == null) { status.text = "Το Health Connect δεν είναι διαθέσιμο."; if (closeWhenDone) finish(); return }
-        if (!ActivityCloud.hasToken(this)) { if (closeWhenDone) finish() else connectVoltes(); return }
+        if (!ActivityCloud.hasToken(this)) {
+            if (ActivityCloud.hasZeldaToken(this)) { syncZeldaSteps(closeWhenDone); return }
+            if (closeWhenDone) finish() else connectVoltes()
+            return
+        }
         autoCloseAfterSync = closeWhenDone
         lifecycleScope.launch {
             try {
@@ -237,9 +298,11 @@ class ActivitySettingsActivity : ComponentActivity() {
                     val generation = PrivateStore.generation(context)
                     val local = PrivateStore.merge(context, HealthReader.collect(hc, 7), generation)
                     val saved = ActivityCloud.syncDailySteps(context, hc, 7)
-                    local.getJSONArray("records").length() to saved
+                    val zeldaSaved = if (ActivityCloud.hasZeldaToken(context))
+                        ActivityCloud.syncZeldaDailySteps(context, hc, 7) else 0
+                    Triple(local.getJSONArray("records").length(), saved, zeldaSaved)
                 }
-                status.text = "✓ Συγχρονίστηκαν ${syncResult.second} ημερήσια σύνολα βημάτων. Τοπικό ιστορικό: ${syncResult.first} μετρήσεις."
+                status.text = "✓ Ποδηλασία: ${syncResult.second} σύνολα · Zelda: ${syncResult.third} σύνολα. Τοπικό ιστορικό: ${syncResult.first} μετρήσεις."
                 if (autoCloseAfterSync) finish()
             } catch (e: Exception) {
                 status.text = e.message ?: "Αποτυχία συγχρονισμού βημάτων."
