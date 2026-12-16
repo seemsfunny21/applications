@@ -152,6 +152,9 @@ class HealthSyncWorker(context: Context, params: WorkerParameters): CoroutineWor
             if (ActivityCloud.hasToken(applicationContext)) {
                 ActivityCloud.syncDailySteps(applicationContext, hc, 7)
             }
+            if (ActivityCloud.hasZeldaToken(applicationContext)) {
+                ActivityCloud.syncZeldaDailySteps(applicationContext, hc, 7)
+            }
             Result.success()
         } catch(e:kotlinx.coroutines.CancellationException){throw e}
         catch(e:SecurityException){Result.failure()}
