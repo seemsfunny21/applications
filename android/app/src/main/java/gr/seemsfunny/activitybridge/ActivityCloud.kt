@@ -121,6 +121,50 @@ object ActivityCloud {
         return result.optJSONObject("member")?.optString("name").orEmpty()
     }
 
+    fun hasZeldaToken(context: Context): Boolean =
+        !SecureTokenStore.get(context, "zelda-activity-device").isNullOrBlank()
+
+    fun clearZeldaToken(context: Context) {
+        SecureTokenStore.remove(context, "zelda-activity-device")
+    }
+
+    fun exchangeZeldaPairCode(context: Context, code: String): String {
+        require(code.matches(Regex("^[0-9a-f]{64}$"))) { "Ο σύνδεσμος Zelda δεν είναι έγκυρος." }
+        val result = request("zelda-account", JSONObject()
+            .put("action", "exchangeZeldaDevicePairCode").put("pairCode", code))
+        val token = result.optString("zeldaDeviceToken").ifBlank { result.optString("zeldaToken") }
+        require(token.matches(Regex("^[0-9a-f]{64}$"))) { "Η σύνδεση Zelda δεν επέστρεψε έγκυρο κλειδί συσκευής." }
+        SecureTokenStore.put(context, "zelda-activity-device", token)
+        return result.optString("playerName").ifBlank { "παίκτης Zelda" }
+    }
+
+    fun logoutZelda(context: Context) {
+        val token = SecureTokenStore.get(context, "zelda-activity-device")
+        try {
+            if (!token.isNullOrBlank()) request("zelda-account",
+                JSONObject().put("action", "zeldaDeviceLogout"), token)
+        } finally {
+            clearZeldaToken(context)
+        }
+    }
+
+    suspend fun syncZeldaDailySteps(context: Context, client: HealthConnectClient, days: Long = 7): Int {
+        val token = SecureTokenStore.get(context, "zelda-activity-device")
+            ?: throw IllegalStateException("Σύνδεσε πρώτα το Activity APK από τις ρυθμίσεις λογαριασμού Zelda.")
+        val daily = HealthReader.dailySteps(client, days)
+        if (daily.length() == 0) return 0
+        val rows = org.json.JSONArray()
+        for (index in 0 until daily.length()) {
+            val row = daily.optJSONObject(index) ?: continue
+            rows.put(JSONObject()
+                .put("date", row.optString("date"))
+                .put("steps", row.optLong("steps").coerceIn(0L, 100000L)))
+        }
+        if (rows.length() == 0) return 0
+        return request("zelda-account",
+            JSONObject().put("action", "zeldaDeviceSync").put("days", rows), token).optInt("saved")
+    }
+
     suspend fun syncDailySteps(context: Context, client: HealthConnectClient, days: Long = 7): Int {
         val token = readToken(context) ?: throw IllegalStateException("Συνδέσου πρώτα με τον λογαριασμό της Ποδηλασίας.")
         val daily = HealthReader.dailySteps(client, days)
