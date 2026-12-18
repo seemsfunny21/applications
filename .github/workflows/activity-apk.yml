@@ -63,7 +63,7 @@ jobs:
         run: |
           APK="activity/android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='gr.seemsfunny.activitybridge' versionCode='20'"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='gr.seemsfunny.activitybridge' versionCode='21'"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions "$APK" | tee /tmp/activity-permissions.txt
           grep -Fq "android.permission.INTERNET" /tmp/activity-permissions.txt
@@ -75,6 +75,8 @@ jobs:
           mkdir -p dist
           cp activity/android/app/build/outputs/apk/release/app-release.apk dist/activity.apk
           sha256sum dist/activity.apk > dist/activity.apk.sha256
+          SHA256=$(sha256sum dist/activity.apk | awk '{print $1}')
+          printf '{"versionCode":21,"versionName":"2.1","apkUrl":"https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk","sha256":"%s"}\n' "$SHA256" > dist/activity-update.json
 
       - uses: actions/upload-artifact@v4
         with:
@@ -91,6 +93,7 @@ jobs:
           files: |
             dist/activity.apk
             dist/activity.apk.sha256
+            dist/activity-update.json
           overwrite_files: true
           make_latest: true
 
