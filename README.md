@@ -26,7 +26,7 @@ https://seemsfunny21.github.io/applications/
 
 ## Android APK
 
-Το standalone Activity APK (v1.9, versionCode 19, Zelda home-screen widget) δημοσιεύεται ως activity.apk στο Release latest:
+Το standalone Activity APK (v2.0, versionCode 20, Zelda widgets 1x4/2x4/4x4 χάρτης-μάχη) δημοσιεύεται ως activity.apk στο Release latest:
 https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk
 
 Περιλαμβάνει:
@@ -39,6 +39,6 @@ https://github.com/seemsfunny21/applications/releases/download/latest/activity.a
 
 ## Build και έλεγχοι
 
-Το GitHub Actions δημιουργεί το υπογεγραμμένο Activity APK στο Release `latest` με όνομα `activity.apk`. Το build του v1.9 επαληθεύει package versionCode 19, υπογραφή APK και Health Connect permissions.
+Το GitHub Actions δημιουργεί το υπογεγραμμένο Activity APK στο Release `latest` με όνομα `activity.apk`. Το build του v2.0 επαληθεύει package versionCode 20, υπογραφή APK και Health Connect permissions.
 
 Οι αυτοματοποιημένοι Android UI έλεγχοι καλύπτουν τρεις-κουμπιών και gesture navigation, καθώς και περιστροφή σε landscape. Απαιτείται επιπλέον τελικός έλεγχος σε πραγματικό κινητό για συνδέσεις, Health Connect, συγχρονισμό, ειδοποιήσεις και λειτουργίες που εξαρτώνται από τη συσκευή.
