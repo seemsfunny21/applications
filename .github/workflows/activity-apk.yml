@@ -51,7 +51,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
-      # Zelda 2.6: direct native launcher, isolated recents entry, and launch-time update check.
+      # Zelda 2.6: direct native launcher, isolated recents entry, launch-time update check; Kotlin compile fix.
       - name: Build Activity launcher and Ζelda direct APKs
         run: gradle -p activity/android :app:assembleActivityRelease :app:assembleZeldaRelease --no-daemon
       - name: Verify packages labels signature permissions
