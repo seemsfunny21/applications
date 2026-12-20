@@ -26,7 +26,10 @@ https://seemsfunny21.github.io/applications/
 
 ## Android APK
 
-Το standalone Activity APK (v2.2, versionCode 22, Zelda widgets 1x4/2x4/4x4 χάρτης-μάχη, έλεγχος αναβάθμισης και καθαρισμός widget σε logout/αλλαγή λογαριασμού) δημοσιεύεται ως activity.apk στο Release latest:
+Η native εφαρμογή Ζelda (v2.3, versionCode 23, ελληνικό Ζ στο όνομα) ανοίγει κατευθείαν το Zelda Traveler με συγχρονισμό βημάτων Health Connect και δημοσιεύεται ως zelda.apk στο Release latest:
+https://github.com/seemsfunny21/applications/releases/download/latest/zelda.apk
+
+Είναι η εξέλιξη του Activity APK με ίδιο package (`gr.seemsfunny.activitybridge`) και ίδια μόνιμη υπογραφή, οπότε εγκαθίσταται πάνω από το v2.2 κρατώντας δεδομένα, δικαιώματα και widgets. Το ίδιο ακριβώς υπογεγραμμένο αρχείο δημοσιεύεται και ως activity.apk, επειδή ο έλεγχος αναβάθμισης των εγκατεστημένων v2.2 δέχεται μόνο αυτό το URL:
 https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk
 
 Περιλαμβάνει:
@@ -39,6 +42,6 @@ https://github.com/seemsfunny21/applications/releases/download/latest/activity.a
 
 ## Build και έλεγχοι
 
-Το GitHub Actions δημιουργεί το υπογεγραμμένο Activity APK στο Release `latest` με όνομα `activity.apk`. Το build του v2.2 επαληθεύει package versionCode 22, υπογραφή APK και Health Connect permissions και δημοσιεύει `activity-update.json` με versionCode, versionName, ακριβές APK URL και SHA-256 για τον έλεγχο αναβάθμισης μέσα στο Activity.
+Το GitHub Actions δημιουργεί το υπογεγραμμένο Ζelda APK στο Release `latest` με όνομα `zelda.apk` (και πανομοιότυπο `activity.apk`). Το build του v2.3 επαληθεύει package versionCode 23, όνομα εφαρμογής «Ζelda», υπογραφή APK και Health Connect permissions και δημοσιεύει `activity-update.json` με versionCode, versionName, ακριβές APK URL και SHA-256 για τον έλεγχο αναβάθμισης μέσα στην εφαρμογή.
 
 Οι αυτοματοποιημένοι Android UI έλεγχοι καλύπτουν τρεις-κουμπιών και gesture navigation, καθώς και περιστροφή σε landscape. Απαιτείται επιπλέον τελικός έλεγχος σε πραγματικό κινητό για συνδέσεις, Health Connect, συγχρονισμό, ειδοποιήσεις και λειτουργίες που εξαρτώνται από τη συσκευή.
