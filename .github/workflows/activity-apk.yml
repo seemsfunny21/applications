@@ -1,4 +1,4 @@
-name: Build stable signed Ζelda APK
+name: Build stable signed Activity and Ζelda APKs
 
 on:
   push:
@@ -21,12 +21,10 @@ jobs:
           repository: seemsfunny21/activity
           ref: main
           path: activity
-
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
-
       - name: Restore the existing Applications release keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -35,10 +33,10 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64 in seemsfunny21/applications"; exit 1; }
-          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD in seemsfunny21/applications"; exit 1; }
-          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS in seemsfunny21/applications"; exit 1; }
-          test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD in seemsfunny21/applications"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD"; exit 1; }
           KEYSTORE="$RUNNER_TEMP/activity-signing.jks"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
           test -s "$KEYSTORE"
@@ -46,77 +44,68 @@ jobs:
           echo "ACTIVITY_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           echo "ACTIVITY_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
           echo "ACTIVITY_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
-
       - name: Install Android SDK 36
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "build-tools;36.0.0"
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
-
-      - name: Build Ζelda APK with the permanent signing key
-        run: gradle -p activity/android :app:assembleRelease --no-daemon
-
-      - name: Verify package, signature and Health Connect permissions
+      - name: Build Activity launcher and Ζelda direct APKs
+        run: gradle -p activity/android :app:assembleActivityRelease :app:assembleZeldaRelease --no-daemon
+      - name: Verify packages labels signature permissions
         run: |
-          APK="activity/android/app/build/outputs/apk/release/app-release.apk"
-          test -s "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/zelda-badging.txt
-          grep -F "package: name='gr.seemsfunny.activitybridge' versionCode='24'" /tmp/zelda-badging.txt
+          set -euo pipefail
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          SIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          ACT="activity/android/app/build/outputs/apk/activity/release/app-activity-release.apk"
+          ZEL="activity/android/app/build/outputs/apk/zelda/release/app-zelda-release.apk"
+          test -s "$ACT"; test -s "$ZEL"
+          "$AAPT" dump badging "$ACT" | tee /tmp/activity-badging.txt
+          grep -F "package: name='gr.seemsfunny.activitybridge' versionCode='25'" /tmp/activity-badging.txt
+          grep -F "application-label:'Αctivity'" /tmp/activity-badging.txt
+          grep -F "launchable-activity: name='gr.seemsfunny.activitybridge.MainActivity'" /tmp/activity-badging.txt
+          "$AAPT" dump badging "$ZEL" | tee /tmp/zelda-badging.txt
+          grep -F "package: name='gr.seemsfunny.zelda' versionCode='25'" /tmp/zelda-badging.txt
           grep -F "application-label:'Ζelda'" /tmp/zelda-badging.txt
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions "$APK" | tee /tmp/activity-permissions.txt
-          grep -Fq "android.permission.INTERNET" /tmp/activity-permissions.txt
-          grep -Fq "android.permission.health.READ_STEPS" /tmp/activity-permissions.txt
-          grep -Fq "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" /tmp/activity-permissions.txt
-
-      - name: Prepare signed APK artifact
+          grep -F "launchable-activity: name='gr.seemsfunny.activitybridge.WebAppActivity'" /tmp/zelda-badging.txt
+          "$SIGNER" verify --verbose --print-certs "$ACT"
+          "$SIGNER" verify --verbose --print-certs "$ZEL"
+          for APK in "$ACT" "$ZEL"; do
+            "$AAPT" dump permissions "$APK" > /tmp/perms.txt
+            grep -Fq "android.permission.INTERNET" /tmp/perms.txt
+            grep -Fq "android.permission.health.READ_STEPS" /tmp/perms.txt
+            grep -Fq "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" /tmp/perms.txt
+          done
+          ! cmp -s "$ACT" "$ZEL"
+      - name: Prepare signed APK artifacts and update metadata
         run: |
           mkdir -p dist
-          # Ζelda-only app, same package/signing as Activity so it installs
-          # over v2.2 keeping data, permissions and widgets. zelda.apk and
-          # activity.apk are the identical signed file: the Zelda settings
-          # download uses zelda.apk, while installed v2.2 updaters accept
-          # only the activity.apk URL in activity-update.json.
-          cp activity/android/app/build/outputs/apk/release/app-release.apk dist/zelda.apk
-          cp dist/zelda.apk dist/activity.apk
-          cmp dist/zelda.apk dist/activity.apk
-          sha256sum dist/zelda.apk > dist/zelda.apk.sha256
+          cp activity/android/app/build/outputs/apk/activity/release/app-activity-release.apk dist/activity.apk
+          cp activity/android/app/build/outputs/apk/zelda/release/app-zelda-release.apk dist/zelda.apk
           sha256sum dist/activity.apk > dist/activity.apk.sha256
-          SHA256=$(sha256sum dist/activity.apk | awk '{print $1}')
-          printf '{"versionCode":24,"versionName":"2.4","apkUrl":"https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk","sha256":"%s"}\n' "$SHA256" > dist/activity-update.json
-
+          sha256sum dist/zelda.apk > dist/zelda.apk.sha256
+          ASHA=$(sha256sum dist/activity.apk | awk '{print $1}')
+          ZSHA=$(sha256sum dist/zelda.apk | awk '{print $1}')
+          printf '{"versionCode":25,"versionName":"2.5","apkUrl":"https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk","sha256":"%s"}\n' "$ASHA" > dist/activity-update.json
+          printf '{"versionCode":25,"versionName":"2.5","apkUrl":"https://github.com/seemsfunny21/applications/releases/download/latest/zelda.apk","sha256":"%s"}\n' "$ZSHA" > dist/zelda-update.json
       - uses: actions/upload-artifact@v4
         with:
-          name: zelda-stable-signed
+          name: split-apps-stable-signed
           path: dist/*
           if-no-files-found: error
           retention-days: 30
-
-      - name: Publish stable Ζelda APK download
+      - name: Publish stable Activity and Ζelda APK downloads
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Applications — latest Android APK
+          name: Applications — latest Android APKs
           files: |
-            dist/zelda.apk
-            dist/zelda.apk.sha256
             dist/activity.apk
             dist/activity.apk.sha256
             dist/activity-update.json
+            dist/zelda.apk
+            dist/zelda.apk.sha256
+            dist/zelda-update.json
           overwrite_files: true
           make_latest: true
-
-# Stable signing pipeline for the standalone Activity APK v1.7.
-# Zelda opens directly from the native dashboard; a failed web load now exposes a retry screen.
-# The Zelda pairing and launch links use the installed Activity scheme with a direct APK fallback.
-# Rebuild Activity v1.6 with explicit WebView touch-focus handling.
-# Kotlin source newline syntax corrected after compiler validation.
-# Rebuild from canonical activity/main with the encrypted Zelda player-session WebView bridge.
-
-# Verify the canonical activity/main versionCode 17 after the secure Zelda player-session bridge merge.
-# Ζelda v2.4 (versionCode 24): launcher opens Zelda Traveler directly with
-# step sync; published as zelda.apk plus identical activity.apk for the
-# installed v2.2 in-app updater. Same package and permanent signing key.
