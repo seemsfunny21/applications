@@ -1,4 +1,4 @@
-name: Build stable signed Activity APK
+name: Build stable signed Ζelda APK
 
 on:
   push:
@@ -56,14 +56,16 @@ jobs:
         with:
           gradle-version: "8.11.1"
 
-      - name: Build Activity APK with the permanent signing key
+      - name: Build Ζelda APK with the permanent signing key
         run: gradle -p activity/android :app:assembleRelease --no-daemon
 
       - name: Verify package, signature and Health Connect permissions
         run: |
           APK="activity/android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='gr.seemsfunny.activitybridge' versionCode='22'"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/zelda-badging.txt
+          grep -F "package: name='gr.seemsfunny.activitybridge' versionCode='23'" /tmp/zelda-badging.txt
+          grep -F "application-label:'Ζelda'" /tmp/zelda-badging.txt
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions "$APK" | tee /tmp/activity-permissions.txt
           grep -Fq "android.permission.INTERNET" /tmp/activity-permissions.txt
@@ -73,35 +75,31 @@ jobs:
       - name: Prepare signed APK artifact
         run: |
           mkdir -p dist
-          cp activity/android/app/build/outputs/apk/release/app-release.apk dist/activity.apk
+          cp activity/android/app/build/outputs/apk/release/app-release.apk dist/zelda.apk
+          cp dist/zelda.apk dist/activity.apk
+          cmp dist/zelda.apk dist/activity.apk
+          sha256sum dist/zelda.apk > dist/zelda.apk.sha256
           sha256sum dist/activity.apk > dist/activity.apk.sha256
           SHA256=$(sha256sum dist/activity.apk | awk '{print $1}')
-          printf '{"versionCode":22,"versionName":"2.2","apkUrl":"https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk","sha256":"%s"}\n' "$SHA256" > dist/activity-update.json
+          printf '{"versionCode":23,"versionName":"2.3","apkUrl":"https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk","sha256":"%s"}\n' "$SHA256" > dist/activity-update.json
 
       - uses: actions/upload-artifact@v4
         with:
-          name: activity-bridge-stable-signed
+          name: zelda-stable-signed
           path: dist/*
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish stable Activity APK download
+      - name: Publish stable Ζelda APK download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: Applications — latest Android APK
           files: |
+            dist/zelda.apk
+            dist/zelda.apk.sha256
             dist/activity.apk
             dist/activity.apk.sha256
             dist/activity-update.json
           overwrite_files: true
           make_latest: true
-
-# Stable signing pipeline for the standalone Activity APK v1.7.
-# Zelda opens directly from the native dashboard; a failed web load now exposes a retry screen.
-# The Zelda pairing and launch links use the installed Activity scheme with a direct APK fallback.
-# Rebuild Activity v1.6 with explicit WebView touch-focus handling.
-# Kotlin source newline syntax corrected after compiler validation.
-# Rebuild from canonical activity/main with the encrypted Zelda player-session WebView bridge.
-
-# Verify the canonical activity/main versionCode 17 after the secure Zelda player-session bridge merge.
