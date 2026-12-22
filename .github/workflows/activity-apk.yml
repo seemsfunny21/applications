@@ -51,7 +51,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
-      # Zelda 2.9: installer-compatible v1 + v2 APK signatures; includes per-launch updater checks from Activity main.
+      # Zelda 3.0: automatic verified download; installer-compatible v1 + v2 APK signatures; includes per-launch updater checks from Activity main.
       - name: Build Activity launcher and Ζelda direct APKs
         run: gradle -p activity/android :app:assembleActivityRelease :app:assembleZeldaRelease --no-daemon
       - name: Verify packages labels signature permissions
@@ -67,7 +67,7 @@ jobs:
           grep -F "application-label:'Αctivity'" /tmp/activity-badging.txt
           grep -F "launchable-activity: name='gr.seemsfunny.activitybridge.MainActivity'" /tmp/activity-badging.txt
           "$AAPT" dump badging "$ZEL" | tee /tmp/zelda-badging.txt
-          grep -F "package: name='gr.seemsfunny.zelda' versionCode='29'" /tmp/zelda-badging.txt
+          grep -F "package: name='gr.seemsfunny.zelda' versionCode='30'" /tmp/zelda-badging.txt
           grep -F "application-label:'Ζelda'" /tmp/zelda-badging.txt
           grep -F "launchable-activity: name='gr.seemsfunny.activitybridge.WebAppActivity'" /tmp/zelda-badging.txt
           "$SIGNER" verify --verbose --print-certs "$ACT" | tee /tmp/activity-signature.txt
