@@ -51,7 +51,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
-      # Zelda 2.8: native five-minute reminders for queued Zelda battles.
+      # Zelda 2.9: installer-compatible v1 + v2 APK signatures.
       - name: Build Activity launcher and Ζelda direct APKs
         run: gradle -p activity/android :app:assembleActivityRelease :app:assembleZeldaRelease --no-daemon
       - name: Verify packages labels signature permissions
@@ -67,11 +67,15 @@ jobs:
           grep -F "application-label:'Αctivity'" /tmp/activity-badging.txt
           grep -F "launchable-activity: name='gr.seemsfunny.activitybridge.MainActivity'" /tmp/activity-badging.txt
           "$AAPT" dump badging "$ZEL" | tee /tmp/zelda-badging.txt
-          grep -F "package: name='gr.seemsfunny.zelda' versionCode='28'" /tmp/zelda-badging.txt
+          grep -F "package: name='gr.seemsfunny.zelda' versionCode='29'" /tmp/zelda-badging.txt
           grep -F "application-label:'Ζelda'" /tmp/zelda-badging.txt
           grep -F "launchable-activity: name='gr.seemsfunny.activitybridge.WebAppActivity'" /tmp/zelda-badging.txt
-          "$SIGNER" verify --verbose --print-certs "$ACT"
-          "$SIGNER" verify --verbose --print-certs "$ZEL"
+          "$SIGNER" verify --verbose --print-certs "$ACT" | tee /tmp/activity-signature.txt
+          "$SIGNER" verify --verbose --print-certs "$ZEL" | tee /tmp/zelda-signature.txt
+          grep -F "Verified using v1 scheme (JAR signing): true" /tmp/activity-signature.txt
+          grep -F "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/activity-signature.txt
+          grep -F "Verified using v1 scheme (JAR signing): true" /tmp/zelda-signature.txt
+          grep -F "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/zelda-signature.txt
           for APK in "$ACT" "$ZEL"; do
             "$AAPT" dump permissions "$APK" > /tmp/perms.txt
             grep -Fq "android.permission.INTERNET" /tmp/perms.txt
@@ -89,7 +93,7 @@ jobs:
           ASHA=$(sha256sum dist/activity.apk | awk '{print $1}')
           ZSHA=$(sha256sum dist/zelda.apk | awk '{print $1}')
           printf '{"versionCode":25,"versionName":"2.5","apkUrl":"https://github.com/seemsfunny21/applications/releases/download/latest/activity.apk","sha256":"%s"}\n' "$ASHA" > dist/activity-update.json
-          printf '{"versionCode":28,"versionName":"2.8","apkUrl":"https://github.com/seemsfunny21/applications/releases/download/latest/zelda.apk","sha256":"%s"}\n' "$ZSHA" > dist/zelda-update.json
+          printf '{"versionCode":29,"versionName":"2.9","apkUrl":"https://github.com/seemsfunny21/applications/releases/download/latest/zelda.apk","sha256":"%s"}\n' "$ZSHA" > dist/zelda-update.json
       - uses: actions/upload-artifact@v4
         with:
           name: split-apps-stable-signed
