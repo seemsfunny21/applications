@@ -72,10 +72,12 @@ jobs:
           grep -F "launchable-activity: name='gr.seemsfunny.activitybridge.WebAppActivity'" /tmp/zelda-badging.txt
           "$SIGNER" verify --verbose --print-certs "$ACT" | tee /tmp/activity-signature.txt
           "$SIGNER" verify --verbose --print-certs "$ZEL" | tee /tmp/zelda-signature.txt
-          grep -F "Verified using v1 scheme (JAR signing): true" /tmp/activity-signature.txt
+          # Android 7+ package installers validate APK Signature Scheme v2.
+          # Enforce v2 and the exact previously published certificate to protect in-place updates.
           grep -F "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/activity-signature.txt
-          grep -F "Verified using v1 scheme (JAR signing): true" /tmp/zelda-signature.txt
           grep -F "Verified using v2 scheme (APK Signature Scheme v2): true" /tmp/zelda-signature.txt
+          grep -F "Signer #1 certificate SHA-256 digest: 5f512294b6b3cc520a22b65282bf758745dea7bffed86d1cf3f5b7ef185def63" /tmp/activity-signature.txt
+          grep -F "Signer #1 certificate SHA-256 digest: 5f512294b6b3cc520a22b65282bf758745dea7bffed86d1cf3f5b7ef185def63" /tmp/zelda-signature.txt
           for APK in "$ACT" "$ZEL"; do
             "$AAPT" dump permissions "$APK" > /tmp/perms.txt
             grep -Fq "android.permission.INTERNET" /tmp/perms.txt
