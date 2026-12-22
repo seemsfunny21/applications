@@ -51,7 +51,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
-      # Zelda 2.9: installer-compatible v1 + v2 APK signatures.
+      # Zelda 2.9: installer-compatible v1 + v2 APK signatures; includes per-launch updater checks from Activity main.
       - name: Build Activity launcher and Ζelda direct APKs
         run: gradle -p activity/android :app:assembleActivityRelease :app:assembleZeldaRelease --no-daemon
       - name: Verify packages labels signature permissions
